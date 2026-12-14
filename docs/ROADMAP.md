@@ -5,7 +5,7 @@
 | **01** | Foundation          | Repository foundation, product/API/data contracts, minimal shell, `/api/health`, CI | Done    |
 | **02** | Data Foundation     | PostgreSQL schema, Prisma migrations, development sample seed, data provenance      | Done    |
 | **03** | Data Acquisition    | Lawful external data adapters (Steam Store, curated CSV/JSON), audit logs           | Done    |
-| **04** | Backend Core        | Express validation, JWT `httpOnly` cookie auth, hardware & game read APIs           | Pending |
+| **04** | Backend Core        | Express validation, JWT `httpOnly` cookie auth, hardware & game read APIs           | Done    |
 | **05** | Visual Foundation   | Tamil anime/RPG design system, typography, palette, controlled OriginKit effects    | Pending |
 | **06** | Public Catalog      | Home page, game library, game detail, requirements provenance & search              | Pending |
 | **07** | Hardware & Profiles | Laptop exact-model identification, manual spec builder, saved hardware profiles     | Pending |

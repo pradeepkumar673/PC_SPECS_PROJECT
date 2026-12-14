@@ -2,7 +2,7 @@
 
 A responsive gaming hardware intelligence platform for evaluating exact laptop configurations against PC games, producing transparent component-level compatibility assessments, benchmark-backed FPS ranges, and game-specific graphics recommendations.
 
-> **Current Stage**: Step 03 of 15 — External Data Adapters, Import Pipeline, and Curated Templates.
+> **Current Stage**: Step 04 of 15 — Backend REST APIs, Zod Validation, Cookie JWT Auth, CSRF & OpenAPI.
 
 ## Documentation
 
@@ -85,3 +85,4 @@ npm run dev
 - `npm --workspace=server run import:steam -- --appids=730 --dry-run` — Validate/import Steam Store metadata & official requirements
 - `npm --workspace=server run import:manual -- --kind=cpus --file=data/templates/cpus.template.csv --dry-run` — Validate/import curated CPU, GPU, laptop, or benchmark CSV/JSON files
 - `npm --workspace=server run curate -- --entity=LaptopConfiguration --id=<id> --status=verified` — Admin CLI curation for uncertain records
+- `npm --workspace=server run admin:create -- --email=admin@example.com --password=...` — Protected local CLI admin/moderator creation (public registration never grants admin)

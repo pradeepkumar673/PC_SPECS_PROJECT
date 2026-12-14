@@ -1,0 +1,354 @@
+export const openApiSpec = {
+  openapi: '3.1.0',
+  info: {
+    title: 'Gaming Intelligence Platform API',
+    version: '0.1.0',
+    description:
+      'REST API for verified game requirements, exact laptop/CPU/GPU hardware lookup, data coverage transparency, cookie-authenticated user sessions, and saved hardware profiles.',
+  },
+  servers: [
+    {
+      url: '/api',
+      description: 'API base path',
+    },
+  ],
+  components: {
+    securitySchemes: {
+      cookieAuth: {
+        type: 'apiKey',
+        in: 'cookie',
+        name: 'gip_token',
+      },
+      csrfToken: {
+        type: 'apiKey',
+        in: 'header',
+        name: 'X-CSRF-Token',
+      },
+    },
+    schemas: {
+      ErrorEnvelope: {
+        type: 'object',
+        properties: {
+          error: {
+            type: 'object',
+            properties: {
+              code: { type: 'string', example: 'VALIDATION_ERROR' },
+              message: { type: 'string', example: 'Request validation failed.' },
+              details: { type: 'array', items: { type: 'object' } },
+            },
+            required: ['code', 'message', 'details'],
+          },
+        },
+      },
+      UserPublic: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          displayName: { type: 'string', example: 'Arjun' },
+          email: { type: 'string', format: 'email', example: 'arjun@example.com' },
+          role: { type: 'string', enum: ['user', 'moderator', 'admin'] },
+          createdAt: { type: 'string', format: 'date-time' },
+        },
+      },
+      HardwareProfileInput: {
+        type: 'object',
+        required: ['name'],
+        properties: {
+          name: { type: 'string', example: 'My Legion 5 (140W)' },
+          laptopConfigurationId: { type: 'string', nullable: true },
+          customSpecsJson: {
+            type: 'object',
+            nullable: true,
+            properties: {
+              cpuId: { type: 'string' },
+              gpuId: { type: 'string' },
+              cpuLabel: { type: 'string' },
+              gpuLabel: { type: 'string' },
+              ramGb: { type: 'integer', example: 16 },
+              storageGb: { type: 'integer', example: 512 },
+              gpuTgpW: { type: 'integer', nullable: true, example: 115 },
+              displayResolution: { type: 'string', example: '1920x1080' },
+            },
+          },
+        },
+      },
+    },
+  },
+  paths: {
+    '/health': {
+      get: {
+        summary: 'Service availability and non-secret environment readiness',
+        tags: ['System'],
+        responses: {
+          200: {
+            description: 'Service is healthy',
+          },
+        },
+      },
+    },
+    '/coverage': {
+      get: {
+        summary: 'Disclosed database counts and data source freshness',
+        tags: ['System'],
+        responses: {
+          200: {
+            description: 'Actual catalog counts and provenance sources',
+          },
+        },
+      },
+    },
+    '/docs/openapi.json': {
+      get: {
+        summary: 'Retrieve OpenAPI 3.1 specification',
+        tags: ['System'],
+        responses: {
+          200: { description: 'OpenAPI JSON document' },
+        },
+      },
+    },
+    '/games': {
+      get: {
+        summary: 'Paginated game catalog search and filtering',
+        tags: ['Games'],
+        parameters: [
+          { name: 'search', in: 'query', schema: { type: 'string' } },
+          { name: 'genre', in: 'query', schema: { type: 'string' } },
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'limit', in: 'query', schema: { type: 'integer', default: 20, maximum: 50 } },
+          {
+            name: 'sort',
+            in: 'query',
+            schema: {
+              type: 'string',
+              enum: ['title_asc', 'title_desc', 'release_desc', 'updated_desc'],
+            },
+          },
+        ],
+        responses: {
+          200: { description: 'Paginated list of games' },
+          400: { description: 'Invalid query parameters' },
+        },
+      },
+    },
+    '/games/{slug}': {
+      get: {
+        summary: 'Get game details and provenance by slug',
+        tags: ['Games'],
+        parameters: [{ name: 'slug', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Game details' },
+          404: { description: 'Game not found' },
+        },
+      },
+    },
+    '/games/{id}/requirements': {
+      get: {
+        summary: 'Get official minimum and recommended PC requirements for a game',
+        tags: ['Games'],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Requirements with source attribution and freshness timestamp' },
+          404: { description: 'Game not found' },
+        },
+      },
+    },
+    '/hardware/laptops/search': {
+      get: {
+        summary: 'Search exact laptop configurations',
+        tags: ['Hardware'],
+        parameters: [
+          { name: 'q', in: 'query', schema: { type: 'string' } },
+          { name: 'manufacturer', in: 'query', schema: { type: 'string' } },
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'limit', in: 'query', schema: { type: 'integer', default: 20, maximum: 50 } },
+          {
+            name: 'sort',
+            in: 'query',
+            schema: { type: 'string', enum: ['model_asc', 'ram_desc', 'tgp_desc'] },
+          },
+        ],
+        responses: {
+          200: { description: 'Paginated matching laptop configurations' },
+        },
+      },
+    },
+    '/hardware/laptops/{id}': {
+      get: {
+        summary: 'Get exact laptop configuration details',
+        tags: ['Hardware'],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Laptop configuration detail' },
+          404: { description: 'Laptop configuration not found' },
+        },
+      },
+    },
+    '/hardware/cpus/search': {
+      get: {
+        summary: 'Search normalized CPU catalog',
+        tags: ['Hardware'],
+        parameters: [
+          { name: 'q', in: 'query', schema: { type: 'string' } },
+          { name: 'vendor', in: 'query', schema: { type: 'string' } },
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'limit', in: 'query', schema: { type: 'integer', default: 20, maximum: 50 } },
+        ],
+        responses: {
+          200: { description: 'Paginated matching CPUs' },
+        },
+      },
+    },
+    '/hardware/gpus/search': {
+      get: {
+        summary: 'Search normalized GPU catalog (distinct laptop/desktop/integrated classes)',
+        tags: ['Hardware'],
+        parameters: [
+          { name: 'q', in: 'query', schema: { type: 'string' } },
+          {
+            name: 'deviceClass',
+            in: 'query',
+            schema: { type: 'string', enum: ['laptop', 'desktop', 'integrated'] },
+          },
+          { name: 'vendor', in: 'query', schema: { type: 'string' } },
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'limit', in: 'query', schema: { type: 'integer', default: 20, maximum: 50 } },
+        ],
+        responses: {
+          200: { description: 'Paginated matching GPUs' },
+        },
+      },
+    },
+    '/auth/register': {
+      post: {
+        summary: 'Register a standard user account and issue httpOnly JWT cookie',
+        tags: ['Auth'],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['displayName', 'email', 'password'],
+                properties: {
+                  displayName: { type: 'string', example: 'Arjun' },
+                  email: { type: 'string', format: 'email', example: 'arjun@example.com' },
+                  password: { type: 'string', minLength: 8, example: 'StrongPass123!' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: 'Account created and cookies issued' },
+          400: { description: 'Validation error' },
+          409: { description: 'Email already registered' },
+          429: { description: 'Rate limit exceeded' },
+        },
+      },
+    },
+    '/auth/login': {
+      post: {
+        summary: 'Authenticate user and issue httpOnly JWT cookie',
+        tags: ['Auth'],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['email', 'password'],
+                properties: {
+                  email: { type: 'string', format: 'email', example: 'arjun@example.com' },
+                  password: { type: 'string', example: 'StrongPass123!' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Authenticated and cookies issued' },
+          401: { description: 'Invalid credentials' },
+          429: { description: 'Rate limit exceeded' },
+        },
+      },
+    },
+    '/auth/logout': {
+      post: {
+        summary: 'Clear session cookies',
+        tags: ['Auth'],
+        security: [{ cookieAuth: [], csrfToken: [] }],
+        responses: {
+          200: { description: 'Logged out' },
+          403: { description: 'Invalid CSRF token when authenticated' },
+        },
+      },
+    },
+    '/auth/me': {
+      get: {
+        summary: 'Get currently authenticated user profile',
+        tags: ['Auth'],
+        security: [{ cookieAuth: [] }],
+        responses: {
+          200: { description: 'Current authenticated user' },
+          401: { description: 'Not authenticated' },
+        },
+      },
+    },
+    '/profiles/hardware': {
+      get: {
+        summary: 'List current user saved hardware profiles',
+        tags: ['Profiles'],
+        security: [{ cookieAuth: [] }],
+        responses: {
+          200: { description: 'Owned hardware profiles' },
+          401: { description: 'Not authenticated' },
+        },
+      },
+      post: {
+        summary: 'Create a saved hardware profile',
+        tags: ['Profiles'],
+        security: [{ cookieAuth: [], csrfToken: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/HardwareProfileInput' },
+            },
+          },
+        },
+        responses: {
+          201: { description: 'Hardware profile created' },
+          400: { description: 'Validation error' },
+          401: { description: 'Not authenticated' },
+          403: { description: 'Invalid CSRF token' },
+        },
+      },
+    },
+    '/profiles/hardware/{id}': {
+      patch: {
+        summary: 'Update an owned hardware profile',
+        tags: ['Profiles'],
+        security: [{ cookieAuth: [], csrfToken: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Hardware profile updated' },
+          401: { description: 'Not authenticated' },
+          403: { description: 'Forbidden (not owner or invalid CSRF)' },
+          404: { description: 'Profile not found' },
+        },
+      },
+      delete: {
+        summary: 'Delete an owned hardware profile',
+        tags: ['Profiles'],
+        security: [{ cookieAuth: [], csrfToken: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          204: { description: 'Hardware profile deleted' },
+          401: { description: 'Not authenticated' },
+          403: { description: 'Forbidden (not owner or invalid CSRF)' },
+          404: { description: 'Profile not found' },
+        },
+      },
+    },
+  },
+};

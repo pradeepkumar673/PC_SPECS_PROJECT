@@ -41,24 +41,32 @@ Returns service availability and non-secret runtime readiness.
 
 > Note: Secret values are never included in `/api/health` or startup logs.
 
+### `GET /api/coverage` (Step 04)
+
+Returns disclosed database counts (`games`, `verifiedGames`, `laptopConfigurations`, `cpus`, `gpus`, `benchmarks`), `lastUpdatedAt`, and source provenance summaries.
+
+### `GET /api/docs/openapi.json` (Step 04)
+
+Returns the live OpenAPI 3.1 JSON specification matching mounted server routes.
+
 ---
 
-## 3. Planned Endpoints (Contract Frozen for Steps 04–12)
+## 3. Implemented Step 04 Endpoints & Remaining Roadmap Endpoints
 
-### Games & Requirements (Step 04 / 06)
+### Games & Requirements (Implemented in Step 04)
 
-- `GET /api/games?search=&genre=&page=&limit=` — Paginated game catalog with metadata and requirement availability flags.
+- `GET /api/games?search=&genre=&page=&limit=&sort=` — Paginated game catalog (`limit <= 50`, `sort` in `title_asc | title_desc | release_desc | updated_desc`) with metadata and requirement availability flags.
 - `GET /api/games/:slug` — Game details, genres, artwork metadata, and source provenance.
 - `GET /api/games/:id/requirements` — Minimum & recommended requirements with source provenance and freshness timestamp.
 
-### Hardware Lookup (Step 04 / 07)
+### Hardware Lookup (Implemented in Step 04)
 
-- `GET /api/hardware/laptops/search?q=&manufacturer=&page=` — Search exact laptop configurations (with manufacturer, family, CPU, GPU, TGP, verification status).
+- `GET /api/hardware/laptops/search?q=&manufacturer=&page=&limit=&sort=` — Search exact laptop configurations (`sort` in `model_asc | ram_desc | tgp_desc`).
 - `GET /api/hardware/laptops/:id` — Full exact laptop configuration details.
-- `GET /api/hardware/cpus/search?q=` — Search normalized CPU records.
-- `GET /api/hardware/gpus/search?q=` — Search normalized GPU records (distinct `laptop` / `desktop` / `integrated` classes).
+- `GET /api/hardware/cpus/search?q=&vendor=&page=&limit=` — Search normalized CPU records.
+- `GET /api/hardware/gpus/search?q=&deviceClass=&vendor=&page=&limit=` — Search normalized GPU records (distinct `laptop` / `desktop` / `integrated` classes).
 
-### Evaluations & Recommendations (Step 08 / 09 / 10 / 11)
+### Evaluations & Recommendations (Planned Steps 08–11)
 
 - `POST /api/evaluations/compatibility`
   - **Body**: `{ laptopConfigurationId? , customSpecs?: { cpuId, gpuId, ramGb, storageGb?, gpuTgpW? }, gameId, resolution, targetFps }`
@@ -69,19 +77,21 @@ Returns service availability and non-secret runtime readiness.
 - `GET /api/evaluations/laptop/:configurationId/overview?catalog=&resolution=&targetFps=`
   - **Output**: Playable game percentage across disclosed catalog (`playableCount`, `evaluatedCount`, `unknownCount`, `catalogScope`, `threshold`, `evaluatedAt`, per-game breakdown).
 
-### Authentication (Step 04)
+### Authentication (Implemented in Step 04)
 
-- `POST /api/auth/register` — Create user account (`displayName`, `email`, `password`). Sets `httpOnly` JWT cookie.
-- `POST /api/auth/login` — Authenticate user and issue `httpOnly` JWT cookie.
-- `POST /api/auth/logout` — Clear auth cookie.
+- `POST /api/auth/register` — Create standard `user` account (`displayName`, `email`, `password`). Client-supplied `role` is ignored; sets `httpOnly` `gip_token` JWT cookie and `gip_csrf` cookie, returning `{ data: { user, csrfToken } }`.
+- `POST /api/auth/login` — Authenticate user and issue `httpOnly` `gip_token` + `gip_csrf` cookies. Rate-limited.
+- `POST /api/auth/logout` — Clear session cookies (requires `X-CSRF-Token` header when authenticated via cookie).
 - `GET /api/auth/me` — Return authenticated user profile (`401` if unauthenticated).
 
-### User Hardware Profiles (Step 07)
+### User Hardware Profiles (Implemented in Step 04; UI in Step 07)
+
+Cookie-authenticated state-changing requests (`POST`, `PATCH`, `DELETE`) require matching `X-CSRF-Token` header and `gip_csrf` cookie.
 
 - `GET /api/profiles/hardware` — List current user's saved hardware profiles.
 - `POST /api/profiles/hardware` — Save a laptop configuration or validated custom spec profile.
-- `PATCH /api/profiles/hardware/:id` — Update owned hardware profile.
-- `DELETE /api/profiles/hardware/:id` — Delete owned hardware profile.
+- `PATCH /api/profiles/hardware/:id` — Update owned hardware profile (`403` if owned by another user).
+- `DELETE /api/profiles/hardware/:id` — Delete owned hardware profile (`403` if owned by another user).
 
 ### Community Benchmark Reports & Moderation (Step 12)
 
