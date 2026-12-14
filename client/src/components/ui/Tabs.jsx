@@ -1,10 +1,18 @@
 import { useId, useRef, useState } from 'react';
 
-export function Tabs({ tabs = [], defaultTabId, activeTabId, onTabChange, className = '' }) {
+export function Tabs({
+  tabs = [],
+  defaultTabId,
+  activeTabId,
+  onTabChange,
+  surface = 'dark',
+  className = '',
+}) {
   const baseId = useId();
   const [internalId, setInternalId] = useState(defaultTabId || tabs[0]?.id || '');
   const currentId = activeTabId !== undefined ? activeTabId : internalId;
   const tabRefs = useRef([]);
+  const isLight = surface === 'light';
 
   function selectTab(nextId) {
     if (activeTabId === undefined) {
@@ -36,7 +44,9 @@ export function Tabs({ tabs = [], defaultTabId, activeTabId, onTabChange, classN
       <div
         role="tablist"
         aria-orientation="horizontal"
-        className="flex flex-wrap gap-1.5 border-b border-[#c8a25a]/25 pb-2"
+        className={`flex flex-wrap gap-1.5 border-b pb-2.5 ${
+          isLight ? 'border-[#AA8950]/35' : 'border-[#AA8950]/25'
+        }`}
       >
         {tabs.map((tab, index) => {
           const isSelected = tab.id === activeTab?.id;
@@ -54,15 +64,17 @@ export function Tabs({ tabs = [], defaultTabId, activeTabId, onTabChange, classN
               tabIndex={isSelected ? 0 : -1}
               onClick={() => selectTab(tab.id)}
               onKeyDown={(e) => handleKeyDown(e, index)}
-              className={`rounded-md border px-3 py-1.5 text-sm font-medium transition ${
+              className={`rounded-lg border px-3.5 py-2 text-sm font-medium transition ${
                 isSelected
-                  ? 'border-[#c8a25a] bg-[#f2e8d2] text-[#171411]'
-                  : 'border-transparent bg-[#171411] text-[#cbbda2] hover:border-[#c8a25a]/35 hover:text-[#f2e8d2]'
+                  ? 'border-[#AA8950] bg-[#F1E8D2] text-[#211F1B] shadow-[inset_0_-2px_0_0_#A94C36]'
+                  : isLight
+                    ? 'border-transparent bg-[#E5D7B9]/65 text-[#5A5244] hover:border-[#AA8950]/50 hover:text-[#211F1B]'
+                    : 'border-transparent bg-[#14231B] text-[#C9D2C4] hover:border-[#AA8950]/40 hover:bg-[#203B2B] hover:text-[#FAF6EC]'
               }`}
             >
               {tab.tamilLabel && (
                 <span
-                  className={`font-tamil mr-1.5 text-xs ${isSelected ? 'text-[#8b2c22]' : 'text-[#c8a25a]'}`}
+                  className={`font-tamil mr-1.5 text-xs ${isSelected ? 'text-[#A94C36]' : 'text-[#AA8950]'}`}
                 >
                   {tab.tamilLabel}
                 </span>

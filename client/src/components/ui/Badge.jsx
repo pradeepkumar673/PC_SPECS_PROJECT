@@ -1,10 +1,13 @@
 const VARIANT_CLASSES = {
-  gold: 'border-[#c8a25a]/50 bg-[#c8a25a]/15 text-[#e0bc72]',
-  vermilion: 'border-[#b83a2d]/60 bg-[#b83a2d]/15 text-[#ee8b7e]',
-  parchment: 'border-[#8a6b32]/40 bg-[#f2e8d2] text-[#171411]',
-  jade: 'border-[#4f8f69]/55 bg-[#4f8f69]/15 text-[#92d6ad]',
-  stone: 'border-[#8f8574]/40 bg-[#231f1a] text-[#cbbda2]',
-  outline: 'border-[#c8a25a]/35 bg-transparent text-[#f2e8d2]',
+  gold: 'border-[#AA8950]/60 bg-[#AA8950]/15 text-[#e5c98f]',
+  forest: 'border-[#294C36] bg-[#203B2B] text-[#FAF6EC]',
+  moss: 'border-[#718A5D]/60 bg-[#718A5D]/20 text-[#cfe0c0]',
+  jade: 'border-[#718A5D]/60 bg-[#718A5D]/20 text-[#cfe0c0]',
+  blossom: 'border-[#E9A6B7]/60 bg-[#E9A6B7]/18 text-[#F4C8D2]',
+  vermilion: 'border-[#A94C36]/65 bg-[#A94C36]/20 text-[#f0a899]',
+  parchment: 'border-[#AA8950]/55 bg-[#F1E8D2] text-[#211F1B]',
+  stone: 'border-[#8F9B8A]/45 bg-[#192D21] text-[#C9D2C4]',
+  outline: 'border-[#AA8950]/45 bg-transparent text-[#FAF6EC]',
 };
 
 export function Badge({ children, variant = 'gold', className = '' }) {

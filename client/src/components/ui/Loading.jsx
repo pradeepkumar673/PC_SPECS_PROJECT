@@ -14,17 +14,17 @@ export function Loading({
     <div
       role="status"
       aria-live="polite"
-      className={`relative overflow-hidden rounded-xl border border-[#c8a25a]/35 bg-[#15120f] p-6 ${className}`}
+      className={`relative overflow-hidden rounded-xl border border-[#AA8950]/40 bg-[#14231B] p-6 ${className}`}
     >
       {showAsciiRain && <TamilAsciiRain className="absolute inset-0 opacity-35" />}
       <div className="relative z-10 flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[#c8a25a] border-t-transparent"
+          className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[#E9A6B7] border-t-transparent"
         />
         <div>
-          <p className="font-tamil text-xs font-medium text-[#e0bc72]">{tamilLabel}</p>
-          <p className="text-sm font-medium text-[#f2e8d2]">{label}</p>
+          <p className="font-tamil text-xs font-medium text-[#F4C8D2]">{tamilLabel}</p>
+          <p className="text-sm font-medium text-[#FAF6EC]">{label}</p>
         </div>
       </div>
     </div>

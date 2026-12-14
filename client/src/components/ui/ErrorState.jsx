@@ -7,17 +7,20 @@ export function ErrorState({
   retryLabel = 'Try Again',
 }) {
   return (
-    <div role="alert" className="rounded-xl border border-[#b83a2d]/60 bg-[#261412] p-6 text-left">
+    <div
+      role="alert"
+      className="rounded-xl border border-[#A94C36]/75 bg-[#291714] p-6 text-left shadow-lg"
+    >
       <div className="flex items-start gap-3">
-        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#ee8b7e]" aria-hidden="true" />
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#F4C8D2]" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-base font-semibold text-[#f8d7d3]">{title}</h3>
-          <p className="mt-1 text-sm text-[#e6b5af]">{message}</p>
+          <h3 className="font-display text-lg font-bold text-[#FAF6EC]">{title}</h3>
+          <p className="mt-1 text-sm text-[#f0c0b6]">{message}</p>
           {onRetry && (
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 rounded border border-[#e0bc72]/50 bg-[#171411] px-3 py-1.5 text-xs font-semibold text-[#f2e8d2] transition hover:border-[#e0bc72]"
+              className="mt-3 rounded-lg border border-[#AA8950] bg-[#14231B] px-3.5 py-1.5 text-xs font-semibold text-[#FAF6EC] transition hover:border-[#E9A6B7]"
             >
               {retryLabel}
             </button>

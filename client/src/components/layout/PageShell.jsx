@@ -3,7 +3,7 @@ import { Footer } from './Footer.jsx';
 
 export function PageShell({ children, className = '' }) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#12100e] text-[#f2e8d2]">
+    <div className="flex min-h-screen flex-col bg-[#14231B] text-[#FAF6EC]">
       <Navbar />
       <main id="main-content" className={`flex-1 ${className}`}>
         {children}

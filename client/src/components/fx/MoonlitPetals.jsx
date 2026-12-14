@@ -1,31 +1,32 @@
 import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 
-const PETAL_COLORS = [
-  'rgba(242, 232, 210, 0.42)',
-  'rgba(224, 188, 114, 0.34)',
-  'rgba(184, 58, 45, 0.28)',
+const BLOSSOM_PETAL_COLORS = [
+  'rgba(233, 166, 183, 0.72)', // Blossom Pink #E9A6B7
+  'rgba(244, 200, 210, 0.78)', // Soft Petal #F4C8D2
+  'rgba(250, 246, 236, 0.54)', // Warm Ivory highlight #FAF6EC
 ];
 
-function drawPetal(ctx, x, y, size, angle, color) {
+function drawSakuraPetal(ctx, x, y, size, angle, color) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.fillStyle = color;
   ctx.beginPath();
-  ctx.moveTo(0, -size);
-  ctx.bezierCurveTo(size * 0.75, -size * 0.4, size * 0.6, size * 0.65, 0, size);
-  ctx.bezierCurveTo(-size * 0.6, size * 0.65, -size * 0.75, -size * 0.4, 0, -size);
+  // Notched five-point sakura petal silhouette
+  ctx.moveTo(0, -size * 0.9);
+  ctx.bezierCurveTo(size * 0.85, -size * 0.55, size * 0.78, size * 0.65, 0, size);
+  ctx.bezierCurveTo(-size * 0.78, size * 0.65, -size * 0.85, -size * 0.55, 0, -size * 0.9);
   ctx.fill();
   ctx.restore();
 }
 
 /**
- * Homepage hero signature effect: moonlit ink-wash aura with drifting petals.
- * Always positioned behind interactive controls with pointer-events disabled and
- * reduced-motion static fallback.
+ * Botanical canopy atmosphere: moonlit forest halo with falling pink cherry-blossom petals.
+ * Always positioned behind interactive controls with pointer-events disabled, tab-visibility
+ * pause, and reduced-motion static fallback.
  */
-export function MoonlitPetals({ className = '', petalCount = 26 }) {
+export function MoonlitPetals({ className = '', petalCount = 24 }) {
   const canvasRef = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -43,13 +44,13 @@ export function MoonlitPetals({ className = '', petalCount = 26 }) {
     const petals = Array.from({ length: petalCount }, (_, index) => ({
       x: ((index * 137) % 100) / 100,
       y: ((index * 73) % 100) / 100,
-      size: 4 + (index % 5) * 1.4,
-      speedY: 0.16 + (index % 4) * 0.09,
-      speedX: 0.08 + (index % 3) * 0.06,
+      size: 4.5 + (index % 5) * 1.35,
+      speedY: 0.14 + (index % 4) * 0.08,
+      speedX: 0.07 + (index % 3) * 0.05,
       phase: index * 0.8,
       rot: index * 0.45,
       rotSpeed: (index % 2 === 0 ? 1 : -1) * (0.008 + (index % 3) * 0.004),
-      color: PETAL_COLORS[index % PETAL_COLORS.length],
+      color: BLOSSOM_PETAL_COLORS[index % BLOSSOM_PETAL_COLORS.length],
     }));
 
     function resize() {
@@ -65,7 +66,7 @@ export function MoonlitPetals({ className = '', petalCount = 26 }) {
     function renderFrame(timeMs, animate) {
       ctx.clearRect(0, 0, width, height);
 
-      // Moonlit ink-wash halo on the top-right horizon
+      // Moonlit forest canopy mist & blossom glow
       const moonX = width * 0.82;
       const moonY = height * 0.24;
       const halo = ctx.createRadialGradient(
@@ -74,23 +75,14 @@ export function MoonlitPetals({ className = '', petalCount = 26 }) {
         8,
         moonX,
         moonY,
-        Math.min(width, height) * 0.55
+        Math.min(width, height) * 0.58
       );
-      halo.addColorStop(0, 'rgba(242, 232, 210, 0.22)');
-      halo.addColorStop(0.35, 'rgba(200, 162, 90, 0.10)');
-      halo.addColorStop(1, 'rgba(18, 16, 14, 0)');
+      halo.addColorStop(0, 'rgba(250, 246, 236, 0.16)');
+      halo.addColorStop(0.35, 'rgba(113, 138, 93, 0.12)');
+      halo.addColorStop(0.68, 'rgba(233, 166, 183, 0.06)');
+      halo.addColorStop(1, 'rgba(20, 35, 27, 0)');
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, width, height);
-
-      // Soft ink branch silhouette on left edge
-      ctx.save();
-      ctx.strokeStyle = 'rgba(200, 162, 90, 0.14)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, height * 0.32);
-      ctx.quadraticCurveTo(width * 0.14, height * 0.25, width * 0.26, height * 0.12);
-      ctx.stroke();
-      ctx.restore();
 
       const t = timeMs / 1000;
       for (const petal of petals) {
@@ -102,7 +94,7 @@ export function MoonlitPetals({ className = '', petalCount = 26 }) {
           if (petal.y > 1.06) petal.y = -0.05;
           if (petal.x > 1.06) petal.x = -0.05;
         }
-        drawPetal(ctx, petal.x * width, petal.y * height, petal.size, petal.rot, petal.color);
+        drawSakuraPetal(ctx, petal.x * width, petal.y * height, petal.size, petal.rot, petal.color);
       }
     }
 

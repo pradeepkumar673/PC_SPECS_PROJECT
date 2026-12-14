@@ -56,9 +56,9 @@ export function TamilAsciiRain({ corpus = TAMIL_RAIN_CORPUS, className = '', col
           const charY = drop.y - step * 20;
           if (charY < -20 || charY > height) continue;
 
-          const alpha = step === 0 ? 0.85 : Math.max(0.12, 0.48 - step * 0.12);
+          const alpha = step === 0 ? 0.85 : Math.max(0.14, 0.5 - step * 0.12);
           ctx.fillStyle =
-            step === 0 ? `rgba(224, 188, 114, ${alpha})` : `rgba(200, 162, 90, ${alpha})`;
+            step === 0 ? `rgba(244, 200, 210, ${alpha})` : `rgba(170, 137, 80, ${alpha})`;
           ctx.fillText(glyphs[glyphIndex], x, charY);
         }
 

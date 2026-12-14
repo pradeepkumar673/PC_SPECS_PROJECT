@@ -1,44 +1,45 @@
-# Design System — Gaming Intelligence Platform (Step 05)
+# Design System — Botanical Fantasy Gaming Intelligence Platform
 
-## 1. Visual Aesthetic & Palette
+## 1. Visual Aesthetic & Colour Tokens
 
-Inspired by traditional ink-wash RPG interfaces with aged parchment contrast and zero generic neon SaaS styling:
+Combines organic woodland fantasy atmosphere (_The Ancient Magus' Bride_ branch framing & parchment contrast) with structured technical hardware intelligence—without generic neon SaaS dashboards or turning the canvas bright pink:
 
-| Token               | Hex       | Role                                               |
-| :------------------ | :-------- | :------------------------------------------------- |
-| `--gip-ink-black`   | `#12100e` | Primary page canvas                                |
-| `--gip-charcoal`    | `#1b1814` | Elevated panels and card surfaces                  |
-| `--gip-parchment`   | `#f2e8d2` | High-contrast paper cards & badges                 |
-| `--gip-gold`        | `#c8a25a` | Collectible panel borders & Tamil section headers  |
-| `--gip-gold-bright` | `#e0bc72` | Keyboard `:focus-visible` ring & active highlights |
-| `--gip-vermilion`   | `#b83a2d` | Primary interactive accents & error alerts         |
-| `--gip-stone`       | `#8f8574` | Secondary captions & unknown/unverified badges     |
-| `--gip-jade`        | `#4f8f69` | Verified / healthy status indicators               |
+| Token                  | Hex       | Role                                              |
+| :--------------------- | :-------- | :------------------------------------------------ |
+| `--color-dark-forest`  | `#14231B` | Primary dark canopy canvas & hero background      |
+| `--color-deep-forest`  | `#203B2B` | Elevated forest surfaces & telemetry panels       |
+| `--color-forest-green` | `#294C36` | Interactive woodland surface & active selection   |
+| `--color-moss-green`   | `#718A5D` | Verified telemetry accents & sage charts          |
+| `--color-parchment`    | `#F1E8D2` | Daylight editorial sections & light surfaces      |
+| `--color-aged-paper`   | `#E5D7B9` | Ledger dividers & secondary warm surfaces         |
+| `--color-warm-ivory`   | `#FAF6EC` | Primary crisp typography on forest & clean cards  |
+| `--color-ink-black`    | `#211F1B` | Deep editorial ink typography on parchment/bark   |
+| `--color-antique-gold` | `#AA8950` | Hairline frames, primary brass buttons & borders  |
+| `--color-vermilion`    | `#A94C36` | Warnings, thermal load & destructive alerts       |
+| `--color-blossom-pink` | `#E9A6B7` | Cherry blossom clusters & focus/active highlights |
+| `--color-soft-petal`   | `#F4C8D2` | Falling sakura petals & floral highlights         |
 
-## 2. Typography & Tamil Script Rules
+_(Legacy `--gip-*` CSS variables remain mapped as aliases so all existing pages stay compatible.)_
 
-- **Display headings**: `Cinzel` + `Noto Serif Tamil`
-- **Body UI**: `Plus Jakarta Sans` + `Noto Sans Tamil`
-- **Hardware specs / FPS / model codes**: `JetBrains Mono`
-- **Tamil copy & shaping**:
-  - Uses meaningful Tamil labels (`முகப்பு`, `விளையாட்டுகள்`, `வன்பொருள்`, `செயல்திறன்`, `பகுப்பாய்வு`, `தரவு ஆதாரம்`), keeping technical acronyms (`CPU`, `GPU`, `FPS`, `VRAM`, `TGP`, `DLSS`) in English.
-  - Zero Japanese or Chinese decorative glyphs anywhere in UI or canvas effects.
-  - `segmentTamilGraphemes()` in [client/src/theme/tamilCopy.js](../client/src/theme/tamilCopy.js) uses `Intl.Segmenter('ta', { granularity: 'grapheme' })` so Tamil combining marks (`ி`, `ீ`, `ு`, `ூ`, `ெ`, `ே`, `ை`, `ொ`, `ோ`, `்`) remain intact in `TamilAsciiRain`.
+## 2. Typography & Tamil Script Integrity
 
-## 3. Signature Effects & Third-Party Integration Notes
+- **Display Headings**: `Cormorant Garamond` (`500`–`700`, normal & italic) paired with `Noto Serif Tamil` (`--font-display`)
+- **Technical Body UI**: `Plus Jakarta Sans` paired with `Noto Sans Tamil` (`--font-sans`)
+- **Hardware Specs & FPS Numerals**: `JetBrains Mono` with `font-variant-numeric: tabular-nums lining-nums` (`.font-numeric` / `.font-mono-spec`)
+- **Tamil Grapheme Shaping**: `segmentTamilGraphemes()` in [tamilCopy.js](../client/src/theme/tamilCopy.js) uses `Intl.Segmenter('ta', { granularity: 'grapheme' })` so vowel signs and pulli marks never detach in `TamilAsciiRain`. Zero decorative Japanese or Chinese characters appear anywhere in UI or VFX.
 
-- **Moonlit Petals (`client/src/components/fx/MoonlitPetals.jsx`)**:
-  - Custom MIT-licensed canvas backdrop reserved exclusively for the homepage hero (`pointer-events-none`, `aria-hidden="true"`, `z-0` behind interactive search controls).
-  - _OriginKit note_: `originkit@0.2.30` CLI (`--dry-run` + `add`) encountered OriginKit's 3-fetch/day free account limit before downloading files; with user confirmation, equivalent MIT-licensed canvas components (`MoonlitPetals` and `TamilAsciiRain`) were implemented directly without external quota dependencies.
-- **Tamil ASCII Rain (`client/src/components/fx/TamilAsciiRain.jsx`)**:
-  - Restrained strictly to `Loading` / analysis panels; renders Tamil grapheme clusters cleanly and disables animation under `prefers-reduced-motion`.
-- **Sakuga VFX (`client/src/vendor/sakuga-vfx/` + React adapters in `client/src/components/ui/`)**:
-  - Sourced from `finktheartist/sakuga-vfx` (MIT License) for `<sakuga-button>`, `<sakuga-slider>`, `<sakuga-dialog>`, and `<sakuga-toast>`.
-  - Customized to strip all embedded katakana SVG paths (`WORDS = {}`), replace the purple/pink default palette with our ink-wash RPG palette (`#f4ecd8`, `#171411`, `#c8a25a`, `#b83a2d`), add slotted dialog body support, and guard `matchMedia` / `attachInternals` / `getContext('2d')` for headless test runners.
+## 3. Botanical Illustration System (`client/src/components/botanical/`)
 
-## 4. Reusable Component Inventory
+- **Gnarled Branches & Bark**: [BotanicalBranch.jsx](../client/src/components/botanical/BotanicalBranch.jsx) renders multi-layer timber limbs, dark textured bark furrows, and organic background canopy silhouettes (`depth="background" | "midground" | "foreground"`).
+- **Pink Cherry-Blossom Clusters**: [CherryBlossomCluster.jsx](../client/src/components/botanical/CherryBlossomCluster.jsx) anchors notched 5-petal sakura blossoms (`#E9A6B7`, `#F4C8D2`), gold stamens, forest calyxes, and folded buds directly to branch twig forks.
+- **Irregular Section Transitions**: [BotanicalDivider.jsx](../client/src/components/botanical/BotanicalDivider.jsx) transitions cleanly between Dark Forest and Parchment bands via overhanging silhouette boughs.
+- **Falling Pink Petals**: [MoonlitPetals.jsx](../client/src/components/fx/MoonlitPetals.jsx) paints notched drifting cherry-blossom petals over a moonlit woodland gradient (`pointer-events-none`, tab-visibility paused, and static under `prefers-reduced-motion`).
+
+## 4. Unified Component Inventory (`client/src/components/ui/` & `layout/`)
 
 - **Layout**: `Navbar`, `Footer`, `PageShell`
-- **Domain / RPG**: `RPGStatPanel`, `GameCard`, `HardwareStat`, `Badge`
-- **Interactive & Feedback**: `SakugaButton`, `SakugaSlider`, `Dialog`, `ToastProvider`/`useToast`, `Toggle`, `Tabs`, `Select`, `EmptyState`, `ErrorState`, `Skeleton`, `Loading`
-- **Interactive Gallery Route**: `/design-system`
+- **Botanical**: `BotanicalBranch`, `BotanicalDivider`, `CherryBlossomCluster`, `CherryBlossomFlower`, `CherryBlossomBud`
+- **Buttons & Inputs**: `Button`, `IconButton`, `SakugaButton`, `Input`, `SearchInput`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Toggle`, `SakugaSlider`
+- **Cards, Panels & Telemetry**: `GameCard`, `HardwareCard`, `HardwareStat`, `PerformancePanel`, `RPGStatPanel`, `DataTable`, `FantasyChart`, `Badge`, `StatusIndicator`
+- **Overlays & Feedback**: `Tabs`, `Pagination`, `Tooltip`, `Dialog`, `ToastProvider`/`useToast`, `Loading`, `Skeleton`, `EmptyState`, `ErrorState`, `ErrorBoundary`
+- **Interactive Gallery Route**: `/design-system` ([DesignSystemPage.jsx](../client/src/pages/DesignSystemPage.jsx))
