@@ -1,0 +1,23 @@
+[
+  {
+    "manufacturer": "Lenovo",
+    "series": "Legion",
+    "modelFamily": "Legion 5 [Template]",
+    "exactModelCode": "TEMPLATE-82Y90001US",
+    "cpuNormalizedKey": "amd-ryzen-7-7840hs-template",
+    "gpuNormalizedKey": "nvidia-geforce-rtx-4060-template",
+    "gpuDeviceClass": "laptop",
+    "ramGb": 16,
+    "ramType": "DDR5-5600",
+    "storageGb": 512,
+    "displayResolution": "2560x1600",
+    "refreshRateHz": 165,
+    "gpuTgpW": 140,
+    "region": "US",
+    "verificationStatus": "sample",
+    "sourceName": "TEMPLATE_PSREF",
+    "sourceUrl": "https://psref.lenovo.com/example-spec",
+    "licenseNotes": "Template illustration only - verify official OEM spec sheet before production use",
+    "retrievedAt": "2026-12-14T00:00:00.000Z"
+  }
+]

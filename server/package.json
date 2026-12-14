@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "build": "node --check src/index.js src/app.js src/config/env.js src/db/prisma.js prisma/seed.js",
+    "build": "node --check src/index.js src/app.js src/config/env.js src/db/prisma.js prisma/seed.js src/integrations/httpClient.js src/integrations/providerBase.js src/integrations/steamStoreAdapter.js src/integrations/pcgamingwikiAdapter.js src/integrations/csv.js src/integrations/manualImportSchemas.js src/integrations/importPipeline.js src/integrations/curation.js src/scripts/importData.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "prisma generate",
@@ -14,7 +14,10 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "node prisma/seed.js",
     "db:reset": "prisma migrate reset --force",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "import:steam": "node src/scripts/importData.js steam",
+    "import:manual": "node src/scripts/importData.js manual",
+    "curate": "node src/scripts/importData.js curate"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",

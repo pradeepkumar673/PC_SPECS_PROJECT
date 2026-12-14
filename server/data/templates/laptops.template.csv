@@ -1,0 +1,2 @@
+manufacturer,series,modelFamily,exactModelCode,cpuNormalizedKey,gpuNormalizedKey,gpuDeviceClass,ramGb,ramType,storageGb,displayResolution,refreshRateHz,gpuTgpW,region,verificationStatus,sourceName,sourceUrl,licenseNotes,retrievedAt
+Lenovo,Legion,Legion 5 [Template],TEMPLATE-82Y90001US,amd-ryzen-7-7840hs-template,nvidia-geforce-rtx-4060-template,laptop,16,DDR5-5600,512,2560x1600,165,140,US,sample,TEMPLATE_PSREF,https://psref.lenovo.com/example-spec,Template illustration only - verify official OEM spec sheet before production use,2026-12-14T00:00:00.000Z

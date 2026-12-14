@@ -1,0 +1,2 @@
+vendor,model,normalizedModelKey,cores,threads,baseClockMhz,boostClockMhz,benchmarkScore,benchmarkSource,verificationStatus,sourceName,sourceUrl,licenseNotes,retrievedAt
+AMD,Ryzen 7 7840HS [Template],amd-ryzen-7-7840hs-template,8,16,3800,5100,,,sample,TEMPLATE_SPEC_SHEET,https://www.amd.com/example-spec,Template illustration only - verify official ARK/AMD spec before production use,2026-12-14T00:00:00.000Z

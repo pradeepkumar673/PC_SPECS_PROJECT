@@ -1,0 +1,23 @@
+[
+  {
+    "gameSlug": "sample-action-rpg-dev-fixture",
+    "gpuNormalizedKey": "nvidia-geforce-rtx-4060-template",
+    "gpuDeviceClass": "laptop",
+    "cpuNormalizedKey": "amd-ryzen-7-7840hs-template",
+    "exactModelCode": "TEMPLATE-82Y90001US",
+    "gameVersion": "1.0",
+    "resolution": "1920x1080",
+    "preset": "High",
+    "upscaling": "none",
+    "frameGeneration": false,
+    "averageFps": 72.5,
+    "low1PercentFps": 58.1,
+    "sampleCount": 3,
+    "observedAt": "2026-12-14T00:00:00.000Z",
+    "verificationStatus": "sample",
+    "sourceName": "TEMPLATE_BENCHMARK_LOG",
+    "sourceUrl": "https://example.invalid/benchmark-methodology",
+    "licenseNotes": "Template format example only - replace with real verified measurement and lawful license",
+    "retrievedAt": "2026-12-14T00:00:00.000Z"
+  }
+]

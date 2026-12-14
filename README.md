@@ -2,7 +2,7 @@
 
 A responsive gaming hardware intelligence platform for evaluating exact laptop configurations against PC games, producing transparent component-level compatibility assessments, benchmark-backed FPS ranges, and game-specific graphics recommendations.
 
-> **Current Stage**: Step 02 of 15 — PostgreSQL Schema, Prisma Migrations, and Development Sample Seed.
+> **Current Stage**: Step 03 of 15 — External Data Adapters, Import Pipeline, and Curated Templates.
 
 ## Documentation
 
@@ -82,3 +82,6 @@ npm run dev
 - `npm run db:seed` — Run idempotent development-sample seed
 - `npm run db:reset` — Reset development database and re-run migrations/seed (development only)
 - `npm run db:studio` — Open Prisma Studio database browser
+- `npm --workspace=server run import:steam -- --appids=730 --dry-run` — Validate/import Steam Store metadata & official requirements
+- `npm --workspace=server run import:manual -- --kind=cpus --file=data/templates/cpus.template.csv --dry-run` — Validate/import curated CPU, GPU, laptop, or benchmark CSV/JSON files
+- `npm --workspace=server run curate -- --entity=LaptopConfiguration --id=<id> --status=verified` — Admin CLI curation for uncertain records

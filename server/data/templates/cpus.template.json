@@ -1,0 +1,18 @@
+[
+  {
+    "vendor": "AMD",
+    "model": "Ryzen 7 7840HS [Template]",
+    "normalizedModelKey": "amd-ryzen-7-7840hs-template",
+    "cores": 8,
+    "threads": 16,
+    "baseClockMhz": 3800,
+    "boostClockMhz": 5100,
+    "benchmarkScore": null,
+    "benchmarkSource": null,
+    "verificationStatus": "sample",
+    "sourceName": "TEMPLATE_SPEC_SHEET",
+    "sourceUrl": "https://www.amd.com/example-spec",
+    "licenseNotes": "Template illustration only - verify official AMD spec before production use",
+    "retrievedAt": "2026-12-14T00:00:00.000Z"
+  }
+]

@@ -1,0 +1,19 @@
+[
+  {
+    "vendor": "NVIDIA",
+    "model": "GeForce RTX 4060 Laptop GPU [Template]",
+    "deviceClass": "laptop",
+    "normalizedModelKey": "nvidia-geforce-rtx-4060-template",
+    "vramGb": 8,
+    "architecture": "Ada Lovelace",
+    "tgpMinW": 35,
+    "tgpMaxW": 140,
+    "benchmarkScore": null,
+    "benchmarkSource": null,
+    "verificationStatus": "sample",
+    "sourceName": "TEMPLATE_SPEC_SHEET",
+    "sourceUrl": "https://www.nvidia.com/example-spec",
+    "licenseNotes": "Template illustration only - verify official NVIDIA spec before production use",
+    "retrievedAt": "2026-12-14T00:00:00.000Z"
+  }
+]
