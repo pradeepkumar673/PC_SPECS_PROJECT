@@ -11,6 +11,25 @@ jobs:
     name: Lint, Test, and Build
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_postgres_password
+          POSTGRES_DB: gaming_intelligence_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:ci_postgres_password@localhost:5432/gaming_intelligence_ci?schema=public
+      REQUIRE_DB_TESTS: '1'
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,13 +43,23 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Generate Prisma client and apply migrations
+        run: |
+          npm run db:generate
+          npm run db:migrate:deploy
+
+      - name: Verify idempotent development seed
+        run: |
+          npm run db:seed
+          npm run db:seed
+
       - name: Check formatting
         run: npm run format:check
 
       - name: Run ESLint
         run: npm run lint
 
-      - name: Run unit and integration tests
+      - name: Run unit and database integration tests
         run: npm run test
 
       - name: Run production build

@@ -15,7 +15,13 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm --workspace=server run test && npm --workspace=client run test"
+    "test": "npm --workspace=server run test && npm --workspace=client run test",
+    "db:generate": "npm --workspace=server run db:generate",
+    "db:migrate": "npm --workspace=server run db:migrate",
+    "db:migrate:deploy": "npm --workspace=server run db:migrate:deploy",
+    "db:seed": "npm --workspace=server run db:seed",
+    "db:reset": "npm --workspace=server run db:reset",
+    "db:studio": "npm --workspace=server run db:studio"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",

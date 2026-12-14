@@ -1,0 +1,442 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  user
+  moderator
+  admin
+}
+
+enum GpuDeviceClass {
+  laptop
+  desktop
+  integrated
+}
+
+enum RequirementType {
+  minimum
+  recommended
+}
+
+enum VerificationStatus {
+  sample
+  unverified
+  pending
+  verified
+  rejected
+}
+
+enum ModerationStatus {
+  pending
+  approved
+  rejected
+}
+
+enum EvaluationMethod {
+  direct_benchmark
+  interpolation
+  model_estimate
+  unavailable
+}
+
+enum ConfidenceLevel {
+  high
+  medium
+  low
+  none
+}
+
+enum SettingType {
+  toggle
+  enum
+  numeric
+}
+
+enum ImportStatus {
+  started
+  completed
+  failed
+  dry_run
+}
+
+model User {
+  id                       String                     @id @default(cuid())
+  displayName              String
+  email                    String                     @unique
+  passwordHash             String
+  role                     UserRole                   @default(user)
+  createdAt                DateTime                   @default(now())
+  updatedAt                DateTime                   @updatedAt
+
+  hardwareProfiles         UserHardwareProfile[]
+  compatibilityEvaluations CompatibilityEvaluation[]
+  communityReports         CommunityBenchmarkReport[] @relation("SubmittedReports")
+  reviewedReports          CommunityBenchmarkReport[] @relation("ReviewedReports")
+
+  @@index([role])
+}
+
+model DataSource {
+  id                   String                @id @default(cuid())
+  name                 String                @unique
+  url                  String
+  licenseNotes         String
+  retrievedAt          DateTime
+  createdAt            DateTime              @default(now())
+
+  sourceRecords        SourceRecord[]
+  importAudits         ImportAuditLog[]
+  cpus                 CPU[]
+  gpus                 GPU[]
+  laptopConfigurations LaptopConfiguration[]
+  games                Game[]
+  gameRequirements     GameRequirement[]
+  gameBenchmarks       GameBenchmark[]
+}
+
+model SourceRecord {
+  id             String     @id @default(cuid())
+  dataSourceId   String
+  entityType     String
+  entityId       String?
+  externalId     String
+  sourceUrl      String
+  retrievedAt    DateTime
+  rawPayloadHash String
+  rawPayloadJson Json?
+  createdAt      DateTime   @default(now())
+
+  dataSource DataSource @relation(fields: [dataSourceId], references: [id], onDelete: Restrict)
+
+  @@unique([dataSourceId, entityType, externalId])
+  @@index([dataSourceId])
+  @@index([entityType, entityId])
+  @@index([rawPayloadHash])
+}
+
+model ImportAuditLog {
+  id               String       @id @default(cuid())
+  dataSourceId     String
+  jobType          String
+  status           ImportStatus
+  dryRun           Boolean      @default(false)
+  batchLimit       Int?
+  checkpointCursor String?
+  recordsFetched   Int          @default(0)
+  recordsInserted  Int          @default(0)
+  recordsUpdated   Int          @default(0)
+  recordsSkipped   Int          @default(0)
+  errorSummary     String?
+  startedAt        DateTime     @default(now())
+  finishedAt       DateTime?
+
+  dataSource DataSource @relation(fields: [dataSourceId], references: [id], onDelete: Restrict)
+
+  @@index([dataSourceId, startedAt])
+  @@index([status])
+}
+
+model Manufacturer {
+  id             String         @id @default(cuid())
+  name           String         @unique
+  normalizedName String         @unique
+  createdAt      DateTime       @default(now())
+
+  laptopFamilies LaptopFamily[]
+}
+
+model LaptopFamily {
+  id             String                @id @default(cuid())
+  manufacturerId String
+  series         String
+  modelFamily    String
+  normalizedKey  String                @unique
+  createdAt      DateTime              @default(now())
+
+  manufacturer   Manufacturer          @relation(fields: [manufacturerId], references: [id], onDelete: Restrict)
+  configurations LaptopConfiguration[]
+
+  @@unique([manufacturerId, series, modelFamily])
+  @@index([manufacturerId])
+}
+
+model CPU {
+  id                 String                     @id @default(cuid())
+  vendor             String
+  model              String
+  normalizedModelKey String                     @unique
+  cores              Int
+  threads            Int
+  baseClockMhz       Int?
+  boostClockMhz      Int?
+  benchmarkScore     Int?
+  benchmarkSource    String?
+  verificationStatus VerificationStatus         @default(unverified)
+  sourceId           String?
+  createdAt          DateTime                   @default(now())
+
+  source             DataSource?                @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  configurations     LaptopConfiguration[]
+  benchmarks         GameBenchmark[]
+  communityReports   CommunityBenchmarkReport[]
+
+  @@index([vendor, model])
+  @@index([sourceId])
+}
+
+model GPU {
+  id                 String                     @id @default(cuid())
+  vendor             String
+  model              String
+  deviceClass        GpuDeviceClass
+  normalizedModelKey String
+  vramGb             Float
+  architecture       String?
+  tgpMinW            Int?
+  tgpMaxW            Int?
+  benchmarkScore     Int?
+  benchmarkSource    String?
+  verificationStatus VerificationStatus         @default(unverified)
+  sourceId           String?
+  createdAt          DateTime                   @default(now())
+
+  source             DataSource?                @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  configurations     LaptopConfiguration[]
+  benchmarks         GameBenchmark[]
+  communityReports   CommunityBenchmarkReport[]
+
+  @@unique([normalizedModelKey, deviceClass])
+  @@index([deviceClass])
+  @@index([vendor, model])
+  @@index([sourceId])
+}
+
+model LaptopConfiguration {
+  id                       String                     @id @default(cuid())
+  familyId                 String
+  exactModelCode           String                     @unique
+  cpuId                    String
+  gpuId                    String
+  ramGb                    Int
+  ramType                  String?
+  storageGb                Int
+  displayResolution        String
+  refreshRateHz            Int?
+  gpuTgpW                  Int?
+  region                   String?
+  verificationStatus       VerificationStatus         @default(unverified)
+  sourceId                 String?
+  createdAt                DateTime                   @default(now())
+  updatedAt                DateTime                   @updatedAt
+
+  family                   LaptopFamily               @relation(fields: [familyId], references: [id], onDelete: Restrict)
+  cpu                      CPU                        @relation(fields: [cpuId], references: [id], onDelete: Restrict)
+  gpu                      GPU                        @relation(fields: [gpuId], references: [id], onDelete: Restrict)
+  source                   DataSource?                @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  benchmarks               GameBenchmark[]
+  compatibilityEvaluations CompatibilityEvaluation[]
+  userHardwareProfiles     UserHardwareProfile[]
+
+  @@index([familyId])
+  @@index([cpuId])
+  @@index([gpuId])
+  @@index([verificationStatus])
+  @@index([sourceId])
+}
+
+model Game {
+  id                       String                      @id @default(cuid())
+  title                    String
+  slug                     String                      @unique
+  appId                    Int?                        @unique
+  developer                String?
+  publisher                String?
+  releaseDate              DateTime?
+  genres                   String[]
+  coverUrl                 String?
+  sourceMetadata           Json?
+  verificationStatus       VerificationStatus          @default(unverified)
+  sourceId                 String?
+  createdAt                DateTime                    @default(now())
+  updatedAt                DateTime                    @updatedAt
+
+  source                   DataSource?                 @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  requirements             GameRequirement[]
+  benchmarks               GameBenchmark[]
+  settingProfiles          GameSettingProfile[]
+  recommendationRules      SettingRecommendationRule[]
+  compatibilityEvaluations CompatibilityEvaluation[]
+  communityReports         CommunityBenchmarkReport[]
+
+  @@index([title])
+  @@index([verificationStatus])
+  @@index([sourceId])
+}
+
+model GameRequirement {
+  id              String          @id @default(cuid())
+  gameId          String
+  requirementType RequirementType
+  cpuText         String
+  gpuText         String
+  ramGb           Int?
+  storageGb       Int?
+  notes           String?
+  sourceId        String
+  retrievedAt     DateTime        @default(now())
+  createdAt       DateTime        @default(now())
+
+  game            Game            @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  source          DataSource      @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@unique([gameId, requirementType])
+  @@index([gameId])
+  @@index([sourceId])
+}
+
+model GameBenchmark {
+  id                    String               @id @default(cuid())
+  gameId                String
+  gpuId                 String
+  cpuId                 String?
+  laptopConfigurationId String?
+  gameVersion           String?
+  resolution            String
+  preset                String
+  settingsJson          Json?
+  upscaling             String               @default("none")
+  frameGeneration       Boolean              @default(false)
+  averageFps            Float
+  low1PercentFps        Float?
+  sourceId              String
+  sampleCount           Int                  @default(1)
+  observedAt            DateTime
+  verificationStatus    VerificationStatus   @default(unverified)
+  createdAt             DateTime             @default(now())
+
+  game                  Game                 @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  gpu                   GPU                  @relation(fields: [gpuId], references: [id], onDelete: Restrict)
+  cpu                   CPU?                 @relation(fields: [cpuId], references: [id], onDelete: SetNull)
+  laptopConfiguration   LaptopConfiguration? @relation(fields: [laptopConfigurationId], references: [id], onDelete: SetNull)
+  source                DataSource           @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@index([gameId, gpuId, resolution, preset])
+  @@index([laptopConfigurationId, gameId])
+  @@index([gpuId, resolution])
+  @@index([cpuId])
+  @@index([sourceId])
+  @@index([verificationStatus])
+}
+
+model GameSettingProfile {
+  id                String      @id @default(cuid())
+  gameId            String
+  gameVersion       String?
+  settingKey        String
+  displayName       String
+  settingType       SettingType
+  allowedValuesJson Json
+  performanceImpact String
+  visualImpact      String
+  ruleVersion       String
+  createdAt         DateTime    @default(now())
+
+  game              Game        @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, settingKey, ruleVersion])
+  @@index([gameId])
+}
+
+model SettingRecommendationRule {
+  id                   String   @id @default(cuid())
+  gameId               String
+  conditionsJson       Json
+  recommendedValue     String
+  rationale            String
+  evidenceBenchmarkIds String[]
+  ruleVersion          String
+  createdAt            DateTime @default(now())
+
+  game                 Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@index([gameId, ruleVersion])
+}
+
+model CompatibilityEvaluation {
+  id                    String               @id @default(cuid())
+  userId                String?
+  laptopConfigurationId String?
+  customSpecsJson       Json?
+  gameId                String
+  resolution            String
+  targetFps             Int
+  resultJson            Json
+  method                EvaluationMethod
+  confidence            ConfidenceLevel
+  createdAt             DateTime             @default(now())
+
+  user                  User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  laptopConfiguration   LaptopConfiguration? @relation(fields: [laptopConfigurationId], references: [id], onDelete: SetNull)
+  game                  Game                 @relation(fields: [gameId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([laptopConfigurationId])
+  @@index([gameId])
+  @@index([createdAt])
+}
+
+model UserHardwareProfile {
+  id                    String               @id @default(cuid())
+  userId                String
+  laptopConfigurationId String?
+  customSpecsJson       Json?
+  name                  String
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+
+  user                  User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  laptopConfiguration   LaptopConfiguration? @relation(fields: [laptopConfigurationId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([laptopConfigurationId])
+}
+
+model CommunityBenchmarkReport {
+  id               String           @id @default(cuid())
+  userId           String
+  gameId           String
+  cpuId            String
+  gpuId            String
+  ramGb            Int
+  gpuTgpW          Int?
+  resolution       String
+  preset           String
+  settingsJson     Json?
+  upscaling        String           @default("none")
+  averageFps       Float
+  low1PercentFps   Float?
+  proofUrl         String?
+  moderationStatus ModerationStatus @default(pending)
+  moderationNotes  String?
+  reviewedById     String?
+  reviewedAt       DateTime?
+  createdAt        DateTime         @default(now())
+
+  user             User             @relation("SubmittedReports", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy       User?            @relation("ReviewedReports", fields: [reviewedById], references: [id], onDelete: SetNull)
+  game             Game             @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  cpu              CPU              @relation(fields: [cpuId], references: [id], onDelete: Restrict)
+  gpu              GPU              @relation(fields: [gpuId], references: [id], onDelete: Restrict)
+
+  @@index([moderationStatus, createdAt])
+  @@index([gameId, gpuId, resolution])
+  @@index([userId])
+  @@index([cpuId])
+  @@index([gpuId])
+}

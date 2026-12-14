@@ -93,4 +93,45 @@ PC_SPECS_PROJECT/
 
 - Secrets (`DATABASE_URL`, `JWT_SECRET`) live exclusively in local `.env` files (gitignored) or platform secret stores.
 - Server startup verifies expected environment variables and reports missing variables by name only — never printing secret values.
-- Step 01 intentionally defers Prisma/PostgreSQL connection enforcement until Step 02 introduces the schema and migrations, allowing `GET /api/health` and CI checks to run cleanly during Step 01.
+- Step 02 introduces the normalized PostgreSQL schema (`server/prisma/schema.prisma`), SQL migrations with PostgreSQL enums and `CHECK` constraints, and an idempotent development-sample seed (`server/prisma/seed.js`). When running database commands or integration tests, configure a valid local `DATABASE_URL` in `server/.env`.
+
+## 5. Database Architecture & ER Diagram (Step 02)
+
+### Normalization & Data Separation Rules
+
+- **Hardware hierarchy**: `Manufacturer` -> `LaptopFamily` -> `LaptopConfiguration` are strictly normalized so family marketing names are never treated as exact hardware configurations.
+- **GPU class separation**: `GPU.deviceClass` (`laptop` | `desktop` | `integrated`) is part of `@@unique([normalizedModelKey, deviceClass])` so laptop and desktop variants of identically named GPUs never collide.
+- **Provenance & raw payload isolation**: `DataSource` and `SourceRecord` store source URL, retrieval timestamp, license notes, external ID, raw payload hash, and `rawPayloadJson` separately from curated normalized tables, while `ImportAuditLog` tracks import execution summaries.
+- **Check constraints**: `server/prisma/migrations/20261214000000_init/migration.sql` enforces PostgreSQL `CHECK` constraints on positive core/thread counts (`threads >= cores`), clock relationships, non-negative VRAM, valid TGP ranges, positive RAM/storage, and positive FPS / `low1PercentFps <= averageFps`.
+
+```mermaid
+erDiagram
+    Manufacturer ||--o{ LaptopFamily : "produces"
+    LaptopFamily ||--o{ LaptopConfiguration : "groups"
+    CPU ||--o{ LaptopConfiguration : "powers"
+    GPU ||--o{ LaptopConfiguration : "renders"
+
+    DataSource ||--o{ SourceRecord : "tracks"
+    DataSource ||--o{ ImportAuditLog : "audits"
+    DataSource ||--o{ GameRequirement : "sources"
+    DataSource ||--o{ GameBenchmark : "evidences"
+
+    Game ||--o{ GameRequirement : "has"
+    Game ||--o{ GameBenchmark : "measured_in"
+    Game ||--o{ GameSettingProfile : "exposes"
+    Game ||--o{ SettingRecommendationRule : "recommends"
+
+    GPU ||--o{ GameBenchmark : "tested_on"
+    CPU ||--o{ GameBenchmark : "paired_with"
+    LaptopConfiguration ||--o{ GameBenchmark : "observed_on"
+
+    User ||--o{ UserHardwareProfile : "saves"
+    User ||--o{ CompatibilityEvaluation : "requests"
+    User ||--o{ CommunityBenchmarkReport : "submits"
+    LaptopConfiguration ||--o{ UserHardwareProfile : "referenced_by"
+    LaptopConfiguration ||--o{ CompatibilityEvaluation : "evaluated_in"
+    Game ||--o{ CompatibilityEvaluation : "evaluated_for"
+    Game ||--o{ CommunityBenchmarkReport : "reported_for"
+    CPU ||--o{ CommunityBenchmarkReport : "reported_cpu"
+    GPU ||--o{ CommunityBenchmarkReport : "reported_gpu"
+```
