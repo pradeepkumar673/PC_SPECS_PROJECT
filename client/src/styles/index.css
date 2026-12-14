@@ -318,3 +318,68 @@
   animation: sakugaHeaderTipPop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
   box-shadow: 4px 5px 0 #aa8950;
 }
+
+@keyframes dropdownBlossomUnfurl {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scaleY(0.22) scaleX(0.95) rotate(-2deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(3px) scaleY(1.06) scaleX(1.015) rotate(1.1deg);
+  }
+  82% {
+    transform: translateY(-1px) scaleY(0.98) scaleX(0.995) rotate(-0.4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1) scaleX(1) rotate(0deg);
+  }
+}
+
+.dropdown-blossom-unfurl {
+  transform-origin: 50% 0%;
+  animation: dropdownBlossomUnfurl 310ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes dropdownItemElastic {
+  0% {
+    opacity: 0;
+    transform: translateX(-8px) scale(0.93);
+  }
+  65% {
+    opacity: 1;
+    transform: translateX(3px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.dropdown-item-elastic {
+  animation: dropdownItemElastic 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes dropdownFlowerDrop {
+  0% {
+    opacity: 0;
+    transform: translate(0, -4px) scale(0.35) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(calc(var(--fx) * 0.35), 14px) scale(1.08) rotate(var(--fr1));
+  }
+  72% {
+    opacity: 0.92;
+    transform: translate(var(--fx), calc(var(--fy) * 0.72)) scale(0.95) rotate(var(--fr2));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--fx) * 1.35), var(--fy)) scale(0.75) rotate(var(--fr2));
+  }
+}
+
+.dropdown-flower-drop {
+  animation: dropdownFlowerDrop 1150ms cubic-bezier(0.25, 0.75, 0.35, 1) both;
+}

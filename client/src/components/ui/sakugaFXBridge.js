@@ -231,6 +231,40 @@ export function fireSakugaTooltipPop(bubbleEl) {
   }
 }
 
+/**
+ * Triggers cheerful sakura sparkles and puff particles when any dropdown drops open.
+ */
+export function fireSakugaDropdownBurst(menuEl) {
+  if (
+    typeof window === 'undefined' ||
+    !menuEl ||
+    typeof menuEl.getBoundingClientRect !== 'function'
+  ) {
+    return;
+  }
+  syncSakugaTheme();
+  const fx = window.SakugaFX;
+  if (!fx || fx.calm) return;
+
+  try {
+    const r = menuEl.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return;
+    const sx = window.scrollX || 0;
+    const sy = window.scrollY || 0;
+    fx.kira?.(r.left + sx + 12, r.top + sy + 8, { r: 10, life: 0.55 });
+    fx.kira?.(r.right + sx - 12, r.bottom + sy - 10, { r: 10, life: 0.62 });
+    fx.puff?.(r.left + sx + r.width / 2, r.bottom + sy + 4, {
+      size: 6,
+      n: 4,
+      vx: 0,
+      vy: 16,
+      life: 0.55,
+    });
+  } catch {
+    // Non-blocking canvas FX fallback
+  }
+}
+
 function classifyInteractiveElement(el) {
   if (!el || typeof el.matches !== 'function') return null;
 

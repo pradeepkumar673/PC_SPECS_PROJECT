@@ -6,6 +6,7 @@ import { runSettingsEvaluation } from '../../api/evaluations.js';
 import { useHardwareStore } from '../../store/useHardwareStore.js';
 import { RPGStatPanel } from '../ui/RPGStatPanel.jsx';
 import { Badge } from '../ui/Badge.jsx';
+import { Select } from '../ui/Select.jsx';
 import { Toggle } from '../ui/Toggle.jsx';
 import { SakugaSlider } from '../ui/SakugaSlider.jsx';
 import { SakugaButton } from '../ui/SakugaButton.jsx';
@@ -146,78 +147,52 @@ export function SettingsRecommendationPanel({ game }) {
         className="mt-5 space-y-4"
       >
         {!activeHardware && quickLaptops.length > 0 && (
-          <div>
-            <label
-              htmlFor="settings-quick-laptop"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
-            >
-              Target Hardware SKU
-            </label>
-            <select
-              id="settings-quick-laptop"
-              value={selectedQuickLaptopId}
-              onChange={(e) => setSelectedQuickLaptopId(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              {quickLaptops.map((cfg) => (
-                <option key={cfg.id} value={cfg.id}>
-                  {cfg.exactModelCode} — {cfg.gpu?.model} [{cfg.gpu?.deviceClass}] (
-                  {cfg.gpu?.vramGb} GB VRAM
-                  {cfg.gpuTgpW ? `, ${cfg.gpuTgpW}W TGP` : ', TGP unknown'})
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            id="settings-quick-laptop"
+            label="Target Hardware SKU"
+            value={selectedQuickLaptopId}
+            onChange={setSelectedQuickLaptopId}
+            options={quickLaptops.map((cfg) => ({
+              value: cfg.id,
+              label: `${cfg.exactModelCode} — ${cfg.gpu?.model} [${cfg.gpu?.deviceClass}] (${
+                cfg.gpu?.vramGb
+              } GB VRAM${cfg.gpuTgpW ? `, ${cfg.gpuTgpW}W TGP` : ', TGP unknown'})`,
+            }))}
+          />
         )}
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <label
-              htmlFor="settings-resolution"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
-            >
-              Resolution
-            </label>
-            <select
-              id="settings-resolution"
-              value={resolution}
-              onChange={(e) => {
-                const val = e.target.value;
-                setResolutionOverride(val);
-                if (result) recalculate({ nextResolution: val });
-              }}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="1920x1080">1920x1080</option>
-              <option value="1920x1200">1920x1200</option>
-              <option value="2560x1440">2560x1440</option>
-              <option value="2560x1600">2560x1600</option>
-              <option value="3840x2160">3840x2160</option>
-            </select>
-          </div>
+          <Select
+            id="settings-resolution"
+            label="Resolution"
+            value={resolution}
+            onChange={(val) => {
+              setResolutionOverride(val);
+              if (result) recalculate({ nextResolution: val });
+            }}
+            options={[
+              { value: '1920x1080', label: '1920x1080' },
+              { value: '1920x1200', label: '1920x1200' },
+              { value: '2560x1440', label: '2560x1440' },
+              { value: '2560x1600', label: '2560x1600' },
+              { value: '3840x2160', label: '3840x2160' },
+            ]}
+          />
 
-          <div>
-            <label
-              htmlFor="settings-preference"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
-            >
-              Quality vs FPS Priority
-            </label>
-            <select
-              id="settings-preference"
-              value={preference}
-              onChange={(e) => {
-                const val = e.target.value;
-                setPreference(val);
-                if (result) recalculate({ nextPreference: val });
-              }}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="performance">Performance Priority</option>
-              <option value="balanced">Balanced</option>
-              <option value="quality">Visual Quality Priority</option>
-            </select>
-          </div>
+          <Select
+            id="settings-preference"
+            label="Quality vs FPS Priority"
+            value={preference}
+            onChange={(val) => {
+              setPreference(val);
+              if (result) recalculate({ nextPreference: val });
+            }}
+            options={[
+              { value: 'performance', label: 'Performance Priority' },
+              { value: 'balanced', label: 'Balanced' },
+              { value: 'quality', label: 'Visual Quality Priority' },
+            ]}
+          />
 
           <div>
             <label
@@ -378,27 +353,17 @@ export function SettingsRecommendationPanel({ game }) {
                           }
                         />
                       ) : (
-                        <div>
-                          <label
-                            htmlFor={`setting-control-${rec.settingKey}`}
-                            className="mb-1 block text-[11px] font-semibold text-[#C9D2C4] uppercase"
-                          >
-                            Active Value
-                          </label>
-                          <select
-                            id={`setting-control-${rec.settingKey}`}
-                            value={rec.recommendedValue}
-                            disabled={rec.supportedOnHardware === false || loading}
-                            onChange={(e) => handleSettingChange(rec.settingKey, e.target.value)}
-                            className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-2.5 py-1.5 text-xs font-medium text-[#FAF6EC] disabled:opacity-50"
-                          >
-                            {(rec.allowedValues || []).map((opt) => (
-                              <option key={opt} value={opt}>
-                                {opt}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
+                        <Select
+                          id={`setting-control-${rec.settingKey}`}
+                          label="Active Value"
+                          value={rec.recommendedValue}
+                          disabled={rec.supportedOnHardware === false || loading}
+                          onChange={(val) => handleSettingChange(rec.settingKey, val)}
+                          options={(rec.allowedValues || []).map((opt) => ({
+                            value: opt,
+                            label: opt,
+                          }))}
+                        />
                       )}
                     </div>
 

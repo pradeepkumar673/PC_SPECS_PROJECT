@@ -29,6 +29,7 @@ import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs.jsx';
 import { Tabs } from '../components/ui/Tabs.jsx';
+import { Select } from '../components/ui/Select.jsx';
 import { Loading } from '../components/ui/Loading.jsx';
 import { ErrorState } from '../components/ui/ErrorState.jsx';
 import { SakugaButton } from '../components/ui/SakugaButton.jsx';
@@ -328,87 +329,44 @@ export function CommunityBenchmarksPage() {
     >
       <form onSubmit={handleSubmitReport} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="bench-game"
-              className="mb-1 block text-xs font-semibold text-[#C9D2C4] uppercase"
-            >
-              Game Title *
-            </label>
-            <select
-              id="bench-game"
-              value={gameId}
-              onChange={(e) => setGameId(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              {games.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            id="bench-game"
+            label="Game Title *"
+            value={gameId}
+            onChange={setGameId}
+            options={games.map((g) => ({ value: g.id, label: g.title }))}
+          />
 
-          <div>
-            <label
-              htmlFor="bench-device-class"
-              className="mb-1 block text-xs font-semibold text-[#C9D2C4] uppercase"
-            >
-              Hardware Device Class *
-            </label>
-            <select
-              id="bench-device-class"
-              value={deviceClass}
-              onChange={(e) => setDeviceClass(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="laptop">Laptop Discrete GPU</option>
-              <option value="desktop">Desktop GPU</option>
-              <option value="integrated">Integrated Graphics</option>
-            </select>
-          </div>
+          <Select
+            id="bench-device-class"
+            label="Hardware Device Class *"
+            value={deviceClass}
+            onChange={setDeviceClass}
+            options={[
+              { value: 'laptop', label: 'Laptop Discrete GPU' },
+              { value: 'desktop', label: 'Desktop GPU' },
+              { value: 'integrated', label: 'Integrated Graphics' },
+            ]}
+          />
 
-          <div>
-            <label
-              htmlFor="bench-cpu"
-              className="mb-1 block text-xs font-semibold text-[#C9D2C4] uppercase"
-            >
-              Exact CPU *
-            </label>
-            <select
-              id="bench-cpu"
-              value={cpuId}
-              onChange={(e) => setCpuId(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              {cpus.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.vendor} {c.model}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            id="bench-cpu"
+            label="Exact CPU *"
+            value={cpuId}
+            onChange={setCpuId}
+            options={cpus.map((c) => ({ value: c.id, label: `${c.vendor} ${c.model}` }))}
+          />
 
-          <div>
-            <label
-              htmlFor="bench-gpu"
-              className="mb-1 block text-xs font-semibold text-[#C9D2C4] uppercase"
-            >
-              Exact GPU ({deviceClass}) *
-            </label>
-            <select
-              id="bench-gpu"
-              value={gpuId}
-              onChange={(e) => setGpuId(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              {gpus.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.vendor} {g.model} [{g.deviceClass}]
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            id="bench-gpu"
+            label={`Exact GPU (${deviceClass}) *`}
+            value={gpuId}
+            onChange={setGpuId}
+            options={gpus.map((g) => ({
+              value: g.id,
+              label: `${g.vendor} ${g.model} [${g.deviceClass}]`,
+            }))}
+          />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -450,67 +408,46 @@ export function CommunityBenchmarksPage() {
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="bench-res"
-              className="mb-1 block text-xs font-semibold text-[#C9D2C4] uppercase"
-            >
-              Resolution *
-            </label>
-            <select
-              id="bench-res"
-              value={resolution}
-              onChange={(e) => setResolution(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="1920x1080">1920x1080</option>
-              <option value="1920x1200">1920x1200</option>
-              <option value="2560x1440">2560x1440</option>
-              <option value="2560x1600">2560x1600</option>
-              <option value="3840x2160">3840x2160</option>
-            </select>
-          </div>
+          <Select
+            id="bench-res"
+            label="Resolution *"
+            value={resolution}
+            onChange={setResolution}
+            options={[
+              { value: '1920x1080', label: '1920x1080' },
+              { value: '1920x1200', label: '1920x1200' },
+              { value: '2560x1440', label: '2560x1440' },
+              { value: '2560x1600', label: '2560x1600' },
+              { value: '3840x2160', label: '3840x2160' },
+            ]}
+          />
 
-          <div>
-            <label
-              htmlFor="bench-preset"
-              className="mb-1 block text-xs font-semibold text-[#C9D2C4] uppercase"
-            >
-              Preset *
-            </label>
-            <select
-              id="bench-preset"
-              value={preset}
-              onChange={(e) => setPreset(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="Low">Low</option>
-              <option value="Medium">Medium</option>
-              <option value="High">High</option>
-              <option value="Ultra">Ultra</option>
-              <option value="Custom">Custom</option>
-            </select>
-          </div>
+          <Select
+            id="bench-preset"
+            label="Preset *"
+            value={preset}
+            onChange={setPreset}
+            options={[
+              { value: 'Low', label: 'Low' },
+              { value: 'Medium', label: 'Medium' },
+              { value: 'High', label: 'High' },
+              { value: 'Ultra', label: 'Ultra' },
+              { value: 'Custom', label: 'Custom' },
+            ]}
+          />
 
-          <div>
-            <label
-              htmlFor="bench-upscaling"
-              className="mb-1 block text-xs font-semibold text-[#C9D2C4] uppercase"
-            >
-              Upscaling *
-            </label>
-            <select
-              id="bench-upscaling"
-              value={upscaling}
-              onChange={(e) => setUpscaling(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="none">None (Native)</option>
-              <option value="dlss_quality">DLSS Quality</option>
-              <option value="fsr_quality">FSR Quality</option>
-              <option value="xess_quality">XeSS Quality</option>
-            </select>
-          </div>
+          <Select
+            id="bench-upscaling"
+            label="Upscaling *"
+            value={upscaling}
+            onChange={setUpscaling}
+            options={[
+              { value: 'none', label: 'None (Native)' },
+              { value: 'dlss_quality', label: 'DLSS Quality' },
+              { value: 'fsr_quality', label: 'FSR Quality' },
+              { value: 'xess_quality', label: 'XeSS Quality' },
+            ]}
+          />
 
           <div>
             <label
@@ -572,27 +509,16 @@ export function CommunityBenchmarksPage() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="bench-laptop"
-              className="mb-1 block text-xs font-semibold text-[#C9D2C4] uppercase"
-            >
-              Exact Laptop SKU (Optional)
-            </label>
-            <select
-              id="bench-laptop"
-              value={laptopConfigurationId}
-              onChange={(e) => setLaptopConfigurationId(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="">-- Custom / Other System --</option>
-              {laptops.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.exactModelCode}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            id="bench-laptop"
+            label="Exact Laptop SKU (Optional)"
+            value={laptopConfigurationId}
+            onChange={setLaptopConfigurationId}
+            options={[
+              { value: '', label: '-- Custom / Other System --' },
+              ...laptops.map((l) => ({ value: l.id, label: l.exactModelCode })),
+            ]}
+          />
 
           <div>
             <label

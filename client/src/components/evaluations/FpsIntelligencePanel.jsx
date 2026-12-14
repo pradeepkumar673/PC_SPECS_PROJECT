@@ -17,6 +17,7 @@ import { runFpsEvaluation } from '../../api/evaluations.js';
 import { useHardwareStore } from '../../store/useHardwareStore.js';
 import { RPGStatPanel } from '../ui/RPGStatPanel.jsx';
 import { Badge } from '../ui/Badge.jsx';
+import { Select } from '../ui/Select.jsx';
 import { SakugaButton } from '../ui/SakugaButton.jsx';
 
 const METHOD_META = {
@@ -186,112 +187,75 @@ export function FpsIntelligencePanel({ game }) {
 
       <form onSubmit={handleRunFpsEstimate} className="mt-5 space-y-4">
         {!activeHardware && quickLaptops.length > 0 && (
-          <div>
-            <label
-              htmlFor="fps-quick-laptop"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
-            >
-              Benchmark Target Hardware SKU
-            </label>
-            <select
-              id="fps-quick-laptop"
-              value={selectedQuickLaptopId}
-              onChange={(e) => setSelectedQuickLaptopId(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              {quickLaptops.map((cfg) => (
-                <option key={cfg.id} value={cfg.id}>
-                  {cfg.exactModelCode} — {cfg.gpu?.model} [{cfg.gpu?.deviceClass}] (
-                  {cfg.gpuTgpW ? `${cfg.gpuTgpW}W TGP` : 'TGP unknown'})
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            id="fps-quick-laptop"
+            label="Benchmark Target Hardware SKU"
+            value={selectedQuickLaptopId}
+            onChange={setSelectedQuickLaptopId}
+            options={quickLaptops.map((cfg) => ({
+              value: cfg.id,
+              label: `${cfg.exactModelCode} — ${cfg.gpu?.model} [${cfg.gpu?.deviceClass}] (${
+                cfg.gpuTgpW ? `${cfg.gpuTgpW}W TGP` : 'TGP unknown'
+              })`,
+            }))}
+          />
         )}
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label
-              htmlFor="fps-resolution"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
-            >
-              Resolution
-            </label>
-            <select
-              id="fps-resolution"
-              value={resolution}
-              onChange={(e) => setResolutionOverride(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="1920x1080">1920x1080</option>
-              <option value="1920x1200">1920x1200</option>
-              <option value="2560x1440">2560x1440</option>
-              <option value="2560x1600">2560x1600</option>
-              <option value="3840x2160">3840x2160</option>
-            </select>
-          </div>
+          <Select
+            id="fps-resolution"
+            label="Resolution"
+            value={resolution}
+            onChange={(val) => setResolutionOverride(val)}
+            options={[
+              { value: '1920x1080', label: '1920x1080' },
+              { value: '1920x1200', label: '1920x1200' },
+              { value: '2560x1440', label: '2560x1440' },
+              { value: '2560x1600', label: '2560x1600' },
+              { value: '3840x2160', label: '3840x2160' },
+            ]}
+          />
 
-          <div>
-            <label
-              htmlFor="fps-preset"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
-            >
-              Quality Preset
-            </label>
-            <select
-              id="fps-preset"
-              value={preset}
-              onChange={(e) => setPreset(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="Low">Low</option>
-              <option value="Medium">Medium</option>
-              <option value="High">High</option>
-              <option value="Ultra">Ultra</option>
-            </select>
-          </div>
+          <Select
+            id="fps-preset"
+            label="Quality Preset"
+            value={preset}
+            onChange={setPreset}
+            options={[
+              { value: 'Low', label: 'Low' },
+              { value: 'Medium', label: 'Medium' },
+              { value: 'High', label: 'High' },
+              { value: 'Ultra', label: 'Ultra' },
+            ]}
+          />
 
-          <div>
-            <label
-              htmlFor="fps-upscaling"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
-            >
-              Upscaling
-            </label>
-            <select
-              id="fps-upscaling"
-              value={upscaling}
-              onChange={(e) => setUpscaling(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="none">Native (No Upscaling)</option>
-              <option value="dlss_quality">DLSS Quality</option>
-              <option value="dlss_balanced">DLSS Balanced</option>
-              <option value="fsr_quality">FSR Quality</option>
-              <option value="fsr_balanced">FSR Balanced</option>
-              <option value="xess_quality">XeSS Quality</option>
-            </select>
-          </div>
+          <Select
+            id="fps-upscaling"
+            label="Upscaling"
+            value={upscaling}
+            onChange={setUpscaling}
+            options={[
+              { value: 'none', label: 'Native (No Upscaling)' },
+              { value: 'dlss_quality', label: 'DLSS Quality' },
+              { value: 'dlss_balanced', label: 'DLSS Balanced' },
+              { value: 'fsr_quality', label: 'FSR Quality' },
+              { value: 'fsr_balanced', label: 'FSR Balanced' },
+              { value: 'xess_quality', label: 'XeSS Quality' },
+            ]}
+          />
 
-          <div>
-            <label
-              htmlFor="fps-target-fps"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
-            >
-              Target FPS Line
-            </label>
-            <select
-              id="fps-target-fps"
-              value={String(targetFps)}
-              onChange={(e) => setTargetFps(Number(e.target.value))}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="30">30 FPS</option>
-              <option value="60">60 FPS</option>
-              <option value="90">90 FPS</option>
-              <option value="120">120 FPS</option>
-            </select>
-          </div>
+          <Select
+            id="fps-target-fps"
+            label="Target FPS Line"
+            value={String(targetFps)}
+            onChange={(val) => setTargetFps(Number(val))}
+            options={[
+              { value: '30', label: '30 FPS' },
+              { value: '60', label: '60 FPS' },
+              { value: '90', label: '90 FPS' },
+              { value: '120', label: '120 FPS' },
+            ]}
+          />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">

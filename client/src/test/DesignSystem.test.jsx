@@ -343,6 +343,7 @@ describe('Global Botanical Fantasy Component System', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
     expect(screen.getByRole('menu')).toBeInTheDocument();
+    expect(screen.getByTestId('dropdown-blossom-shower')).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 

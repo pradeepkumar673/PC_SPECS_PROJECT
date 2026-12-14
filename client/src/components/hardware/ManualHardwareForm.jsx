@@ -6,6 +6,7 @@ import { AlertCircle } from 'lucide-react';
 import { searchCpus, searchGpus } from '../../api/hardware.js';
 import { RPGStatPanel } from '../ui/RPGStatPanel.jsx';
 import { Badge } from '../ui/Badge.jsx';
+import { Select } from '../ui/Select.jsx';
 import { SakugaButton } from '../ui/SakugaButton.jsx';
 
 const manualSchema = z.object({
@@ -185,51 +186,36 @@ export function ManualHardwareForm({
             )}
           </div>
 
-          <div>
-            <label
-              htmlFor="manual-device-class"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
-            >
-              GPU / System Class
-            </label>
-            <select
-              id="manual-device-class"
-              {...register('deviceClass', {
-                onChange: () => {
-                  setValue('gpuId', '');
-                },
-              })}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="laptop">Laptop Discrete GPU</option>
-              <option value="desktop">Desktop GPU</option>
-              <option value="integrated">Integrated Graphics</option>
-            </select>
-          </div>
+          <Select
+            id="manual-device-class"
+            label="GPU / System Class"
+            value={selectedDeviceClass}
+            onChange={(val) => {
+              setValue('deviceClass', val);
+              setValue('gpuId', '');
+            }}
+            options={[
+              { value: 'laptop', label: 'Laptop Discrete GPU' },
+              { value: 'desktop', label: 'Desktop GPU' },
+              { value: 'integrated', label: 'Integrated Graphics' },
+            ]}
+          />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="manual-cpu-catalog"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
-            >
-              Pick Catalog CPU (Optional)
-            </label>
-            <select
-              id="manual-cpu-catalog"
-              value={useWatch({ control, name: 'cpuId' }) || ''}
-              onChange={(e) => handleSelectCatalogCpu(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="">-- Enter custom CPU below --</option>
-              {cpus.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.vendor} {c.model} ({c.cores}C/{c.threads}T)
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            id="manual-cpu-catalog"
+            label="Pick Catalog CPU (Optional)"
+            value={useWatch({ control, name: 'cpuId' }) || ''}
+            onChange={handleSelectCatalogCpu}
+            options={[
+              { value: '', label: '-- Enter custom CPU below --' },
+              ...cpus.map((c) => ({
+                value: c.id,
+                label: `${c.vendor} ${c.model} (${c.cores}C/${c.threads}T)`,
+              })),
+            ]}
+          />
 
           <div>
             <label
@@ -254,27 +240,19 @@ export function ManualHardwareForm({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="manual-gpu-catalog"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
-            >
-              Pick Catalog {selectedDeviceClass} GPU (Optional)
-            </label>
-            <select
-              id="manual-gpu-catalog"
-              value={useWatch({ control, name: 'gpuId' }) || ''}
-              onChange={(e) => handleSelectCatalogGpu(e.target.value)}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="">-- Enter custom GPU below --</option>
-              {gpus.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.vendor} {g.model} [{g.deviceClass}] ({g.vramGb} GB VRAM)
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            id="manual-gpu-catalog"
+            label={`Pick Catalog ${selectedDeviceClass} GPU (Optional)`}
+            value={useWatch({ control, name: 'gpuId' }) || ''}
+            onChange={handleSelectCatalogGpu}
+            options={[
+              { value: '', label: '-- Enter custom GPU below --' },
+              ...gpus.map((g) => ({
+                value: g.id,
+                label: `${g.vendor} ${g.model} [${g.deviceClass}] (${g.vramGb} GB VRAM)`,
+              })),
+            ]}
+          />
 
           <div>
             <label
@@ -362,25 +340,19 @@ export function ManualHardwareForm({
             )}
           </div>
 
-          <div>
-            <label
-              htmlFor="manual-resolution"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
-            >
-              Resolution *
-            </label>
-            <select
-              id="manual-resolution"
-              {...register('displayResolution')}
-              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
-            >
-              <option value="1920x1080">1920x1080 (FHD)</option>
-              <option value="1920x1200">1920x1200 (WUXGA)</option>
-              <option value="2560x1440">2560x1440 (QHD)</option>
-              <option value="2560x1600">2560x1600 (WQXGA)</option>
-              <option value="3840x2160">3840x2160 (4K UHD)</option>
-            </select>
-          </div>
+          <Select
+            id="manual-resolution"
+            label="Resolution *"
+            value={useWatch({ control, name: 'displayResolution' }) || '1920x1080'}
+            onChange={(val) => setValue('displayResolution', val)}
+            options={[
+              { value: '1920x1080', label: '1920x1080 (FHD)' },
+              { value: '1920x1200', label: '1920x1200 (WUXGA)' },
+              { value: '2560x1440', label: '2560x1440 (QHD)' },
+              { value: '2560x1600', label: '2560x1600 (WQXGA)' },
+              { value: '3840x2160', label: '3840x2160 (4K UHD)' },
+            ]}
+          />
 
           <div>
             <label
