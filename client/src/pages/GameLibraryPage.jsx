@@ -16,6 +16,12 @@ import { Loading } from '../components/ui/Loading.jsx';
 import { Pagination } from '../components/ui/Pagination.jsx';
 import { SakugaButton } from '../components/ui/SakugaButton.jsx';
 import { Select } from '../components/ui/Select.jsx';
+import {
+  ComicActionBurst,
+  ComicThoughtCloud,
+  MangaBackdropTitle,
+  MangaCloudBand,
+} from '../components/fx/MangaComicAccents.jsx';
 
 const BASE_GENRES = ['Action', 'RPG', 'Adventure', 'Strategy', 'Shooter', 'Simulation', 'Indie'];
 
@@ -203,32 +209,46 @@ export function GameLibraryPage() {
   return (
     <PageShell>
       {/* Dark Forest Archive Header */}
-      <section className="bg-[#14231B] pt-10 pb-8 text-[#FAF6EC]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Breadcrumbs
-            className="mb-3"
-            items={[{ label: 'Home', to: '/' }, { label: 'Game Library' }]}
-          />
-          <Badge variant="gold">Curated Catalog Index</Badge>
-          <h1 className="font-display mt-3 text-3xl font-bold tracking-wide text-[#FAF6EC] sm:text-4xl">
-            Game Library
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#C9D2C4]">
-            Collectible dossier archive of verified PC titles and development fixtures. Open any
-            confidential folder to inspect release provenance, requirements, and recorded
-            benchmarks.
-          </p>
+      <section className="manga-speedlines relative overflow-hidden bg-[#14231B] pt-10 pb-14 text-[#FAF6EC]">
+        <MangaBackdropTitle text="GAME LIBRARY" tone="dark" className="top-4 opacity-80" />
+        <MangaCloudBand position="bottom" surface="forest" className="z-0 opacity-90" />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <Breadcrumbs
+                className="mb-3"
+                items={[{ label: 'Home', to: '/' }, { label: 'Game Library' }]}
+              />
+              <Badge variant="gold">Curated Catalog Index</Badge>
+              <h1 className="font-display mt-3 text-3xl font-bold tracking-wide text-[#FAF6EC] sm:text-4xl">
+                Game Library
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm text-[#C9D2C4]">
+                Collectible dossier archive of verified PC titles and development fixtures. Open any
+                confidential folder to inspect release provenance, requirements, and recorded
+                benchmarks.
+              </p>
+            </div>
+            <div className="hidden items-center gap-3 md:flex">
+              <ComicThoughtCloud
+                kicker="Catalog Archive"
+                thought="Pop open any folder to inspect specs!"
+                tailDirection="left"
+              />
+              <ComicActionBurst label="BOOM!!" tone="gold" tilt={6} />
+            </div>
+          </div>
         </div>
       </section>
 
       <BotanicalSectionDivider from="forest" to="parchment" withPetals />
 
       {/* Warm Parchment Filter & Collectible Archive Grid */}
-      <section className="parchment-surface overflow-x-clip py-10 text-[#211F1B]">
+      <section className="parchment-surface manga-halftone overflow-x-clip py-10 text-[#211F1B]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <section
             aria-label="Filter and sort games"
-            className="mb-8 rounded-sm border border-[#AA8950]/55 bg-[#FAF6EC] p-4 shadow-sm"
+            className="mb-8 rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-4 shadow-[5px_5px_0_#AA8950]"
           >
             <div className="grid gap-4 lg:grid-cols-12 lg:items-end">
               <form onSubmit={handleSearchSubmit} className="lg:col-span-6">

@@ -21,6 +21,12 @@ import { LaptopProfileCard } from '../components/hardware/LaptopProfileCard.jsx'
 import { ManualHardwareForm } from '../components/hardware/ManualHardwareForm.jsx';
 import { CatalogDetailPanels } from '../components/hardware/CatalogDetailPanels.jsx';
 import { AuthPanel } from '../components/auth/AuthPanel.jsx';
+import {
+  ComicActionBurst,
+  ComicThoughtCloud,
+  MangaBackdropTitle,
+  MangaCloudBand,
+} from '../components/fx/MangaComicAccents.jsx';
 
 export function HardwarePage() {
   const [searchParams] = useSearchParams();
@@ -512,24 +518,39 @@ export function HardwarePage() {
   return (
     <PageShell transparentHeader>
       {/* Dark Forest Hero Header */}
-      <section className="relative overflow-hidden bg-[#14231B] pt-24 pb-10 text-[#FAF6EC] sm:pt-28">
+      <section className="manga-speedlines relative overflow-hidden bg-[#14231B] pt-24 pb-14 text-[#FAF6EC] sm:pt-28">
+        <MangaBackdropTitle text="HARDWARE" tone="dark" className="top-12 opacity-80" />
+        <MangaCloudBand position="bottom" surface="forest" className="z-0 opacity-90" />
         <BlossomCanopy />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Breadcrumbs
-            className="mb-3"
-            items={[{ label: 'Home', to: '/' }, { label: 'My Laptop & Hardware Studio' }]}
-          />
-          <Badge variant="blossom">My Laptop Studio</Badge>
-          <h1 className="font-display mt-3 text-3xl font-bold tracking-wide text-[#FAF6EC] uppercase sm:text-5xl">
-            YOUR MACHINE. YOUR POSSIBILITIES.
-          </h1>
-          <h2 className="mt-2 text-base font-semibold text-[#E5C98F]">
-            Hardware Catalog &amp; Exact Laptop Identification
-          </h2>
-          <p className="mt-2 max-w-3xl text-sm text-[#C9D2C4]">
-            Add, edit, delete, and activate saved laptop configurations—or match an exact catalog
-            SKU with class-separated CPU, GPU, VRAM, RAM, and TGP specs without silent guesswork.
-          </p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-3xl">
+              <Breadcrumbs
+                className="mb-3"
+                items={[{ label: 'Home', to: '/' }, { label: 'My Laptop & Hardware Studio' }]}
+              />
+              <Badge variant="blossom">My Laptop Studio</Badge>
+              <h1 className="font-display mt-3 text-3xl font-bold tracking-wide text-[#FAF6EC] uppercase sm:text-5xl">
+                YOUR MACHINE. YOUR POSSIBILITIES.
+              </h1>
+              <h2 className="mt-2 text-base font-semibold text-[#E5C98F]">
+                Hardware Catalog &amp; Exact Laptop Identification
+              </h2>
+              <p className="mt-2 max-w-3xl text-sm text-[#C9D2C4]">
+                Add, edit, delete, and activate saved laptop configurations—or match an exact
+                catalog SKU with class-separated CPU, GPU, VRAM, RAM, and TGP specs without silent
+                guesswork.
+              </p>
+            </div>
+            <div className="hidden items-center gap-3 lg:flex">
+              <ComicThoughtCloud
+                kicker="Exact SKU Lock"
+                thought="Same GPU model, totally different watts!"
+                tailDirection="right"
+              />
+              <ComicActionBurst label="SPEC!!" tone="blossom" tilt={-6} />
+            </div>
+          </div>
 
           <div className="mt-5 flex flex-wrap gap-3">
             <Button
@@ -556,7 +577,7 @@ export function HardwarePage() {
       <BotanicalSectionDivider from="forest" to="parchment" withPetals />
 
       {/* Warm Parchment Hardware Studio */}
-      <section className="parchment-surface py-10 text-[#211F1B]">
+      <section className="parchment-surface manga-halftone py-10 text-[#211F1B]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {activeHardware && (
             <div className="mb-8">

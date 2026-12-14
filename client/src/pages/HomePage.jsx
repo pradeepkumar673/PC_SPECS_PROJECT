@@ -41,6 +41,14 @@ import { Skeleton } from '../components/ui/Skeleton.jsx';
 import { SakugaButton } from '../components/ui/SakugaButton.jsx';
 import { SakugaTooltip } from '../components/ui/SakugaComponents.jsx';
 import {
+  ComicActionBurst,
+  ComicThoughtCloud,
+  MangaBackdropTitle,
+  MangaCloudBand,
+  MangaColorSwatchTag,
+  MangaSparkleGlint,
+} from '../components/fx/MangaComicAccents.jsx';
+import {
   DEMO_LAPTOP_STORY,
   DEMO_PERFORMANCE_CHART,
   DEMO_SETTINGS_PREVIEW,
@@ -146,8 +154,21 @@ export function HomePage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#14231B] via-[#14231B]/82 to-[#14231B]/25"
         />
+        <div aria-hidden="true" className="manga-speedlines pointer-events-none absolute inset-0" />
+        <MangaBackdropTitle text="GAMING CODEX" tone="dark" className="top-24 opacity-85" />
+        <MangaSparkleGlint
+          color="#FAF6EC"
+          stroke="#211F1B"
+          className="absolute top-28 right-12 z-[5] hidden h-9 w-9 md:block"
+        />
+        <MangaSparkleGlint
+          color="#E9A6B7"
+          stroke="#211F1B"
+          className="absolute bottom-24 left-8 z-[5] hidden h-7 w-7 lg:block"
+        />
         <MoonlitPetals />
         <BotanicalHeroBranches />
+        <MangaCloudBand position="bottom" surface="forest" className="z-[6] opacity-90" />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-end gap-10 lg:grid-cols-12">
@@ -168,7 +189,7 @@ export function HomePage() {
               </p>
 
               {/* Search for a game / Laptop SKU lookup */}
-              <div className="mt-7 rounded-xl border border-[#AA8950]/45 bg-[#14231B]/92 p-4 shadow-2xl backdrop-blur-sm">
+              <div className="mt-7 rounded-xl border-2 border-[#211F1B] bg-[#14231B]/95 p-4 shadow-[6px_6px_0_#AA8950] backdrop-blur-sm">
                 <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Search target">
                   <button
                     type="button"
@@ -308,9 +329,22 @@ export function HomePage() {
             </div>
 
             {/* Asymmetric quiet woodland balance & live API provenance vignette */}
-            <div className="hidden lg:col-span-5 lg:flex lg:justify-end">
-              <div className="w-full max-w-sm rounded-xl border border-[#AA8950]/35 bg-[#14231B]/78 p-5 shadow-2xl backdrop-blur-sm">
-                <div className="flex items-center justify-between border-b border-[#AA8950]/25 pb-3">
+            <div className="hidden lg:col-span-5 lg:flex lg:flex-col lg:items-end lg:gap-4">
+              <div className="flex w-full max-w-sm items-end justify-between gap-2">
+                <ComicThoughtCloud
+                  kicker="Thought Bubble"
+                  thought="Can my laptop actually hold 60 FPS?"
+                  tailDirection="left"
+                />
+                <ComicActionBurst label="BOOM!!" tone="vermilion" tilt={7} />
+              </div>
+
+              <div className="relative w-full max-w-sm rounded-xl border-2 border-[#211F1B] bg-[#14231B]/90 p-5 shadow-[6px_6px_0_#AA8950] backdrop-blur-sm">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <MangaColorSwatchTag label="PALETTE" />
+                  <MangaSparkleGlint color="#FAF6EC" stroke="#211F1B" className="h-5 w-5" />
+                </div>
+                <div className="flex items-center justify-between border-b border-[#AA8950]/35 pb-3">
                   <span className="text-[11px] font-semibold tracking-widest text-[#AA8950] uppercase">
                     Codex Verification Policy
                   </span>
@@ -358,10 +392,12 @@ export function HomePage() {
       <section
         id="game-collection"
         aria-labelledby="game-collection-heading"
-        className="parchment-surface overflow-x-clip py-14 text-[#211F1B]"
+        className="parchment-surface manga-halftone relative overflow-x-clip pt-14 pb-20 text-[#211F1B]"
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#AA8950]/35 pb-5">
+        <MangaBackdropTitle text="ARCHIVE" tone="light" className="top-6 opacity-80" />
+        <MangaCloudBand position="bottom" surface="parchment" className="z-0 opacity-95" />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#211F1B]/25 pb-5">
             <div>
               <p className="text-xs font-semibold tracking-widest text-[#A94C36] uppercase">
                 Verified Title Index
@@ -376,13 +412,21 @@ export function HomePage() {
                 Explore the worlds you can experience.
               </p>
             </div>
-            <Link
-              to="/games"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#AA8950]/55 bg-[#FAF6EC] px-4 py-2 text-xs font-semibold tracking-wider text-[#203B2B] uppercase transition hover:border-[#203B2B]"
-            >
-              <span>View Full Collection</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            <div className="flex items-center gap-3">
+              <ComicActionBurst
+                label="OPEN!!"
+                tone="gold"
+                tilt={-5}
+                className="hidden sm:inline-flex"
+              />
+              <Link
+                to="/games"
+                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#211F1B] bg-[#FAF6EC] px-4 py-2 text-xs font-bold tracking-wider text-[#203B2B] uppercase shadow-[3px_3px_0_#211F1B] transition hover:bg-[#F1E8D2]"
+              >
+                <span>View Full Collection</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
           {gamesLoading && (
@@ -468,13 +512,21 @@ export function HomePage() {
                 Every recommendation traces directly back to verified chip specifications, official
                 engine tiers, and recorded frame-time evidence.
               </p>
+              <div className="mt-6 flex flex-wrap items-end gap-3">
+                <ComicThoughtCloud
+                  kicker="Battle Plan"
+                  thought="Pick laptop -> Pick game -> BOOM! Instant verdict!"
+                  tailDirection="left"
+                />
+                <ComicActionBurst label="SYNC!!" tone="blossom" tilt={6} />
+              </div>
             </div>
 
-            <div className="divide-y divide-[#AA8950]/45 border-y border-[#AA8950]/45 lg:col-span-8">
+            <div className="space-y-4 lg:col-span-8">
               {EDITORIAL_STEPS.map((step) => (
                 <div
                   key={step.number}
-                  className="grid items-center gap-4 py-6 sm:grid-cols-12 sm:gap-6"
+                  className="grid items-center gap-4 rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC]/85 px-5 py-5 shadow-[5px_5px_0_#211F1B] sm:grid-cols-12 sm:gap-6"
                 >
                   <div className="font-display font-numeric text-4xl font-bold text-[#AA8950] sm:col-span-2 sm:text-5xl">
                     {step.number}
@@ -504,9 +556,13 @@ export function HomePage() {
       <BotanicalSectionDivider from="aged-paper" to="forest" flip />
 
       {/* SECTION 4 — PERFORMANCE PREVIEW & LIVE DATABASE COVERAGE (Dark Forest) */}
-      <section aria-labelledby="performance-preview-heading" className="bg-[#14231B] py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#AA8950]/25 pb-5">
+      <section
+        aria-labelledby="performance-preview-heading"
+        className="manga-halftone-dark relative overflow-hidden bg-[#14231B] py-16"
+      >
+        <MangaBackdropTitle text="TELEMETRY" tone="dark" className="top-8 opacity-80" />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#AA8950]/35 pb-5">
             <div>
               <p className="text-xs font-semibold tracking-widest text-[#E9A6B7] uppercase">
                 Telemetry &amp; Optimization Preview
@@ -518,7 +574,15 @@ export function HomePage() {
                 UNDERSTAND EVERY FRAME.
               </h2>
             </div>
-            <Badge variant="stone">Illustrative Demonstration Preview</Badge>
+            <div className="flex items-center gap-3">
+              <ComicActionBurst
+                label="60+ FPS!"
+                tone="vermilion"
+                tilt={-4}
+                className="hidden sm:inline-flex"
+              />
+              <Badge variant="stone">Illustrative Demonstration Preview</Badge>
+            </div>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-12">
@@ -639,8 +703,12 @@ export function HomePage() {
       <BotanicalSectionDivider from="forest" to="parchment" withPetals />
 
       {/* SECTION 5 — LAPTOP PREVIEW (Warm Parchment Sample Rig Story) */}
-      <section aria-labelledby="laptop-preview-heading" className="parchment-surface py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section
+        aria-labelledby="laptop-preview-heading"
+        className="parchment-surface manga-halftone relative overflow-hidden pt-16 pb-20"
+      >
+        <MangaCloudBand position="bottom" surface="parchment" className="z-0 opacity-90" />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <p className="text-xs font-semibold tracking-widest text-[#A94C36] uppercase">
@@ -656,6 +724,14 @@ export function HomePage() {
                 Two laptops sharing a GPU name rarely perform identically. Power envelopes (TGP),
                 thermal budgets, VRAM capacity, and memory channels determine real compatibility.
               </p>
+              <div className="mt-5 flex items-center gap-3">
+                <ComicThoughtCloud
+                  kicker="Wait a second..."
+                  thought="Why does 140W RTX 4060 crush 45W?"
+                  tailDirection="right"
+                />
+                <MangaSparkleGlint color="#AA8950" stroke="#211F1B" className="h-7 w-7 shrink-0" />
+              </div>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   to="/hardware"
@@ -749,7 +825,13 @@ export function HomePage() {
         <BlossomCanopy intensity="subtle" />
 
         <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border-2 border-[#AA8950]/65 bg-[#0B1710]/90 p-7 text-center shadow-[0_24px_48px_-14px_rgba(4,9,6,0.92)] backdrop-blur-md sm:p-10">
+          <div className="relative rounded-2xl border-2 border-[#AA8950] bg-[#0B1710]/92 p-7 text-center shadow-[6px_6px_0_#211F1B] backdrop-blur-md sm:p-10">
+            <ComicActionBurst
+              label="LIVE!!"
+              tone="gold"
+              tilt={8}
+              className="mx-auto mb-2 sm:absolute sm:-top-7 sm:-right-6 sm:mb-0"
+            />
             <Badge variant="blossom">
               <span className="font-anime">Evidence-Backed Architecture</span>
             </Badge>

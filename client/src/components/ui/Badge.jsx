@@ -14,7 +14,7 @@ export function Badge({ children, variant = 'gold', className = '' }) {
   const style = VARIANT_CLASSES[variant] || VARIANT_CLASSES.gold;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-xs font-medium tracking-wide ${style} ${className}`}
+      className={`inline-flex items-center gap-1 rounded border-[1.5px] px-2.5 py-0.5 text-xs font-bold tracking-wide shadow-[2px_2px_0_rgba(33,31,27,0.55)] ${style} ${className}`}
     >
       {children}
     </span>
