@@ -3,11 +3,17 @@ import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js'
 import { segmentTamilGraphemes, TAMIL_RAIN_CORPUS } from '../../theme/tamilCopy.js';
 
 /**
- * High-density Matrix digital rain renderer using strictly Tamil Unicode grapheme clusters
- * on a pure black background with bright white-green leading glyphs and cascading emerald trails.
- * Uses Intl.Segmenter so Tamil vowel signs and pulli marks never detach into orphaned glyphs.
+ * Neat, grid-aligned Matrix digital rain using strictly Tamil Unicode grapheme clusters.
+ * Harmonized with the website's Dark Forest (#070D09 / #14231B), Moss/Emerald (#718A5D / #4FAF75),
+ * Warm Ivory (#FAF6EC), and Antique Gold (#AA8950) palette.
+ * Uses Intl.Segmenter + centered column coordinates so wide Tamil vowel glyphs stay laser-aligned.
  */
-export function TamilAsciiRain({ corpus = TAMIL_RAIN_CORPUS, className = '', columnWidth = 18 }) {
+export function TamilAsciiRain({
+  corpus = TAMIL_RAIN_CORPUS,
+  className = '',
+  columnWidth = 24,
+  fadeEdges = true,
+}) {
   const canvasRef = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
   const glyphs = useMemo(() => segmentTamilGraphemes(corpus), [corpus]);
@@ -23,17 +29,19 @@ export function TamilAsciiRain({ corpus = TAMIL_RAIN_CORPUS, className = '', col
     let width = 0;
     let height = 0;
     let drops = [];
-    const rowStep = 17;
+    let colCount = 0;
+    const rowStep = 21;
 
-    function makeStream(colIndex, layerOffset = 0) {
-      const span = Math.max(height + 240, 420);
+    function makeStream(colIndex) {
+      const totalRows = Math.max(12, Math.ceil(height / rowStep) + 12);
+      const speedPattern = [1.45, 1.85, 1.6, 2.1, 1.7];
       return {
         colIndex,
-        y: ((colIndex * 53 + layerOffset * 197) % span) - 80,
-        speed: 2.2 + ((colIndex + layerOffset) % 5) * 0.65,
-        trailLength: 14 + ((colIndex * 3 + layerOffset) % 12),
-        glyphOffset: (colIndex * 7 + layerOffset * 13) % glyphs.length,
-        flickerRate: (colIndex % 4) + 2,
+        y: ((colIndex * 47 + 19) % totalRows) * rowStep - 90,
+        speed: speedPattern[colIndex % speedPattern.length],
+        trailLength: 10 + ((colIndex * 3) % 7),
+        glyphOffset: (colIndex * 7) % glyphs.length,
+        hasGoldCrest: colIndex % 7 === 3,
       };
     }
 
@@ -46,66 +54,74 @@ export function TamilAsciiRain({ corpus = TAMIL_RAIN_CORPUS, className = '', col
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const cols = Math.max(8, Math.floor(width / columnWidth));
-      drops = [];
-      for (let col = 0; col < cols; col += 1) {
-        drops.push(makeStream(col, 0));
-        if (height > 260 && col % 2 === 0) {
-          drops.push(makeStream(col, 1));
-        }
-      }
+      colCount = Math.max(8, Math.floor(width / columnWidth));
+      drops = Array.from({ length: colCount }, (_, col) => makeStream(col));
     }
 
-    let frameCounter = 0;
-
     function drawStaticOrStep(animate) {
-      frameCounter += 1;
-      ctx.fillStyle = '#000000';
+      // Deep night-forest obsidian canvas aligned with Dark Forest (#14231B)
+      ctx.fillStyle = '#070D09';
       ctx.fillRect(0, 0, width, height);
-      ctx.font = '700 13.5px "Noto Sans Tamil", "Latha", monospace';
-      ctx.textBaseline = 'top';
+
+      // Subtle vertical column grid lines for neat archival alignment
+      const horizontalPad = Math.max(0, (width - colCount * columnWidth) / 2);
+      ctx.strokeStyle = 'rgba(113, 138, 93, 0.055)';
+      ctx.lineWidth = 1;
+      for (let c = 0; c <= colCount; c += 1) {
+        const lineX = Math.round(horizontalPad + c * columnWidth) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(lineX, 0);
+        ctx.lineTo(lineX, height);
+        ctx.stroke();
+      }
+
+      ctx.font = '600 13px "Noto Sans Tamil", "Latha", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
 
       for (let idx = 0; idx < drops.length; idx += 1) {
         const drop = drops[idx];
-        const x = drop.colIndex * columnWidth + 4;
+        const centerX = horizontalPad + drop.colIndex * columnWidth + columnWidth / 2;
         const headRow = Math.floor(drop.y / rowStep);
 
         for (let step = 0; step < drop.trailLength; step += 1) {
-          const charY = (headRow - step) * rowStep;
-          if (charY < -rowStep || charY > height) continue;
+          const rowIndex = headRow - step;
+          const charY = rowIndex * rowStep + rowStep / 2;
+          if (charY < -rowStep || charY > height + rowStep) continue;
 
-          const flicker =
-            animate && step > 0 && (frameCounter + step + drop.colIndex) % 19 === 0
-              ? frameCounter
-              : 0;
-          const glyphIndex = (drop.glyphOffset + step + flicker) % glyphs.length;
+          const glyphIndex =
+            (drop.glyphOffset + ((rowIndex % glyphs.length) + glyphs.length)) % glyphs.length;
           const fade = 1 - step / drop.trailLength;
 
           if (step === 0) {
-            ctx.shadowColor = '#00FF66';
-            ctx.shadowBlur = 10;
-            ctx.fillStyle = '#EAFFF1';
+            ctx.shadowColor = drop.hasGoldCrest
+              ? 'rgba(170, 137, 80, 0.55)'
+              : 'rgba(126, 226, 159, 0.55)';
+            ctx.shadowBlur = 7;
+            ctx.fillStyle = drop.hasGoldCrest ? '#F4D898' : '#FAF6EC';
           } else if (step <= 2) {
-            ctx.shadowColor = '#00FF66';
-            ctx.shadowBlur = 5;
-            ctx.fillStyle = '#3CFF7E';
+            ctx.shadowColor = 'rgba(79, 175, 117, 0.32)';
+            ctx.shadowBlur = 3;
+            ctx.fillStyle = drop.hasGoldCrest ? '#C8A564' : '#85DFAA';
           } else {
             ctx.shadowBlur = 0;
-            const green = Math.round(70 + fade * 175);
-            const alpha = Math.max(0.12, fade * 0.92).toFixed(2);
-            ctx.fillStyle = `rgba(0, ${green}, ${Math.round(green * 0.34)}, ${alpha})`;
+            const red = Math.round(41 + fade * 48);
+            const green = Math.round(76 + fade * 102);
+            const blue = Math.round(54 + fade * 52);
+            const alpha = Math.max(0.14, fade * 0.85).toFixed(2);
+            ctx.fillStyle = `rgba(${red}, ${green}, ${blue}, ${alpha})`;
           }
 
-          ctx.fillText(glyphs[glyphIndex], x, charY);
+          ctx.fillText(glyphs[glyphIndex], centerX, charY);
         }
 
         ctx.shadowBlur = 0;
 
         if (animate) {
           drop.y += drop.speed;
-          if (drop.y - drop.trailLength * rowStep > height) {
-            drop.y = -rowStep * 2;
-            drop.glyphOffset = (drop.glyphOffset + 5) % glyphs.length;
+          if (drop.y - drop.trailLength * rowStep > height + rowStep) {
+            drop.y = -rowStep;
+            drop.glyphOffset = (drop.glyphOffset + 3) % glyphs.length;
           }
         }
       }
@@ -125,7 +141,7 @@ export function TamilAsciiRain({ corpus = TAMIL_RAIN_CORPUS, className = '', col
       let paused = document.hidden;
       const tick = (now) => {
         if (!paused) {
-          if (now - lastFrame >= 42) {
+          if (now - lastFrame >= 45) {
             lastFrame = now;
             drawStaticOrStep(true);
           }
@@ -165,9 +181,12 @@ export function TamilAsciiRain({ corpus = TAMIL_RAIN_CORPUS, className = '', col
       data-testid="tamil-ascii-rain"
       data-reduced-motion={String(reducedMotion)}
       data-glyph-count={glyphs.length}
-      className={`pointer-events-none relative overflow-hidden bg-[#000000] select-none ${className}`}
+      className={`pointer-events-none relative overflow-hidden bg-[#070D09] select-none ${className}`}
     >
       <canvas ref={canvasRef} className="h-full w-full" />
+      {fadeEdges && (
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#14231B]/90 via-transparent to-[#14231B]/95" />
+      )}
       {reducedMotion && (
         <span className="sr-only">Reduced motion active: static Tamil glyph matrix</span>
       )}

@@ -16,7 +16,9 @@ export function Loading({
       aria-live="polite"
       className={`relative overflow-hidden rounded-xl border border-[#AA8950]/40 bg-[#14231B] p-6 ${className}`}
     >
-      {showAsciiRain && <TamilAsciiRain className="absolute inset-0 opacity-35" />}
+      {showAsciiRain && (
+        <TamilAsciiRain className="absolute inset-0 opacity-35" fadeEdges={false} />
+      )}
       <div className="relative z-10 flex items-center gap-3">
         <span
           aria-hidden="true"
