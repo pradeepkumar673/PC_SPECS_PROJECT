@@ -19,6 +19,12 @@ const NAV_ITEMS = [
     end: false,
   },
   {
+    to: '/contribute',
+    label: 'Contribute',
+    ta: 'சமூகம்',
+    end: false,
+  },
+  {
     to: '/account',
     label: 'Account',
     ta: 'கணக்கு',

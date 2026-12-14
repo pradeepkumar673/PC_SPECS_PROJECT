@@ -454,5 +454,70 @@ export const openApiSpec = {
         },
       },
     },
+    '/benchmarks/community': {
+      get: {
+        summary: 'Public list of approved community benchmark samples and methodology disclosure',
+        tags: ['Community'],
+        responses: { 200: { description: 'Approved community benchmarks' } },
+      },
+    },
+    '/benchmarks/reports': {
+      post: {
+        summary: 'Submit a structured community benchmark report (enters pending moderation)',
+        tags: ['Community'],
+        security: [{ cookieAuth: [], csrfToken: [] }],
+        responses: {
+          201: { description: 'Pending report submitted' },
+          400: { description: 'Validation error' },
+          401: { description: 'Not authenticated' },
+        },
+      },
+    },
+    '/benchmarks/reports/mine': {
+      get: {
+        summary: 'List current user community benchmark submissions and moderation status',
+        tags: ['Community'],
+        security: [{ cookieAuth: [] }],
+        responses: {
+          200: { description: 'User submission history' },
+          401: { description: 'Not authenticated' },
+        },
+      },
+    },
+    '/benchmarks/reports/{id}/flag': {
+      post: {
+        summary: 'Flag a community benchmark submission for moderator abuse/outlier inspection',
+        tags: ['Community'],
+        security: [{ cookieAuth: [], csrfToken: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Abuse flag recorded' },
+          401: { description: 'Not authenticated' },
+        },
+      },
+    },
+    '/admin/benchmarks/reports': {
+      get: {
+        summary: 'Moderator/Admin queue of community benchmark submissions and audit logs',
+        tags: ['Admin'],
+        security: [{ cookieAuth: [] }],
+        responses: {
+          200: { description: 'Moderation queue and audit trail' },
+          403: { description: 'Forbidden' },
+        },
+      },
+    },
+    '/admin/benchmarks/reports/{id}/moderate': {
+      post: {
+        summary: 'Approve or reject a pending community benchmark submission (audited)',
+        tags: ['Admin'],
+        security: [{ cookieAuth: [], csrfToken: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Moderation decision persisted & logged' },
+          403: { description: 'Forbidden' },
+        },
+      },
+    },
   },
 };

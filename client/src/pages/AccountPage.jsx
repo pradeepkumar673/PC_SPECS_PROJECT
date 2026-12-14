@@ -56,6 +56,12 @@ export function AccountPage() {
                 >
                   Manage Hardware Profiles
                 </Link>
+                <Link
+                  to="/contribute"
+                  className="inline-flex items-center rounded-lg border border-[#c8a25a]/45 px-4 py-2 text-xs font-semibold text-[#e0bc72] uppercase hover:bg-[#171411]"
+                >
+                  Submit / Track Benchmarks
+                </Link>
                 <SakugaButton variant="secondary" onClick={handleLogout}>
                   <span className="inline-flex items-center gap-1.5">
                     <LogOut className="h-3.5 w-3.5" aria-hidden="true" />

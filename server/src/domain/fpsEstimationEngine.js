@@ -602,7 +602,7 @@ export function evaluateFpsEstimate({
   // Tier 4: Unavailable (do not fabricate FPS)
   if (!outcome) {
     const reasons = [];
-    if (benchmarks.length === 0) {
+    if (cleanRows.length === 0) {
       reasons.push('Zero benchmark observations are recorded for this game.');
     } else if (hasDeviceClassMismatchOnly) {
       reasons.push(

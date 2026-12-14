@@ -17,18 +17,21 @@ import { createCoverageRepository } from './repositories/coverage.repository.js'
 import { createUsersRepository } from './repositories/users.repository.js';
 import { createProfilesRepository } from './repositories/profiles.repository.js';
 import { createEvaluationsRepository } from './repositories/evaluations.repository.js';
+import { createBenchmarksRepository } from './repositories/benchmarks.repository.js';
 import { createGamesService } from './services/games.service.js';
 import { createHardwareService } from './services/hardware.service.js';
 import { createCoverageService } from './services/coverage.service.js';
 import { createAuthService } from './services/auth.service.js';
 import { createProfilesService } from './services/profiles.service.js';
 import { createEvaluationsService } from './services/evaluations.service.js';
+import { createBenchmarksService } from './services/benchmarks.service.js';
 import { createGamesController } from './controllers/games.controller.js';
 import { createHardwareController } from './controllers/hardware.controller.js';
 import { createCoverageController } from './controllers/coverage.controller.js';
 import { createAuthController } from './controllers/auth.controller.js';
 import { createProfilesController } from './controllers/profiles.controller.js';
 import { createEvaluationsController } from './controllers/evaluations.controller.js';
+import { createBenchmarksController } from './controllers/benchmarks.controller.js';
 import { createHealthRouter } from './routes/health.routes.js';
 import { createGamesRouter } from './routes/games.routes.js';
 import { createHardwareRouter } from './routes/hardware.routes.js';
@@ -36,6 +39,8 @@ import { createCoverageRouter } from './routes/coverage.routes.js';
 import { createAuthRouter } from './routes/auth.routes.js';
 import { createProfilesRouter } from './routes/profiles.routes.js';
 import { createEvaluationsRouter } from './routes/evaluations.routes.js';
+import { createBenchmarksRouter } from './routes/benchmarks.routes.js';
+import { createAdminRouter } from './routes/admin.routes.js';
 import { createDocsRouter } from './routes/docs.routes.js';
 
 export function createApp({
@@ -75,6 +80,7 @@ export function createApp({
   const usersRepository = createUsersRepository(db);
   const profilesRepository = createProfilesRepository(db);
   const evaluationsRepository = createEvaluationsRepository(db);
+  const benchmarksRepository = createBenchmarksRepository(db);
 
   // Services
   const gamesService = createGamesService(gamesRepository);
@@ -86,6 +92,7 @@ export function createApp({
     evaluationsRepository,
     hardwareRepository,
   });
+  const benchmarksService = createBenchmarksService({ benchmarksRepository });
 
   // Controllers
   const gamesController = createGamesController(gamesService);
@@ -94,12 +101,21 @@ export function createApp({
   const authController = createAuthController({ authService, envSource });
   const profilesController = createProfilesController(profilesService);
   const evaluationsController = createEvaluationsController(evaluationsService);
+  const benchmarksController = createBenchmarksController(benchmarksService);
 
   // Auth & rate limit middleware
-  const { requireAuth, optionalAuth } = createAuthMiddleware({ prisma: db, envSource });
+  const { requireAuth, optionalAuth, requireRole } = createAuthMiddleware({
+    prisma: db,
+    envSource,
+  });
   const authLimiter = createAuthRateLimiter({
     windowMs: rateLimitOptions.windowMs,
     max: rateLimitOptions.max,
+    enabled: rateLimitOptions.enabled ?? true,
+  });
+  const submissionLimiter = createAuthRateLimiter({
+    windowMs: rateLimitOptions.windowMs || 15 * 60 * 1000,
+    max: rateLimitOptions.submissionMax || 15,
     enabled: rateLimitOptions.enabled ?? true,
   });
 
@@ -111,6 +127,11 @@ export function createApp({
   app.use('/api/auth', createAuthRouter({ authController, requireAuth, authLimiter }));
   app.use('/api/profiles', createProfilesRouter({ profilesController, requireAuth }));
   app.use('/api/evaluations', createEvaluationsRouter({ evaluationsController, optionalAuth }));
+  app.use(
+    '/api/benchmarks',
+    createBenchmarksRouter({ benchmarksController, requireAuth, submissionLimiter })
+  );
+  app.use('/api/admin', createAdminRouter({ benchmarksController, requireAuth, requireRole }));
   app.use('/api/docs', createDocsRouter());
 
   app.use(notFoundHandler);

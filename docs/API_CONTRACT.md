@@ -104,8 +104,11 @@ Cookie-authenticated state-changing requests (`POST`, `PATCH`, `DELETE`) require
 - `PATCH /api/profiles/hardware/:id` — Update owned hardware profile (`403` if owned by another user).
 - `DELETE /api/profiles/hardware/:id` — Delete owned hardware profile (`403` if owned by another user).
 
-### Community Benchmark Reports & Moderation (Step 12)
+### Community Benchmark Reports & Moderation (Implemented in Step 12)
 
-- `POST /api/benchmarks/reports` — Authenticated user submits structured benchmark report (`moderationStatus = pending`).
-- `GET /api/benchmarks/reports/mine` — List current user's submitted reports and moderation status.
-- Admin/moderator-only curation & moderation endpoints (strictly role-gated; never expose arbitrary external URL fetching).
+- `GET /api/benchmarks/community` — Public feed of approved `COMMUNITY_SUBMISSIONS` benchmark samples + test-variance disclosure.
+- `POST /api/benchmarks/reports` — Authenticated user submits structured benchmark report (`moderationStatus = pending`, checklist confirmed, optional untrusted `proofUrl` validated without server fetch, duplicate/extreme flags recorded). Rate-limited.
+- `GET /api/benchmarks/reports/mine` — List current user's submitted reports, duplicate/outlier flags, and moderation status/notes.
+- `POST /api/benchmarks/reports/:id/flag` — Authenticated abuse/suspicious report flag (`reportedAbuseCount`).
+- `GET /api/admin/benchmarks/reports?status=pending|approved|rejected|all` — Role-gated (`admin` | `moderator`, `403` otherwise) moderation queue + `ImportAuditLog` audit trail.
+- `POST /api/admin/benchmarks/reports/:id/moderate` — Role-gated (`admin` | `moderator`) approve/reject with mandatory reason; approval preserves an individual `GameBenchmark` sample with `COMMUNITY_SUBMISSIONS` attribution and writes an `ImportAuditLog`.
