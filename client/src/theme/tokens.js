@@ -75,14 +75,14 @@ export const DESIGN_TOKENS = {
   ],
   typography: {
     display: {
-      family: 'Cormorant Garamond',
+      family: 'Bangers / Shojumaru',
       cssVar: '--font-display',
-      role: 'Editorial hero & section headings',
+      role: 'Bold comic & anime action display titles',
     },
     sans: {
-      family: 'Plus Jakarta Sans',
+      family: 'Comic Neue',
       cssVar: '--font-sans',
-      role: 'Technical labels, specs & readable copy',
+      role: 'Manga dialogue lettering, specs & readable copy',
     },
     numeric: {
       family: 'JetBrains Mono / Tabular Lining',

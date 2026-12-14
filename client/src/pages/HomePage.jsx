@@ -154,7 +154,7 @@ export function HomePage() {
             <div className="lg:col-span-7">
               <Badge variant="blossom">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Hardware Codex &amp; Game Telemetry</span>
+                <span className="font-anime">Hardware Codex &amp; Game Telemetry</span>
               </Badge>
 
               <h1 className="font-display mt-5 text-4xl leading-[1.03] font-bold tracking-wide text-[#FAF6EC] uppercase sm:text-6xl">
@@ -750,7 +750,9 @@ export function HomePage() {
 
         <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-2xl border border-[#AA8950]/55 bg-[#050B07]/88 p-7 text-center shadow-2xl backdrop-blur-md sm:p-10">
-            <Badge variant="blossom">Evidence-Backed Architecture</Badge>
+            <Badge variant="blossom">
+              <span className="font-anime">Evidence-Backed Architecture</span>
+            </Badge>
             <h2
               id="matrix-preview-heading"
               className="font-display mt-4 text-3xl font-bold tracking-wide text-[#FAF6EC] uppercase sm:text-4xl"

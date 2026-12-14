@@ -532,7 +532,7 @@ export function DesignSystemPage() {
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#C9D2C4]">
             Atmospheric woodland contrast pairs Deep Forest (#14231B / #203B2B) with Warm Parchment
             (#F1E8D2 / #FAF6EC), textured bark branches, pink cherry-blossom accents (#E9A6B7 /
-            #F4C8D2), and editorial Cormorant Garamond headings.
+            #F4C8D2), and bold Bangers + Shojumaru comic-anime display typography.
           </p>
         </div>
       </section>
@@ -575,15 +575,18 @@ export function DesignSystemPage() {
               surface="light"
               title="Typography & Matrix Rain Verification"
               tamilLabel="Editorial & Numeric Scales"
-              badge={<StatusIndicator status="verified" label="Cormorant + Tabular" />}
+              badge={<StatusIndicator status="verified" label="Bangers + Comic Neue" />}
             >
               <div className="space-y-4 text-sm text-[#211F1B]">
                 <div className="rounded-lg border border-[#AA8950]/30 bg-[#F1E8D2] p-3.5">
                   <div className="text-[11px] font-semibold tracking-wider text-[#5A5244] uppercase">
-                    Editorial Serif (Cormorant Garamond)
+                    Comic &amp; Anime Display (Bangers + Shojumaru)
                   </div>
-                  <p className="font-display mt-1 text-2xl font-bold text-[#14231B]">
+                  <p className="font-display mt-1 text-3xl text-[#14231B]">
                     Know Your Machine. Enter Any World.
+                  </p>
+                  <p className="font-anime mt-1 text-sm text-[#A94C36]">
+                    ANIME ACTION • MANGA EDITION
                   </p>
                 </div>
 
