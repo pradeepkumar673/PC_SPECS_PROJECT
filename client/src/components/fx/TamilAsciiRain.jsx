@@ -3,11 +3,11 @@ import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js'
 import { segmentTamilGraphemes, TAMIL_RAIN_CORPUS } from '../../theme/tamilCopy.js';
 
 /**
- * Tamil-only ASCII Rain renderer for restrained analysis/loading regions.
- * Uses Intl.Segmenter grapheme clusters so Tamil vowel signs and pulli marks
- * render intact without detached combining marks.
+ * High-density Matrix digital rain renderer using strictly Tamil Unicode grapheme clusters
+ * on a pure black background with bright white-green leading glyphs and cascading emerald trails.
+ * Uses Intl.Segmenter so Tamil vowel signs and pulli marks never detach into orphaned glyphs.
  */
-export function TamilAsciiRain({ corpus = TAMIL_RAIN_CORPUS, className = '', columnWidth = 26 }) {
+export function TamilAsciiRain({ corpus = TAMIL_RAIN_CORPUS, className = '', columnWidth = 18 }) {
   const canvasRef = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
   const glyphs = useMemo(() => segmentTamilGraphemes(corpus), [corpus]);
@@ -23,6 +23,19 @@ export function TamilAsciiRain({ corpus = TAMIL_RAIN_CORPUS, className = '', col
     let width = 0;
     let height = 0;
     let drops = [];
+    const rowStep = 17;
+
+    function makeStream(colIndex, layerOffset = 0) {
+      const span = Math.max(height + 240, 420);
+      return {
+        colIndex,
+        y: ((colIndex * 53 + layerOffset * 197) % span) - 80,
+        speed: 2.2 + ((colIndex + layerOffset) % 5) * 0.65,
+        trailLength: 14 + ((colIndex * 3 + layerOffset) % 12),
+        glyphOffset: (colIndex * 7 + layerOffset * 13) % glyphs.length,
+        flickerRate: (colIndex % 4) + 2,
+      };
+    }
 
     function setupGrid() {
       const rect = canvas.getBoundingClientRect();
@@ -33,39 +46,65 @@ export function TamilAsciiRain({ corpus = TAMIL_RAIN_CORPUS, className = '', col
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const cols = Math.max(4, Math.floor(width / columnWidth));
-      drops = Array.from({ length: cols }, (_, i) => ({
-        y: (i * 23) % Math.max(60, height),
-        speed: 0.75 + (i % 4) * 0.25,
-        glyphOffset: i * 3,
-      }));
+      const cols = Math.max(8, Math.floor(width / columnWidth));
+      drops = [];
+      for (let col = 0; col < cols; col += 1) {
+        drops.push(makeStream(col, 0));
+        if (height > 260 && col % 2 === 0) {
+          drops.push(makeStream(col, 1));
+        }
+      }
     }
 
+    let frameCounter = 0;
+
     function drawStaticOrStep(animate) {
-      ctx.clearRect(0, 0, width, height);
-      ctx.font = '600 14px "Noto Sans Tamil", "Latha", sans-serif';
+      frameCounter += 1;
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, width, height);
+      ctx.font = '700 13.5px "Noto Sans Tamil", "Latha", monospace';
       ctx.textBaseline = 'top';
 
-      for (let col = 0; col < drops.length; col += 1) {
-        const drop = drops[col];
-        const x = col * columnWidth + 6;
-        const trailLength = 4;
+      for (let idx = 0; idx < drops.length; idx += 1) {
+        const drop = drops[idx];
+        const x = drop.colIndex * columnWidth + 4;
+        const headRow = Math.floor(drop.y / rowStep);
 
-        for (let step = 0; step < trailLength; step += 1) {
-          const glyphIndex = (drop.glyphOffset + step) % glyphs.length;
-          const charY = drop.y - step * 20;
-          if (charY < -20 || charY > height) continue;
+        for (let step = 0; step < drop.trailLength; step += 1) {
+          const charY = (headRow - step) * rowStep;
+          if (charY < -rowStep || charY > height) continue;
 
-          const alpha = step === 0 ? 0.85 : Math.max(0.14, 0.5 - step * 0.12);
-          ctx.fillStyle =
-            step === 0 ? `rgba(244, 200, 210, ${alpha})` : `rgba(170, 137, 80, ${alpha})`;
+          const flicker =
+            animate && step > 0 && (frameCounter + step + drop.colIndex) % 19 === 0
+              ? frameCounter
+              : 0;
+          const glyphIndex = (drop.glyphOffset + step + flicker) % glyphs.length;
+          const fade = 1 - step / drop.trailLength;
+
+          if (step === 0) {
+            ctx.shadowColor = '#00FF66';
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = '#EAFFF1';
+          } else if (step <= 2) {
+            ctx.shadowColor = '#00FF66';
+            ctx.shadowBlur = 5;
+            ctx.fillStyle = '#3CFF7E';
+          } else {
+            ctx.shadowBlur = 0;
+            const green = Math.round(70 + fade * 175);
+            const alpha = Math.max(0.12, fade * 0.92).toFixed(2);
+            ctx.fillStyle = `rgba(0, ${green}, ${Math.round(green * 0.34)}, ${alpha})`;
+          }
+
           ctx.fillText(glyphs[glyphIndex], x, charY);
         }
 
+        ctx.shadowBlur = 0;
+
         if (animate) {
           drop.y += drop.speed;
-          if (drop.y - trailLength * 20 > height) {
-            drop.y = -10;
+          if (drop.y - drop.trailLength * rowStep > height) {
+            drop.y = -rowStep * 2;
             drop.glyphOffset = (drop.glyphOffset + 5) % glyphs.length;
           }
         }
@@ -86,7 +125,7 @@ export function TamilAsciiRain({ corpus = TAMIL_RAIN_CORPUS, className = '', col
       let paused = document.hidden;
       const tick = (now) => {
         if (!paused) {
-          if (now - lastFrame >= 40) {
+          if (now - lastFrame >= 42) {
             lastFrame = now;
             drawStaticOrStep(true);
           }
@@ -126,7 +165,7 @@ export function TamilAsciiRain({ corpus = TAMIL_RAIN_CORPUS, className = '', col
       data-testid="tamil-ascii-rain"
       data-reduced-motion={String(reducedMotion)}
       data-glyph-count={glyphs.length}
-      className={`pointer-events-none relative overflow-hidden select-none ${className}`}
+      className={`pointer-events-none relative overflow-hidden bg-[#000000] select-none ${className}`}
     >
       <canvas ref={canvasRef} className="h-full w-full" />
       {reducedMotion && (

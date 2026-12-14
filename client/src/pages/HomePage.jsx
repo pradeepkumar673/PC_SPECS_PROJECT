@@ -740,16 +740,16 @@ export function HomePage() {
 
       <BotanicalSectionDivider from="parchment" to="forest" />
 
-      {/* SECTION 6 — MATRIX PREVIEW (Dark Forest Digital-Rain Showcase — Tamil Unicode strictly in rain canvas) */}
+      {/* SECTION 6 — MATRIX PREVIEW (Black Digital-Rain Showcase — Tamil Unicode strictly in rain canvas) */}
       <section
         aria-labelledby="matrix-preview-heading"
-        className="relative overflow-hidden bg-[#14231B] py-20"
+        className="relative overflow-hidden bg-[#000000] py-20"
       >
-        <BlossomCanopy />
-        <TamilAsciiRain className="absolute inset-0 z-0 opacity-70" columnWidth={28} />
+        <TamilAsciiRain className="absolute inset-0 z-0 opacity-100" columnWidth={18} />
+        <BlossomCanopy intensity="subtle" />
 
         <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-[#AA8950]/50 bg-[#14231B]/92 p-7 text-center shadow-2xl backdrop-blur-md sm:p-10">
+          <div className="rounded-2xl border border-[#AA8950]/55 bg-[#050B07]/88 p-7 text-center shadow-2xl backdrop-blur-md sm:p-10">
             <Badge variant="blossom">Evidence-Backed Architecture</Badge>
             <h2
               id="matrix-preview-heading"
