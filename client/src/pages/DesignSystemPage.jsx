@@ -44,6 +44,7 @@ import {
   Tooltip,
 } from '../components/ui/index.js';
 import { useToast } from '../components/ui/toastContext.js';
+import { SakugaVfxArsenal } from '../components/ui/SakugaVfxArsenal.jsx';
 import {
   BlossomCanopy,
   BotanicalHeroBranches,
@@ -500,6 +501,12 @@ export function DesignSystemPage() {
           </div>
         </div>
       ),
+    },
+    {
+      id: 'sakuga',
+      label: 'Sakuga VFX (All 30)',
+      tamilLabel: 'VFX',
+      content: <SakugaVfxArsenal />,
     },
   ];
 

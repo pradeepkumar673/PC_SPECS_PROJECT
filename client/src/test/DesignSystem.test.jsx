@@ -37,11 +37,14 @@ import {
   ProgressBar,
   RadioGroup,
   RangeSlider,
+  SAKUGA_COMPONENT_TAGS,
   SearchInput,
   StatusIndicator,
   Tabs,
   Toggle,
 } from '../components/ui/index.js';
+import { SakugaVfxArsenal } from '../components/ui/SakugaVfxArsenal.jsx';
+import { attachGlobalSakugaDelegation } from '../components/ui/sakugaFXBridge.js';
 import { DesignSystemPage } from '../pages/DesignSystemPage.jsx';
 import { ToastProvider } from '../components/ui/Toast.jsx';
 import { Sparkles } from 'lucide-react';
@@ -352,5 +355,73 @@ describe('Global Botanical Fantasy Component System', () => {
     expect(screen.getByText('Meets Recommended')).toBeInTheDocument();
     expect(screen.getByText('Unavailable')).toBeInTheDocument();
     expect(screen.getByText('8 GB')).toBeInTheDocument();
+  });
+
+  it('registers all 30 Sakuga VFX custom elements and triggers SakugaFX bursts on buttons and links', () => {
+    expect(SAKUGA_COMPONENT_TAGS).toHaveLength(30);
+    for (const tag of SAKUGA_COMPONENT_TAGS) {
+      expect(customElements.get(tag)).toBeDefined();
+    }
+
+    const burstSpy = vi.spyOn(window.SakugaFX, 'burst');
+    const ticksSpy = vi.spyOn(window.SakugaFX, 'ticks');
+    const cleanup = attachGlobalSakugaDelegation();
+
+    const { container } = render(
+      <MemoryRouter>
+        <ToastProvider>
+          <Button variant="primary">Launch Check</Button>
+          <button type="button">Raw Control</button>
+          <a href="#top">Editorial Link</a>
+          <SakugaVfxArsenal />
+        </ToastProvider>
+      </MemoryRouter>
+    );
+
+    const uiButton = screen.getByRole('button', { name: 'Launch Check' });
+    const rawButton = screen.getByRole('button', { name: 'Raw Control' });
+    const link = screen.getByRole('link', { name: 'Editorial Link' });
+
+    vi.spyOn(uiButton, 'getBoundingClientRect').mockReturnValue({
+      left: 10,
+      top: 10,
+      width: 120,
+      height: 40,
+      right: 130,
+      bottom: 50,
+    });
+    vi.spyOn(rawButton, 'getBoundingClientRect').mockReturnValue({
+      left: 10,
+      top: 60,
+      width: 100,
+      height: 36,
+      right: 110,
+      bottom: 96,
+    });
+    vi.spyOn(link, 'getBoundingClientRect').mockReturnValue({
+      left: 10,
+      top: 110,
+      width: 90,
+      height: 24,
+      right: 100,
+      bottom: 134,
+    });
+
+    fireEvent.click(uiButton);
+    expect(burstSpy).toHaveBeenCalled();
+
+    fireEvent.click(rawButton);
+    expect(ticksSpy).toHaveBeenCalled();
+
+    fireEvent.click(link);
+    expect(ticksSpy).toHaveBeenCalledTimes(2);
+
+    // Every one of the 30 Sakuga custom element tags renders inside the showcase
+    for (const tag of SAKUGA_COMPONENT_TAGS) {
+      if (tag === 'sakuga-toast') continue;
+      expect(container.querySelector(tag)).toBeInTheDocument();
+    }
+
+    cleanup();
   });
 });

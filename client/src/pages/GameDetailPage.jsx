@@ -19,6 +19,7 @@ import { Badge } from '../components/ui/Badge.jsx';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
+import { SakugaCopy, SakugaTooltip } from '../components/ui/SakugaComponents.jsx';
 import { HardwareStat } from '../components/ui/HardwareStat.jsx';
 import { Loading } from '../components/ui/Loading.jsx';
 import { ErrorState } from '../components/ui/ErrorState.jsx';
@@ -296,6 +297,16 @@ export function GameDetailPage() {
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#AA8950]/25 pt-4 text-xs text-[#8F9B8A]">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <SakugaTooltip
+                      text="Minimum/Recommended specs remain separate from measured community FPS benchmarks."
+                      label="Requirement provenance details"
+                      className="!mt-0 scale-75"
+                    />
+                    <div className="max-w-full overflow-x-auto">
+                      <SakugaCopy value={game.slug} />
+                    </div>
+                  </div>
                   <div>
                     <ShieldCheck
                       className="mr-1 inline h-3.5 w-3.5 text-[#AA8950]"

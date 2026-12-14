@@ -30,6 +30,7 @@ import { PageShell } from '../components/layout/PageShell.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs.jsx';
 import { ProgressBar } from '../components/ui/ProgressBar.jsx';
+import { SakugaProgress } from '../components/ui/SakugaComponents.jsx';
 import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
 import { Select } from '../components/ui/Select.jsx';
 import { Loading } from '../components/ui/Loading.jsx';
@@ -516,13 +517,20 @@ export function LaptopOverviewPage() {
                     </div>
 
                     {overview.summary.playablePercentage !== null && (
-                      <ProgressBar
-                        surface="light"
-                        className="mt-4"
-                        label={`Evaluated Scope Playable Ratio (${overview.summary.displayRatio})`}
-                        value={overview.summary.playablePercentage}
-                        tone="moss"
-                      />
+                      <div className="mt-4 space-y-3">
+                        <ProgressBar
+                          surface="light"
+                          label={`Evaluated Scope Playable Ratio (${overview.summary.displayRatio})`}
+                          value={overview.summary.playablePercentage}
+                          tone="moss"
+                        />
+                        <div className="flex justify-center overflow-x-auto sm:justify-start">
+                          <SakugaProgress
+                            value={overview.summary.playablePercentage / 100}
+                            label={`Evaluated Scope Playable Ratio (${overview.summary.displayRatio})`}
+                          />
+                        </div>
+                      </div>
                     )}
 
                     <div

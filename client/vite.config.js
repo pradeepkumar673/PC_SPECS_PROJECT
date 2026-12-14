@@ -27,7 +27,12 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (!id.includes('node_modules')) return undefined;
+          if (!id.includes('node_modules')) {
+            if (id.includes('vendor/sakuga-vfx')) {
+              return 'sakuga-vendor';
+            }
+            return undefined;
+          }
           if (id.includes('recharts') || id.includes('d3-')) {
             return 'charts-vendor';
           }

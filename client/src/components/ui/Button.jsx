@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { Loader2 } from 'lucide-react';
+import { fireSakugaEffect } from './sakugaFXBridge.js';
 
 const VARIANT_CLASSES = {
   primary:
@@ -46,8 +48,8 @@ function resolveVariantKey(variant, surface) {
 }
 
 /**
- * Editorial button supporting primary (forest green + warm ivory + antique gold details),
- * secondary, outline, text, destructive, loading, and disabled states without generic pills.
+ * Editorial button with integrated Sakuga VFX bursts/ticks/slashes across primary, secondary,
+ * outline, text, destructive, loading, and disabled states without generic pills.
  */
 export function Button({
   children,
@@ -60,8 +62,11 @@ export function Button({
   leftIcon: LeftIcon = null,
   rightIcon: RightIcon = null,
   className = '',
+  onClick,
+  onPointerDown,
   ...rest
 }) {
+  const btnRef = useRef(null);
   const isDisabled = disabled || loading;
   const resolved = resolveVariantKey(variant, surface);
   const vClass = VARIANT_CLASSES[resolved] || VARIANT_CLASSES.primary;
@@ -69,9 +74,24 @@ export function Button({
 
   return (
     <button
+      ref={btnRef}
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
+      data-sakuga-variant={variant}
+      data-sakuga-handled="true"
+      onPointerDown={(e) => {
+        if (!isDisabled) {
+          fireSakugaEffect(btnRef.current, 'press');
+        }
+        onPointerDown?.(e);
+      }}
+      onClick={(e) => {
+        if (!isDisabled) {
+          fireSakugaEffect(btnRef.current, variant);
+        }
+        onClick?.(e);
+      }}
       className={`inline-flex cursor-pointer items-center justify-center rounded-md border font-semibold tracking-wide transition duration-150 focus-visible:ring-2 focus-visible:ring-[#E9A6B7] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 ${vClass} ${sClass} ${className}`}
       {...rest}
     >
@@ -96,8 +116,11 @@ export function IconButton({
   loading = false,
   disabled = false,
   className = '',
+  onClick,
+  onPointerDown,
   ...rest
 }) {
+  const btnRef = useRef(null);
   const isDisabled = disabled || loading;
   const resolved = resolveVariantKey(variant, surface);
   const vClass = VARIANT_CLASSES[resolved] || VARIANT_CLASSES.outline;
@@ -105,11 +128,26 @@ export function IconButton({
 
   return (
     <button
+      ref={btnRef}
       type={type}
       aria-label={label}
       title={label}
       disabled={isDisabled}
       aria-busy={loading || undefined}
+      data-sakuga-variant={variant}
+      data-sakuga-handled="true"
+      onPointerDown={(e) => {
+        if (!isDisabled) {
+          fireSakugaEffect(btnRef.current, 'press');
+        }
+        onPointerDown?.(e);
+      }}
+      onClick={(e) => {
+        if (!isDisabled) {
+          fireSakugaEffect(btnRef.current, variant);
+        }
+        onClick?.(e);
+      }}
       className={`inline-flex cursor-pointer items-center justify-center rounded-md border transition duration-150 focus-visible:ring-2 focus-visible:ring-[#E9A6B7] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 ${vClass} ${sClass} ${className}`}
       {...rest}
     >

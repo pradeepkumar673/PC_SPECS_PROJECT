@@ -26,6 +26,7 @@ import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
 import { Loading } from '../components/ui/Loading.jsx';
 import { ErrorState } from '../components/ui/ErrorState.jsx';
 import { SakugaButton } from '../components/ui/SakugaButton.jsx';
+import { SakugaCopy } from '../components/ui/SakugaComponents.jsx';
 
 const CATEGORY_VARIANTS = {
   meets_recommended: 'jade',
@@ -257,13 +258,18 @@ export function CompatibilityResultPage() {
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#AA8950]/20 pt-4">
-                <p className="text-[11px] text-[#8F9B8A]">
-                  Evaluated at:{' '}
-                  {evaluation.evaluatedAt || evaluation.createdAt
-                    ? new Date(evaluation.evaluatedAt || evaluation.createdAt).toISOString()
-                    : 'Unknown'}{' '}
-                  • Method: {evaluation.method}
-                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-[11px] text-[#8F9B8A]">
+                    Evaluated at:{' '}
+                    {evaluation.evaluatedAt || evaluation.createdAt
+                      ? new Date(evaluation.evaluatedAt || evaluation.createdAt).toISOString()
+                      : 'Unknown'}{' '}
+                    • Method: {evaluation.method}
+                  </p>
+                  <div className="max-w-full overflow-x-auto">
+                    <SakugaCopy value={evaluation.id} />
+                  </div>
+                </div>
 
                 <SakugaButton
                   variant="secondary"

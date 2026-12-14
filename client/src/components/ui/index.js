@@ -21,6 +21,23 @@ export { RangeSlider } from './RangeSlider.jsx';
 export { RPGStatPanel } from './RPGStatPanel.jsx';
 export { SakugaButton } from './SakugaButton.jsx';
 export { SakugaSlider } from './SakugaSlider.jsx';
+export { SAKUGA_COMPONENT_TAGS } from './sakugaRegistry.js';
+export {
+  SakugaAccordion,
+  SakugaAgentStatus,
+  SakugaCheckbox,
+  SakugaCopy,
+  SakugaHoldButton,
+  SakugaInput,
+  SakugaPopover,
+  SakugaProgress,
+  SakugaRadio,
+  SakugaRating,
+  SakugaSegmented,
+  SakugaStepper,
+  SakugaToggle,
+  SakugaTooltip,
+} from './SakugaComponents.jsx';
 export { MultiSelect, Select } from './Select.jsx';
 export { Checkbox, RadioGroup } from './SelectionControls.jsx';
 export { Skeleton } from './Skeleton.jsx';

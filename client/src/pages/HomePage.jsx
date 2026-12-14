@@ -39,6 +39,7 @@ import { ErrorState } from '../components/ui/ErrorState.jsx';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
 import { SakugaButton } from '../components/ui/SakugaButton.jsx';
+import { SakugaTooltip } from '../components/ui/SakugaComponents.jsx';
 import {
   DEMO_LAPTOP_STORY,
   DEMO_PERFORMANCE_CHART,
@@ -313,14 +314,21 @@ export function HomePage() {
                   <span className="text-[11px] font-semibold tracking-widest text-[#AA8950] uppercase">
                     Codex Verification Policy
                   </span>
-                  {health?.status === 'ok' ? (
-                    <Badge variant="jade">
-                      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                      <span>API Live</span>
-                    </Badge>
-                  ) : (
-                    <Badge variant="stone">Checking API</Badge>
-                  )}
+                  <div className="flex items-center gap-2">
+                    <SakugaTooltip
+                      text="Matches exact GPU TGP watts, VRAM, and CPU cores without guessing."
+                      label="Codex methodology details"
+                      className="!mt-0 scale-75"
+                    />
+                    {health?.status === 'ok' ? (
+                      <Badge variant="jade">
+                        <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                        <span>API Live</span>
+                      </Badge>
+                    ) : (
+                      <Badge variant="stone">Checking API</Badge>
+                    )}
+                  </div>
                 </div>
                 <dl className="mt-4 space-y-3 text-xs">
                   <div className="flex items-center justify-between text-[#C9D2C4]">

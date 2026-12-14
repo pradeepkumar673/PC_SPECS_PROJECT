@@ -1,5 +1,6 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { attachGlobalSakugaDelegation } from './components/ui/sakugaFXBridge.js';
 import { ToastProvider } from './components/ui/Toast.jsx';
 import { ErrorBoundary } from './components/ui/ErrorBoundary.jsx';
 import { Loading } from './components/ui/Loading.jsx';
@@ -43,6 +44,8 @@ function RouteLoadingFallback() {
 }
 
 export function App() {
+  useEffect(() => attachGlobalSakugaDelegation(), []);
+
   return (
     <BrowserRouter>
       <ToastProvider>

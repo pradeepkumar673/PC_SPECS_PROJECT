@@ -141,6 +141,18 @@ test.describe('Responsive 6-Viewport & Visual Quality Audit', () => {
     await page.getByRole('button', { name: 'Close correction dialog' }).click();
     await expect(dialog).toBeHidden();
 
+    // Design System: Sakuga VFX Arsenal (all 30 custom elements) on mobile 360x800 with zero overflow
+    await page.goto('/design-system', { waitUntil: 'domcontentloaded' });
+    const sakugaTab = page.getByRole('tab', { name: /Sakuga VFX \(All 30\)/i });
+    await expect(sakugaTab).toBeVisible();
+    await sakugaTab.click();
+    await expect(page.getByText(/30 Live Components/i)).toBeVisible();
+    await page.waitForTimeout(150);
+    const sakugaOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1
+    );
+    expect(sakugaOverflow, '360x800 Sakuga Arsenal overflow').toBe(false);
+
     // Reduced-motion support check
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
