@@ -245,6 +245,6 @@ describe('Global Botanical Fantasy Component System', () => {
 
     expect(screen.getByText('Botanical Fantasy Gaming Design System')).toBeInTheDocument();
     expect(screen.getByText('Tamil Ink-Wash RPG Design System')).toBeInTheDocument();
-    expect(screen.getByText(/முகப்பு • விளையாட்டுகள் • செயல்திறன் • பகுப்பாய்வு/)).toBeInTheDocument();
+    expect(screen.getByText(/Tamil Matrix Rain Canvas Scope/i)).toBeInTheDocument();
   });
 });

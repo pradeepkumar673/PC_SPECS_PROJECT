@@ -236,7 +236,7 @@ export function LaptopOverviewPage() {
 
         <RPGStatPanel
           title="Select Laptop Configuration & Threshold Policy"
-          tamilLabel="கொள்கை & வடிகட்டி"
+          tamilLabel="Evaluation Policy"
           badge={<Badge variant="gold">Disclosed Catalog Only</Badge>}
           className="mb-8"
         >
@@ -595,7 +595,7 @@ export function LaptopOverviewPage() {
         <section aria-labelledby="compare-laptops-heading" className="mt-12">
           <RPGStatPanel
             title="Side-by-Side Laptop Comparison"
-            tamilLabel="ஒப்பீட்டு அட்டவணை"
+            tamilLabel="Variant Matrix"
             badge={
               <span className="inline-flex items-center gap-1">
                 <GitCompareArrows className="h-3.5 w-3.5 text-[#c8a25a]" aria-hidden="true" />

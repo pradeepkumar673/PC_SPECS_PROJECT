@@ -193,10 +193,18 @@ test.describe('Step 13 Quality, Security, Resilience, Accessibility & Core E2E A
     await page.goto('/');
     await expect(page.getByTestId('moonlit-petals')).toHaveAttribute('data-reduced-motion', 'true');
 
-    // Tamil characters present without Japanese/Chinese decorative glyphs
+    // Prompt 3 rule: Tamil Unicode belongs strictly to TamilAsciiRain matrix canvas, never prose or nav/CJK glyphs
+    await expect(page.getByTestId('tamil-ascii-rain')).toHaveAttribute(
+      'data-reduced-motion',
+      'true'
+    );
+    const rainGlyphCount = await page
+      .getByTestId('tamil-ascii-rain')
+      .getAttribute('data-glyph-count');
+    expect(Number(rainGlyphCount)).toBeGreaterThan(0);
+
     const bodyText = await page.locator('body').innerText();
-    expect(bodyText).toMatch(/[\u0B80-\u0BFF]/);
-    expect(bodyText).not.toMatch(/[\u3040-\u30FF\u4E00-\u9FFF]/);
+    expect(bodyText).not.toMatch(/[\u0B80-\u0BFF\u3040-\u30FF\u4E00-\u9FFF]/);
 
     // Keyboard Tab focuses Skip to main content link
     await page.keyboard.press('Tab');

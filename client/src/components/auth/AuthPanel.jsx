@@ -54,7 +54,7 @@ export function AuthPanel({ onSuccess }) {
   return (
     <RPGStatPanel
       title={mode === 'login' ? 'Sign In to Save Profiles' : 'Create Account'}
-      tamilLabel="பயனர் கணக்கு"
+      tamilLabel="User Account"
     >
       <div className="mb-4 flex gap-2">
         <button

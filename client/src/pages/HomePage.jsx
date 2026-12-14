@@ -2,35 +2,53 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  BarChart3,
   Cpu,
   Database,
   Gamepad2,
   HardDrive,
   Laptop,
+  MemoryStick,
+  Monitor,
   Search,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  User,
 } from 'lucide-react';
+import heroSanctuaryArtUrl from '../assets/botanical/hero-forest-sanctuary.svg';
 import { fetchGames } from '../api/games.js';
 import { searchLaptops } from '../api/hardware.js';
 import { fetchCoverage } from '../api/coverage.js';
+import { useAuthStore } from '../store/useAuthStore.js';
 import { useHealthStore } from '../store/useHealthStore.js';
-import { TAMIL_LABELS } from '../theme/tamilCopy.js';
 import { PageShell } from '../components/layout/PageShell.jsx';
 import { MoonlitPetals } from '../components/fx/MoonlitPetals.jsx';
-import { BotanicalHeroBranches, BotanicalSectionDivider } from '../components/botanical/index.js';
+import { TamilAsciiRain } from '../components/fx/TamilAsciiRain.jsx';
+import {
+  BlossomCanopy,
+  BotanicalHeroBranches,
+  BotanicalSectionDivider,
+} from '../components/botanical/index.js';
 import { Badge } from '../components/ui/Badge.jsx';
 import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
 import { GameCard } from '../components/ui/GameCard.jsx';
 import { HardwareStat } from '../components/ui/HardwareStat.jsx';
+import { FantasyChart } from '../components/ui/FantasyChart.jsx';
 import { ErrorState } from '../components/ui/ErrorState.jsx';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
 import { SakugaButton } from '../components/ui/SakugaButton.jsx';
+import {
+  DEMO_LAPTOP_STORY,
+  DEMO_PERFORMANCE_CHART,
+  DEMO_SETTINGS_PREVIEW,
+  EDITORIAL_STEPS,
+} from './homePreviewData.js';
 
 export function HomePage() {
   const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);
   const { health, refreshHealth } = useHealthStore();
 
   const [searchMode, setSearchMode] = useState('game');
@@ -49,7 +67,7 @@ export function HomePage() {
   const [laptopError, setLaptopError] = useState(null);
 
   useEffect(() => {
-    document.title = 'Gaming Intelligence Platform — Tamil Hardware & Game Discovery';
+    document.title = 'Gaming Intelligence Platform — Know Your Machine';
   }, []);
 
   const handleRetryHomeData = useCallback(() => {
@@ -115,163 +133,212 @@ export function HomePage() {
 
   return (
     <PageShell transparentHeader>
-      {/* Dark Forest Hero with Botanical Branches & Moonlit Petals behind interactive controls */}
-      <section className="relative overflow-hidden bg-[#14231B] pt-24 pb-12 sm:pt-28 sm:pb-16">
+      {/* SECTION 1 — CINEMATIC ASYMMETRIC WOODLAND HERO */}
+      <section className="relative overflow-hidden bg-[#14231B] pt-28 pb-16 sm:pt-32 sm:pb-20 lg:min-h-[660px]">
+        <img
+          src={heroSanctuaryArtUrl}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-80 select-none"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#14231B] via-[#14231B]/82 to-[#14231B]/25"
+        />
         <MoonlitPetals />
         <BotanicalHeroBranches />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <Badge variant="blossom">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="font-tamil">{TAMIL_LABELS.sections.heroEyebrow}</span>
-            </Badge>
+          <div className="grid items-end gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <Badge variant="blossom">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Hardware Codex &amp; Game Telemetry</span>
+              </Badge>
 
-            <h1 className="font-display mt-4 text-4xl leading-tight font-bold text-[#FAF6EC] sm:text-5xl">
-              Gaming Hardware Intelligence
-            </h1>
-            <p className="font-tamil-serif mt-2 text-lg text-[#F4C8D2] sm:text-xl">
-              {TAMIL_LABELS.sections.heroHeading}
-            </p>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#C9D2C4] sm:text-base">
-              Match exact laptop hardware configurations against verified PC game requirements and
-              evidence-backed FPS benchmarks—with transparent confidence levels and zero fabricated
-              claims.
-            </p>
+              <h1 className="font-display mt-5 text-4xl leading-[1.03] font-bold tracking-wide text-[#FAF6EC] uppercase sm:text-6xl">
+                KNOW YOUR MACHINE.
+                <span className="mt-1 block text-[#F4C8D2]">ENTER ANY WORLD.</span>
+              </h1>
 
-            {/* Dual Game / Laptop Entry Search */}
-            <div className="mt-6 rounded-xl border border-[#AA8950]/45 bg-[#14231B]/92 p-3.5 shadow-xl backdrop-blur-sm">
-              <div className="mb-2.5 flex flex-wrap gap-2" role="group" aria-label="Search target">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchMode('game');
-                    setLaptopResults(null);
-                    setLaptopError(null);
-                  }}
-                  aria-pressed={searchMode === 'game'}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-semibold transition ${
-                    searchMode === 'game'
-                      ? 'border-[#c8a25a] bg-[#f2e8d2] text-[#171411]'
-                      : 'border-[#c8a25a]/30 bg-[#1b1814] text-[#cbbda2] hover:border-[#c8a25a]/60'
-                  }`}
+              <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#C9D2C4] sm:text-base">
+                Discover which games your laptop can run, understand your expected performance, and
+                find the settings that make every frame count.
+              </p>
+
+              {/* Search for a game / Laptop SKU lookup */}
+              <div className="mt-7 rounded-xl border border-[#AA8950]/45 bg-[#14231B]/92 p-4 shadow-2xl backdrop-blur-sm">
+                <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Search target">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchMode('game');
+                      setLaptopResults(null);
+                      setLaptopError(null);
+                    }}
+                    aria-pressed={searchMode === 'game'}
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-semibold transition ${
+                      searchMode === 'game'
+                        ? 'border-[#AA8950] bg-[#F1E8D2] text-[#211F1B]'
+                        : 'border-[#AA8950]/30 bg-[#203B2B] text-[#C9D2C4] hover:border-[#AA8950]/60'
+                    }`}
+                  >
+                    <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Search Games</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSearchMode('laptop')}
+                    aria-pressed={searchMode === 'laptop'}
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-semibold transition ${
+                      searchMode === 'laptop'
+                        ? 'border-[#AA8950] bg-[#F1E8D2] text-[#211F1B]'
+                        : 'border-[#AA8950]/30 bg-[#203B2B] text-[#C9D2C4] hover:border-[#AA8950]/60'
+                    }`}
+                  >
+                    <Laptop className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Lookup Laptop SKU</span>
+                  </button>
+                </div>
+
+                <form
+                  onSubmit={handleHeroSearchSubmit}
+                  className="flex flex-col gap-3 sm:flex-row sm:items-center"
                 >
-                  <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Search Games</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSearchMode('laptop')}
-                  aria-pressed={searchMode === 'laptop'}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-semibold transition ${
-                    searchMode === 'laptop'
-                      ? 'border-[#c8a25a] bg-[#f2e8d2] text-[#171411]'
-                      : 'border-[#c8a25a]/30 bg-[#1b1814] text-[#cbbda2] hover:border-[#c8a25a]/60'
-                  }`}
-                >
-                  <Laptop className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Lookup Laptop SKU</span>
-                </button>
+                  <label htmlFor="hero-search-input" className="sr-only">
+                    {searchMode === 'game'
+                      ? 'Search PC games by title or publisher'
+                      : 'Search exact laptop model code or GPU'}
+                  </label>
+                  <div className="relative flex-1">
+                    <Search
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#AA8950]"
+                    />
+                    <input
+                      id="hero-search-input"
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={
+                        searchMode === 'game'
+                          ? 'Search PC games (e.g. Sample Action RPG)…'
+                          : 'Search exact laptop code (e.g. SAMPLE-82Y90001US) or GPU…'
+                      }
+                      className="w-full rounded-lg border border-[#AA8950]/35 bg-[#203B2B]/80 py-2.5 pr-3 pl-9 text-sm text-[#FAF6EC] placeholder:text-[#8F9B8A] focus:border-[#E9A6B7] focus:outline-none"
+                    />
+                  </div>
+                  <SakugaButton type="submit">
+                    {searchMode === 'game' ? 'Find Games' : 'Lookup Laptop'}
+                  </SakugaButton>
+                </form>
+
+                {searchMode === 'laptop' && laptopLoading && (
+                  <p className="mt-3 text-xs text-[#C9D2C4]" role="status">
+                    Searching verified laptop configurations…
+                  </p>
+                )}
+                {searchMode === 'laptop' && laptopError && (
+                  <div className="mt-3">
+                    <ErrorState title="Laptop Lookup Failed" message={laptopError} />
+                  </div>
+                )}
+                {searchMode === 'laptop' && laptopResults && (
+                  <div className="mt-3 border-t border-[#AA8950]/20 pt-3">
+                    {laptopResults.length === 0 ? (
+                      <p className="text-xs text-[#C9D2C4]">
+                        No exact laptop configuration matched. Try{' '}
+                        <Link to="/hardware" className="text-[#F4C8D2] underline">
+                          Hardware Studio
+                        </Link>{' '}
+                        to enter manual specifications.
+                      </p>
+                    ) : (
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {laptopResults.map((cfg) => (
+                          <div
+                            key={cfg.id}
+                            className="rounded-lg border border-[#AA8950]/25 bg-[#203B2B] p-2.5 text-xs"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-mono-spec font-semibold text-[#AA8950]">
+                                {cfg.exactModelCode}
+                              </span>
+                              <Badge variant="stone">{cfg.verificationStatus}</Badge>
+                            </div>
+                            <div className="mt-1 text-[#FAF6EC]">
+                              {cfg.family?.manufacturer?.name} • {cfg.family?.modelFamily}
+                            </div>
+                            <div className="mt-0.5 text-[#8F9B8A]">
+                              {cfg.cpu?.model} • {cfg.gpu?.model} ({cfg.gpu?.deviceClass})
+                              {cfg.gpuTgpW ? ` • ${cfg.gpuTgpW}W TGP` : ''}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
-              <form
-                onSubmit={handleHeroSearchSubmit}
-                className="flex flex-col gap-3 sm:flex-row sm:items-center"
-              >
-                <label htmlFor="hero-search-input" className="sr-only">
-                  {searchMode === 'game'
-                    ? 'Search PC games by title or publisher'
-                    : 'Search exact laptop model code or GPU'}
-                </label>
-                <div className="relative flex-1">
-                  <Search
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#c8a25a]"
-                  />
-                  <input
-                    id="hero-search-input"
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={
-                      searchMode === 'game'
-                        ? 'Search PC games (e.g. Sample Action RPG)…'
-                        : 'Search exact laptop code (e.g. SAMPLE-82Y90001US) or GPU…'
-                    }
-                    className="w-full rounded-lg border border-[#c8a25a]/30 bg-[#1b1814] py-2.5 pr-3 pl-9 text-sm text-[#f2e8d2] placeholder:text-[#8f8574]"
-                  />
-                </div>
-                <SakugaButton type="submit">
-                  {searchMode === 'game' ? 'Find Games' : 'Lookup Laptop'}
-                </SakugaButton>
-              </form>
-
-              {searchMode === 'laptop' && laptopLoading && (
-                <p className="mt-3 text-xs text-[#cbbda2]" role="status">
-                  Searching verified laptop configurations…
-                </p>
-              )}
-              {searchMode === 'laptop' && laptopError && (
-                <div className="mt-3">
-                  <ErrorState title="Laptop Lookup Failed" message={laptopError} />
-                </div>
-              )}
-              {searchMode === 'laptop' && laptopResults && (
-                <div className="mt-3 border-t border-[#c8a25a]/20 pt-3">
-                  {laptopResults.length === 0 ? (
-                    <p className="text-xs text-[#cbbda2]">
-                      No exact laptop configuration matched. Exact SKU selection and manual spec
-                      builder arrive in Step 07.
-                    </p>
-                  ) : (
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {laptopResults.map((cfg) => (
-                        <div
-                          key={cfg.id}
-                          className="rounded-lg border border-[#c8a25a]/25 bg-[#1b1814] p-2.5 text-xs"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono-spec font-semibold text-[#e0bc72]">
-                              {cfg.exactModelCode}
-                            </span>
-                            <Badge variant="stone">{cfg.verificationStatus}</Badge>
-                          </div>
-                          <div className="mt-1 text-[#f2e8d2]">
-                            {cfg.family?.manufacturer?.name} • {cfg.family?.modelFamily}
-                          </div>
-                          <div className="mt-0.5 text-[#8f8574]">
-                            {cfg.cpu?.model} • {cfg.gpu?.model} ({cfg.gpu?.deviceClass})
-                            {cfg.gpuTgpW ? ` • ${cfg.gpuTgpW}W TGP` : ''}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Link
+                  to="/games"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950] bg-[#F1E8D2] px-5 py-2.5 text-xs font-bold tracking-wider text-[#211F1B] uppercase transition hover:bg-[#FAF6EC]"
+                >
+                  <span>Explore Games</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/hardware"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950]/55 bg-[#203B2B]/85 px-4 py-2.5 text-xs font-semibold tracking-wider text-[#FAF6EC] uppercase transition hover:border-[#E9A6B7]"
+                >
+                  <Laptop className="h-3.5 w-3.5 text-[#E9A6B7]" aria-hidden="true" />
+                  <span>Select Laptop</span>
+                </Link>
+                <Link
+                  to="/account"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950]/40 bg-[#14231B]/80 px-4 py-2.5 text-xs font-semibold tracking-wider text-[#F4C8D2] uppercase transition hover:border-[#E9A6B7]"
+                >
+                  <User className="h-3.5 w-3.5 text-[#AA8950]" aria-hidden="true" />
+                  <span>{user ? user.displayName : 'Sign In / Account'}</span>
+                </Link>
+              </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <Link
-                to="/games"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#c8a25a] bg-[#f2e8d2] px-4 py-2 text-xs font-bold tracking-wide text-[#171411] uppercase transition hover:bg-[#e0bc72]"
-              >
-                <span>Browse Game Library</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/hardware"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#c8a25a]/60 bg-[#231f1a] px-4 py-2 text-xs font-semibold tracking-wide text-[#f2e8d2] uppercase transition hover:border-[#e0bc72]"
-              >
-                <Laptop className="h-3.5 w-3.5 text-[#c8a25a]" aria-hidden="true" />
-                <span>Identify Laptop Hardware</span>
-              </Link>
-              <Link
-                to="/design-system"
-                className="inline-flex items-center rounded-lg border border-[#c8a25a]/45 bg-[#1b1814] px-4 py-2 text-xs font-semibold tracking-wide text-[#e0bc72] uppercase transition hover:border-[#e0bc72]"
-              >
-                Component Gallery
-              </Link>
+            {/* Asymmetric quiet woodland balance & live API provenance vignette */}
+            <div className="hidden lg:col-span-5 lg:flex lg:justify-end">
+              <div className="w-full max-w-sm rounded-xl border border-[#AA8950]/35 bg-[#14231B]/78 p-5 shadow-2xl backdrop-blur-sm">
+                <div className="flex items-center justify-between border-b border-[#AA8950]/25 pb-3">
+                  <span className="text-[11px] font-semibold tracking-widest text-[#AA8950] uppercase">
+                    Codex Verification Policy
+                  </span>
+                  {health?.status === 'ok' ? (
+                    <Badge variant="jade">
+                      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                      <span>API Live</span>
+                    </Badge>
+                  ) : (
+                    <Badge variant="stone">Checking API</Badge>
+                  )}
+                </div>
+                <dl className="mt-4 space-y-3 text-xs">
+                  <div className="flex items-center justify-between text-[#C9D2C4]">
+                    <dt>GPU TGP &amp; VRAM Match</dt>
+                    <dd className="font-numeric font-semibold text-[#FAF6EC]">Deterministic</dd>
+                  </div>
+                  <div className="flex items-center justify-between text-[#C9D2C4]">
+                    <dt>Synthetic FPS Fabrication</dt>
+                    <dd className="font-numeric font-semibold text-[#F4C8D2]">Zero Allowed</dd>
+                  </div>
+                  <div className="flex items-center justify-between text-[#C9D2C4]">
+                    <dt>Recorded Titles</dt>
+                    <dd className="font-numeric font-semibold text-[#FAF6EC]">
+                      {coverage ? coverage.counts.games : '—'}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
             </div>
           </div>
         </div>
@@ -279,30 +346,34 @@ export function HomePage() {
 
       <BotanicalSectionDivider from="forest" to="parchment" withPetals />
 
-      {/* Parchment Band: Featured Games from API */}
+      {/* SECTION 2 — THE GAME COLLECTION (Warm Parchment + Confidential Folder Integration Slot) */}
       <section
-        aria-labelledby="featured-games-heading"
-        className="parchment-surface py-12 text-[#211F1B]"
+        id="game-collection"
+        aria-labelledby="game-collection-heading"
+        className="parchment-surface py-14 text-[#211F1B]"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#AA8950]/30 pb-4">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#AA8950]/35 pb-5">
             <div>
-              <p className="font-tamil text-xs font-semibold text-[#A94C36]">
-                {TAMIL_LABELS.nav.games.ta}
+              <p className="text-xs font-semibold tracking-widest text-[#A94C36] uppercase">
+                Verified Title Index
               </p>
               <h2
-                id="featured-games-heading"
-                className="font-display text-3xl font-bold text-[#14231B]"
+                id="game-collection-heading"
+                className="font-display mt-1 text-3xl font-bold tracking-wide text-[#14231B] uppercase sm:text-4xl"
               >
-                Featured Catalog Titles
+                THE GAME COLLECTION
               </h2>
+              <p className="mt-1.5 text-sm text-[#5A5244]">
+                Explore the worlds you can experience.
+              </p>
             </div>
             <Link
               to="/games"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-[#203B2B] hover:underline"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#AA8950]/55 bg-[#FAF6EC] px-4 py-2 text-xs font-semibold tracking-wider text-[#203B2B] uppercase transition hover:border-[#203B2B]"
             >
-              <span>View Full Library</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <span>View Full Collection</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -333,22 +404,31 @@ export function HomePage() {
             <EmptyState
               surface="light"
               title="No games in catalog yet"
-              description="Import game records via the lawful Steam or manual import pipeline to populate the library."
+              description="Import game records via the lawful Steam or manual import pipeline to populate the collection."
             />
           )}
 
+          {/* Prompt 5 Confidential Folder replacement target wrapper */}
           {!gamesLoading && !gamesError && featuredGames.length > 0 && (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+              data-slot="confidential-folder-grid"
+              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            >
               {featuredGames.map((game) => (
                 <GameCard
                   key={game.id}
                   surface="light"
+                  confidentialSlot
+                  showHardwareSpecs
                   title={game.title}
                   slug={game.slug}
                   coverUrl={game.coverUrl}
                   developer={game.developer}
+                  releaseDate={game.releaseDate}
                   genres={game.genres}
                   hasRequirements={game.hasRequirements}
+                  requirementsSummary={game.requirementsSummary}
+                  benchmarkCount={game.benchmarkCount}
                   verificationStatus={game.verificationStatus}
                 />
               ))}
@@ -357,109 +437,339 @@ export function HomePage() {
         </div>
       </section>
 
-      <BotanicalSectionDivider from="parchment" to="forest" flip />
-
-      {/* Dark Forest Band: Capability Explanation + Disclosed Coverage */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-6 lg:grid-cols-3">
-          <RPGStatPanel
-            title="Transparent Compatibility"
-            tamilLabel={TAMIL_LABELS.sections.compatibility}
-          >
-            <p className="text-sm leading-relaxed text-[#cbbda2]">
-              Component-by-component evaluation across CPU, exact GPU class (laptop vs desktop vs
-              integrated), VRAM, RAM, storage, and GPU TGP—flagging missing specs instead of
-              guessing.
-            </p>
-          </RPGStatPanel>
-
-          <RPGStatPanel title="Evidence-Backed FPS" tamilLabel={TAMIL_LABELS.nav.performance.ta}>
-            <p className="text-sm leading-relaxed text-[#cbbda2]">
-              Benchmark-backed ranges disclose exact test conditions, sample counts, and confidence
-              tiers. Official minimum/recommended labels are never converted into fake FPS numbers.
-            </p>
-          </RPGStatPanel>
-
-          <RPGStatPanel title="Graphics Optimization" tamilLabel={TAMIL_LABELS.nav.analysis.ta}>
-            <div className="flex items-start gap-2.5 text-sm leading-relaxed text-[#cbbda2]">
-              <SlidersHorizontal
-                className="mt-1 h-4 w-4 shrink-0 text-[#c8a25a]"
-                aria-hidden="true"
-              />
-              <p>
-                Game-specific graphics rules recommend practical presets while excluding unsupported
-                hardware features (such as DLSS on non-NVIDIA GPUs).
+      {/* SECTION 3 — HOW IT WORKS (Editorial Numbered Parchment Ledger, Not 3 Generic Cards) */}
+      <section
+        aria-labelledby="how-it-works-heading"
+        className="border-t border-[#AA8950]/30 bg-[#E5D7B9] py-16 text-[#211F1B]"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <p className="text-xs font-semibold tracking-widest text-[#294C36] uppercase">
+                Methodology
+              </p>
+              <h2
+                id="how-it-works-heading"
+                className="font-display mt-2 text-3xl leading-tight font-bold text-[#14231B] uppercase sm:text-4xl"
+              >
+                YOUR HARDWARE.
+                <span className="block text-[#294C36]">YOUR NEXT ADVENTURE.</span>
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-[#5A5244]">
+                Every recommendation traces directly back to verified chip specifications, official
+                engine tiers, and recorded frame-time evidence.
               </p>
             </div>
+
+            <div className="divide-y divide-[#AA8950]/45 border-y border-[#AA8950]/45 lg:col-span-8">
+              {EDITORIAL_STEPS.map((step) => (
+                <div
+                  key={step.number}
+                  className="grid items-center gap-4 py-6 sm:grid-cols-12 sm:gap-6"
+                >
+                  <div className="font-display font-numeric text-4xl font-bold text-[#AA8950] sm:col-span-2 sm:text-5xl">
+                    {step.number}
+                  </div>
+                  <div className="sm:col-span-7">
+                    <h3 className="font-display text-xl font-bold tracking-wide text-[#14231B]">
+                      {step.number} — {step.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#5A5244]">{step.summary}</p>
+                  </div>
+                  <div className="sm:col-span-3 sm:text-right">
+                    <Link
+                      to={step.to}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#203B2B] uppercase transition hover:text-[#A94C36]"
+                    >
+                      <span>{step.cta}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <BotanicalSectionDivider from="aged-paper" to="forest" flip />
+
+      {/* SECTION 4 — PERFORMANCE PREVIEW & LIVE DATABASE COVERAGE (Dark Forest) */}
+      <section aria-labelledby="performance-preview-heading" className="bg-[#14231B] py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#AA8950]/25 pb-5">
+            <div>
+              <p className="text-xs font-semibold tracking-widest text-[#E9A6B7] uppercase">
+                Telemetry &amp; Optimization Preview
+              </p>
+              <h2
+                id="performance-preview-heading"
+                className="font-display mt-1 text-3xl font-bold tracking-wide text-[#FAF6EC] uppercase sm:text-4xl"
+              >
+                UNDERSTAND EVERY FRAME.
+              </h2>
+            </div>
+            <Badge variant="stone">Illustrative Demonstration Preview</Badge>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Resolution & FPS Chart Preview */}
+            <RPGStatPanel
+              className="lg:col-span-7"
+              title="Resolution & FPS Comparison"
+              tamilLabel="Demonstration Profile (Sample 1080p vs 1440p Scaling)"
+              badge={<BarChart3 className="h-4 w-4 text-[#E9A6B7]" aria-hidden="true" />}
+            >
+              <FantasyChart data={DEMO_PERFORMANCE_CHART} targetLine={60} height={240} />
+              <p className="mt-3 text-xs text-[#8F9B8A]">
+                Illustrative profile values only. Select a laptop in Hardware Studio or submit
+                measured runs to compute hardware-specific compatibility and confidence tiers.
+              </p>
+            </RPGStatPanel>
+
+            {/* Compatibility & Graphics Settings Preview */}
+            <RPGStatPanel
+              className="lg:col-span-5"
+              title="Compatibility & Settings Breakdown"
+              tamilLabel="Rule-Backed Graphics Tuning"
+              badge={<SlidersHorizontal className="h-4 w-4 text-[#AA8950]" aria-hidden="true" />}
+            >
+              <div className="space-y-2.5">
+                {DEMO_SETTINGS_PREVIEW.map((row) => (
+                  <div
+                    key={row.setting}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-[#AA8950]/25 bg-[#14231B]/80 px-3 py-2.5 text-xs"
+                  >
+                    <div>
+                      <div className="font-semibold text-[#FAF6EC]">{row.setting}</div>
+                      <div className="text-[#C9D2C4]">{row.recommendation}</div>
+                    </div>
+                    <Badge variant="forest">{row.impact}</Badge>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 flex items-center justify-between border-t border-[#AA8950]/20 pt-3 text-xs">
+                <span className="text-[#8F9B8A]">Demo baseline: 8 GB VRAM • Laptop Class</span>
+                <Link to="/contribute" className="font-semibold text-[#F4C8D2] hover:underline">
+                  Submit Measured Run →
+                </Link>
+              </div>
+            </RPGStatPanel>
+          </div>
+
+          {/* Live Database Coverage & Sources */}
+          <RPGStatPanel
+            className="mt-8"
+            title="Disclosed Database Coverage & Sources"
+            tamilLabel="Live PostgreSQL Telemetry Inventory"
+            badge={
+              health?.status === 'ok' ? (
+                <Badge variant="jade">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>API Live</span>
+                </Badge>
+              ) : (
+                <Badge variant="stone">API Status Pending</Badge>
+              )
+            }
+          >
+            {coverageError && !coverage ? (
+              <ErrorState
+                title="Coverage metadata unavailable"
+                message={coverageError}
+                onRetry={handleRetryHomeData}
+              />
+            ) : (
+              <div className="space-y-4">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <HardwareStat
+                    label="Catalog Games"
+                    value={coverage ? String(coverage.counts.games) : null}
+                    unknownText="Loading"
+                    icon={Gamepad2}
+                  />
+                  <HardwareStat
+                    label="Laptop Configs"
+                    value={coverage ? String(coverage.counts.laptopConfigurations) : null}
+                    unknownText="Loading"
+                    icon={Laptop}
+                  />
+                  <HardwareStat
+                    label="CPUs / GPUs"
+                    value={coverage ? `${coverage.counts.cpus} / ${coverage.counts.gpus}` : null}
+                    unknownText="Loading"
+                    icon={Cpu}
+                  />
+                  <HardwareStat
+                    label="Benchmarks"
+                    value={coverage ? String(coverage.counts.benchmarks) : null}
+                    subvalue="Observed records only"
+                    unknownText="Loading"
+                    icon={Database}
+                  />
+                </div>
+
+                {coverage?.disclosure && (
+                  <p className="text-xs text-[#8F9B8A]">
+                    <HardDrive
+                      className="mr-1.5 inline h-3.5 w-3.5 text-[#AA8950]"
+                      aria-hidden="true"
+                    />
+                    {coverage.disclosure}
+                    {coverage.lastUpdatedAt
+                      ? ` Last source sync: ${new Date(coverage.lastUpdatedAt).toISOString().slice(0, 10)}.`
+                      : ''}
+                  </p>
+                )}
+              </div>
+            )}
           </RPGStatPanel>
         </div>
+      </section>
 
-        <RPGStatPanel
-          className="mt-8"
-          title="Disclosed Database Coverage & Sources"
-          tamilLabel={TAMIL_LABELS.sections.provenance}
-          badge={
-            health?.status === 'ok' ? (
-              <Badge variant="jade">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>API Live</span>
-              </Badge>
-            ) : (
-              <Badge variant="stone">API Status Pending</Badge>
-            )
-          }
-        >
-          {coverageError && !coverage ? (
-            <ErrorState
-              title="Coverage metadata unavailable"
-              message={coverageError}
-              onRetry={handleRetryHomeData}
-            />
-          ) : (
-            <div className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <HardwareStat
-                  label="Catalog Games"
-                  value={coverage ? String(coverage.counts.games) : null}
-                  unknownText="Loading"
-                  icon={Gamepad2}
-                />
-                <HardwareStat
-                  label="Laptop Configs"
-                  value={coverage ? String(coverage.counts.laptopConfigurations) : null}
-                  unknownText="Loading"
-                  icon={Laptop}
-                />
-                <HardwareStat
-                  label="CPUs / GPUs"
-                  value={coverage ? `${coverage.counts.cpus} / ${coverage.counts.gpus}` : null}
-                  unknownText="Loading"
-                  icon={Cpu}
-                />
-                <HardwareStat
-                  label="Benchmarks"
-                  value={coverage ? String(coverage.counts.benchmarks) : null}
-                  subvalue="Observed records only"
-                  unknownText="Loading"
-                  icon={Database}
-                />
+      <BotanicalSectionDivider from="forest" to="parchment" withPetals />
+
+      {/* SECTION 5 — LAPTOP PREVIEW (Warm Parchment Sample Rig Story) */}
+      <section aria-labelledby="laptop-preview-heading" className="parchment-surface py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <p className="text-xs font-semibold tracking-widest text-[#A94C36] uppercase">
+                Laptop Hardware Intelligence
+              </p>
+              <h2
+                id="laptop-preview-heading"
+                className="font-display mt-2 text-3xl font-bold text-[#14231B] uppercase sm:text-4xl"
+              >
+                EVERY LAPTOP HAS A STORY.
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-[#5A5244]">
+                Two laptops sharing a GPU name rarely perform identically. Power envelopes (TGP),
+                thermal budgets, VRAM capacity, and memory channels determine real compatibility.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link
+                  to="/hardware"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#14231B] bg-[#14231B] px-4 py-2.5 text-xs font-semibold tracking-wider text-[#FAF6EC] uppercase transition hover:bg-[#203B2B]"
+                >
+                  <span>Identify Your Laptop</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/overview"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950] bg-[#FAF6EC] px-4 py-2.5 text-xs font-semibold tracking-wider text-[#211F1B] uppercase transition hover:bg-[#E5D7B9]"
+                >
+                  <span>Compare Variants</span>
+                </Link>
               </div>
-
-              {coverage?.disclosure && (
-                <p className="text-xs text-[#8f8574]">
-                  <HardDrive
-                    className="mr-1.5 inline h-3.5 w-3.5 text-[#c8a25a]"
-                    aria-hidden="true"
-                  />
-                  {coverage.disclosure}
-                  {coverage.lastUpdatedAt
-                    ? ` Last source sync: ${new Date(coverage.lastUpdatedAt).toISOString().slice(0, 10)}.`
-                    : ''}
-                </p>
-              )}
             </div>
-          )}
-        </RPGStatPanel>
+
+            <div className="lg:col-span-7">
+              <div className="parchment-card rounded-2xl p-6 shadow-xl">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#AA8950]/35 pb-4">
+                  <div>
+                    <span className="text-[11px] font-semibold tracking-widest text-[#A94C36] uppercase">
+                      {DEMO_LAPTOP_STORY.label}
+                    </span>
+                    <h3 className="font-display mt-1 text-2xl font-bold text-[#14231B]">
+                      {DEMO_LAPTOP_STORY.profileName}
+                    </h3>
+                  </div>
+                  <Badge variant="stone">Demo Sample Profile</Badge>
+                </div>
+
+                <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <div className="rounded-lg border border-[#AA8950]/30 bg-[#F1E8D2] p-3">
+                    <dt className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#5A5244] uppercase">
+                      <Cpu className="h-3.5 w-3.5 text-[#294C36]" aria-hidden="true" />
+                      <span>Processor (CPU)</span>
+                    </dt>
+                    <dd className="mt-1 text-sm font-semibold text-[#14231B]">
+                      {DEMO_LAPTOP_STORY.cpu}
+                    </dd>
+                  </div>
+                  <div className="rounded-lg border border-[#AA8950]/30 bg-[#F1E8D2] p-3">
+                    <dt className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#5A5244] uppercase">
+                      <Monitor className="h-3.5 w-3.5 text-[#294C36]" aria-hidden="true" />
+                      <span>Graphics (GPU)</span>
+                    </dt>
+                    <dd className="mt-1 text-sm font-semibold text-[#14231B]">
+                      {DEMO_LAPTOP_STORY.gpu} •{' '}
+                      <span className="font-numeric">{DEMO_LAPTOP_STORY.tgp}</span>
+                    </dd>
+                  </div>
+                  <div className="rounded-lg border border-[#AA8950]/30 bg-[#F1E8D2] p-3">
+                    <dt className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#5A5244] uppercase">
+                      <MemoryStick className="h-3.5 w-3.5 text-[#294C36]" aria-hidden="true" />
+                      <span>VRAM &amp; System Memory</span>
+                    </dt>
+                    <dd className="font-numeric mt-1 text-sm font-semibold text-[#14231B]">
+                      {DEMO_LAPTOP_STORY.vram} VRAM • {DEMO_LAPTOP_STORY.ram}
+                    </dd>
+                  </div>
+                  <div className="rounded-lg border border-[#AA8950]/30 bg-[#F1E8D2] p-3">
+                    <dt className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#5A5244] uppercase">
+                      <BarChart3 className="h-3.5 w-3.5 text-[#294C36]" aria-hidden="true" />
+                      <span>Catalog Coverage (Demo)</span>
+                    </dt>
+                    <dd className="font-numeric mt-1 text-sm font-semibold text-[#14231B]">
+                      {DEMO_LAPTOP_STORY.gamesEvaluated} Evaluated •{' '}
+                      {DEMO_LAPTOP_STORY.compatibleGames} Compatible
+                    </dd>
+                  </div>
+                </dl>
+
+                <p className="mt-4 border-t border-[#AA8950]/25 pt-4 text-xs leading-relaxed text-[#5A5244]">
+                  <strong className="text-[#14231B]">Performance Overview (Demo):</strong>{' '}
+                  {DEMO_LAPTOP_STORY.overview}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <BotanicalSectionDivider from="parchment" to="forest" />
+
+      {/* SECTION 6 — MATRIX PREVIEW (Dark Forest Digital-Rain Showcase — Tamil Unicode strictly in rain canvas) */}
+      <section
+        aria-labelledby="matrix-preview-heading"
+        className="relative overflow-hidden bg-[#14231B] py-20"
+      >
+        <BlossomCanopy />
+        <TamilAsciiRain className="absolute inset-0 z-0 opacity-70" columnWidth={28} />
+
+        <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-[#AA8950]/50 bg-[#14231B]/92 p-7 text-center shadow-2xl backdrop-blur-md sm:p-10">
+            <Badge variant="blossom">Evidence-Backed Architecture</Badge>
+            <h2
+              id="matrix-preview-heading"
+              className="font-display mt-4 text-3xl font-bold tracking-wide text-[#FAF6EC] uppercase sm:text-4xl"
+            >
+              EVERY CATALOG IS A STREAM OF DATA.
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#C9D2C4]">
+              Behind every compatibility verdict sits deterministic specification parsing, moderated
+              community frame-rate runs, and transparent provenance—never guessed averages or
+              synthetic numbers.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link
+                to="/contribute"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950] bg-[#FAF6EC] px-5 py-2.5 text-xs font-bold tracking-wider text-[#211F1B] uppercase transition hover:bg-[#F1E8D2]"
+              >
+                <span>Contribute Verified Benchmark</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/design-system"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950]/50 bg-[#203B2B] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#F4C8D2] uppercase transition hover:border-[#E9A6B7]"
+              >
+                <span>Inspect System Codex</span>
+              </Link>
+            </div>
+          </div>
+        </div>
       </section>
     </PageShell>
   );

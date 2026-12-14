@@ -40,6 +40,14 @@ export function createGamesRepository(prisma) {
           coverUrl: true,
           verificationStatus: true,
           updatedAt: true,
+          requirements: {
+            select: {
+              requirementType: true,
+              cpuText: true,
+              gpuText: true,
+              ramGb: true,
+            },
+          },
           _count: {
             select: {
               requirements: true,

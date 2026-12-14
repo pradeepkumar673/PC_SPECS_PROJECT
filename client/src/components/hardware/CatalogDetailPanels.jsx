@@ -106,7 +106,7 @@ export function CatalogDetailPanels() {
         {selectedCpu ? (
           <RPGStatPanel
             title={`${selectedCpu.vendor} ${selectedCpu.model}`}
-            tamilLabel="CPU விவரங்கள்"
+            tamilLabel="CPU Telemetry"
             badge={
               <Badge variant={selectedCpu.verificationStatus === 'verified' ? 'jade' : 'stone'}>
                 {selectedCpu.verificationStatus}
@@ -223,7 +223,7 @@ export function CatalogDetailPanels() {
         {selectedGpu ? (
           <RPGStatPanel
             title={`${selectedGpu.vendor} ${selectedGpu.model}`}
-            tamilLabel="GPU விவரங்கள்"
+            tamilLabel="GPU Telemetry"
             badge={
               <div className="flex gap-1.5">
                 <Badge variant="gold">{selectedGpu.deviceClass} GPU</Badge>

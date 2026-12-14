@@ -7,11 +7,20 @@ test.describe('Public navigation: Home -> Game Library -> Game Detail & Design S
     const pageErrors = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
-    // 1. Home page
+    // 1. Home page (Prompt 3 7-section unified layout)
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Gaming Hardware Intelligence' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /KNOW YOUR MACHINE\.\s*ENTER ANY WORLD\./i })
+    ).toBeVisible();
     await expect(page.getByTestId('moonlit-petals')).toBeVisible();
-    await expect(page.getByText('API Live')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'THE GAME COLLECTION' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /YOUR HARDWARE\.\s*YOUR NEXT ADVENTURE\./i })
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'UNDERSTAND EVERY FRAME.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'EVERY LAPTOP HAS A STORY.' })).toBeVisible();
+    await expect(page.getByTestId('tamil-ascii-rain')).toBeVisible();
+    await expect(page.getByText('API Live').last()).toBeVisible();
 
     const homeOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
@@ -21,7 +30,7 @@ test.describe('Public navigation: Home -> Game Library -> Game Detail & Design S
     // Hero search control works above MoonlitPetals
     const heroInput = page.getByPlaceholder(/Search PC games/i);
     await heroInput.fill('Sample');
-    await page.getByRole('link', { name: /Browse Game Library/i }).click();
+    await page.getByRole('link', { name: /Explore Games/i }).click();
 
     // 2. Game Library (/games)
     await expect(page).toHaveURL(/\/games/);
@@ -80,7 +89,7 @@ test.describe('Public navigation: Home -> Game Library -> Game Detail & Design S
     // Botanical branches, divider, canopy footer & MoonlitPetals are non-blocking overlays
     await expect(page.getByTestId('botanical-hero-branches')).toBeVisible();
     await expect(page.getByTestId('botanical-hero-branches')).toHaveClass(/pointer-events-none/);
-    await expect(page.getByTestId('botanical-divider')).toHaveCount(2);
+    await expect(page.getByTestId('botanical-divider')).toHaveCount(4);
     await expect(page.getByTestId('botanical-divider').first()).toBeVisible();
     await expect(page.getByTestId('botanical-footer-branches')).toBeVisible();
     await expect(page.getByTestId('moonlit-petals')).toBeVisible();

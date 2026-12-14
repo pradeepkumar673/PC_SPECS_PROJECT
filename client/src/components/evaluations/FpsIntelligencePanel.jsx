@@ -166,7 +166,7 @@ export function FpsIntelligencePanel({ game }) {
   return (
     <RPGStatPanel
       title="Benchmark-Backed FPS Estimation & Confidence"
-      tamilLabel="செயல்திறன் கணிப்பு & நம்பகத்தன்மை"
+      tamilLabel="Telemetry Confidence"
       badge={
         result ? (
           <Badge variant={activeMeta.badgeVariant}>{activeMeta.label}</Badge>

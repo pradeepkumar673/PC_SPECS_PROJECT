@@ -28,6 +28,15 @@ describe('HomePage discovery & API integration', () => {
           developer: 'Sample Studio',
           genres: ['RPG', 'Action'],
           hasRequirements: true,
+          requirementsSummary: [
+            {
+              requirementType: 'recommended',
+              cpuText: 'Sample 8-core x86_64 CPU',
+              gpuText: 'Sample 8 GB VRAM GPU',
+              ramGb: 16,
+            },
+          ],
+          benchmarkCount: 0,
           verificationStatus: 'sample',
         },
       ],
@@ -58,8 +67,20 @@ describe('HomePage discovery & API integration', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Sample Action RPG')).toBeInTheDocument();
-      expect(screen.getByText('API Live')).toBeInTheDocument();
+      expect(screen.getByText('Sample 8-core x86_64 CPU')).toBeInTheDocument();
+      expect(screen.getByText('Sample 8 GB VRAM GPU')).toBeInTheDocument();
+      expect(screen.getAllByText('API Live').length).toBeGreaterThanOrEqual(1);
     });
+
+    // Prompt 3 7-section unified structure + Prompt 5/8 slots
+    expect(screen.getByRole('heading', { name: /KNOW YOUR MACHINE/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'THE GAME COLLECTION' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /YOUR HARDWARE\./i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'UNDERSTAND EVERY FRAME.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'EVERY LAPTOP HAS A STORY.' })).toBeInTheDocument();
+    expect(screen.getByTestId('tamil-ascii-rain')).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="confidential-folder"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-prompt8-footer-slot="container"]')).toBeInTheDocument();
 
     // Switch hero search to Laptop SKU lookup
     fireEvent.click(screen.getByRole('button', { name: /Lookup Laptop SKU/i }));

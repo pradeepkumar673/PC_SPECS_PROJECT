@@ -320,7 +320,7 @@ export function CommunityBenchmarksPage() {
   ) : (
     <RPGStatPanel
       title="Submit Reproducible Benchmark Report"
-      tamilLabel="முடிவு சமர்ப்பிப்பு"
+      tamilLabel="Benchmark Submission"
       badge={<Badge variant="gold">Enters Pending Moderation</Badge>}
     >
       <form onSubmit={handleSubmitReport} className="space-y-4">
@@ -692,7 +692,7 @@ export function CommunityBenchmarksPage() {
   ) : (
     <RPGStatPanel
       title={`My Submitted Benchmark Reports (${myReports.length})`}
-      tamilLabel="எனது சமர்ப்பிப்புகள்"
+      tamilLabel="My Submissions"
       badge={<Badge variant="jade">{user.displayName}</Badge>}
     >
       {myReports.length === 0 ? (
@@ -738,7 +738,7 @@ export function CommunityBenchmarksPage() {
   const moderationTab = !isModeratorOrAdmin ? (
     <RPGStatPanel
       title="Moderator / Admin Queue Restricted"
-      tamilLabel="நிர்வாக வரிசை"
+      tamilLabel="Moderation Queue"
       badge={<Badge variant="vermilion">RBAC Protected</Badge>}
     >
       <p className="text-xs text-[#cbbda2]">
@@ -750,7 +750,7 @@ export function CommunityBenchmarksPage() {
     <div className="space-y-6">
       <RPGStatPanel
         title="Moderation Queue & Suspicious Flag Inspection"
-        tamilLabel="நிர்வாக ஆய்வு"
+        tamilLabel="Audit Trail"
         badge={<Badge variant="jade">{user.role}</Badge>}
       >
         <div className="mb-4 flex flex-wrap gap-2">
@@ -897,7 +897,9 @@ export function CommunityBenchmarksPage() {
     <PageShell>
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <header className="mb-8">
-          <p className="font-tamil text-xs text-[#c8a25a]">சமூக செயல்திறன் பங்களிப்பு</p>
+          <p className="text-xs font-semibold tracking-wider text-[#c8a25a] uppercase">
+            Community Telemetry Contributions
+          </p>
           <h1 className="font-display mt-2 text-3xl font-bold text-[#f2e8d2]">
             Community Benchmarks &amp; Moderated Verification
           </h1>
@@ -914,19 +916,19 @@ export function CommunityBenchmarksPage() {
             {
               id: 'feed',
               label: 'Community Benchmarks',
-              tamilLabel: 'சமூகம்',
+              tamilLabel: 'Community',
               content: publicFeedTab,
             },
             {
               id: 'submit',
               label: 'Submit Report',
-              tamilLabel: 'சமர்ப்பி',
+              tamilLabel: 'Submit',
               content: submitTab,
             },
             {
               id: 'mine',
               label: `My Submissions${user ? ` (${myReports.length})` : ''}`,
-              tamilLabel: 'பட்டியல்',
+              tamilLabel: 'Catalog',
               content: mineTab,
             },
             ...(isModeratorOrAdmin
@@ -934,7 +936,7 @@ export function CommunityBenchmarksPage() {
                   {
                     id: 'moderation',
                     label: 'Moderation Queue',
-                    tamilLabel: 'நிர்வாகம்',
+                    tamilLabel: 'Admin',
                     content: moderationTab,
                   },
                 ]

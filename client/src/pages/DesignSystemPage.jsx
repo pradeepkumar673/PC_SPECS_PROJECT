@@ -109,7 +109,7 @@ export function DesignSystemPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <RPGStatPanel
             title="Unified Buttons, Inputs & Selection Controls"
-            tamilLabel="செயல்திறன் கட்டுப்பாடுகள்"
+            tamilLabel="Interactive Controls"
           >
             <div className="space-y-5">
               <div className="flex flex-wrap items-center gap-3">
@@ -177,7 +177,7 @@ export function DesignSystemPage() {
             </div>
           </RPGStatPanel>
 
-          <RPGStatPanel title="Sliders, Radios, Modals & Tooltips" tamilLabel="உரையாடல் & அறிவிப்பு">
+          <RPGStatPanel title="Sliders, Radios, Modals & Tooltips" tamilLabel="Overlays & Inputs">
             <div className="space-y-5">
               <div>
                 <div className="mb-1 flex items-center gap-2 text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase">
@@ -435,7 +435,7 @@ export function DesignSystemPage() {
             <RPGStatPanel
               surface="light"
               title="Botanical Colour Tokens"
-              tamilLabel="நிறத் தொகுப்பு"
+              tamilLabel="Global Palette"
               badge={<Badge variant="forest">12 Global Tokens</Badge>}
             >
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -462,8 +462,8 @@ export function DesignSystemPage() {
 
             <RPGStatPanel
               surface="light"
-              title="Typography & Tamil Grapheme Verification"
-              tamilLabel="தமிழ் எழுத்துரு சோதனை"
+              title="Typography & Matrix Rain Verification"
+              tamilLabel="Editorial & Numeric Scales"
               badge={<StatusIndicator status="verified" label="Cormorant + Tabular" />}
             >
               <div className="space-y-4 text-sm text-[#211F1B]">
@@ -485,15 +485,16 @@ export function DesignSystemPage() {
                   </p>
                 </div>
 
-                <p className="font-tamil-serif text-lg font-semibold text-[#203B2B]">
-                  முகப்பு • விளையாட்டுகள் • செயல்திறன் • பகுப்பாய்வு
-                </p>
                 <div className="rounded-lg border border-[#AA8950]/35 bg-[#14231B] p-3 text-[#FAF6EC]">
                   <div className="text-[11px] tracking-wide text-[#8F9B8A] uppercase">
-                    Grapheme Cluster &amp; Vowel-Sign Shaping Check
+                    Tamil Matrix Rain Canvas Scope
                   </div>
-                  <p className="font-tamil mt-1.5 text-base tracking-wide text-[#F4C8D2]">
-                    க கா கி கீ கு கூ கெ கே கை கொ கோ கௌ க் • த தி து ந நி ப பி ம மி வ வி ழ ழி ழ்
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#C9D2C4]">
+                    Tamil Unicode glyphs are reserved strictly for the{' '}
+                    <code className="font-mono-spec text-[#F4C8D2]">TamilAsciiRain</code> matrix
+                    canvas via <code className="font-mono-spec text-[#F4C8D2]">Intl.Segmenter</code>{' '}
+                    so editorial UI remains clean English typography while rain clusters never
+                    detach.
                   </p>
                 </div>
               </div>
@@ -505,7 +506,7 @@ export function DesignSystemPage() {
       <BotanicalSectionDivider from="parchment" to="forest" flip />
 
       {/* Interactive Component Gallery on Dark Forest Canvas */}
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <section id="privacy" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-6 flex items-center gap-2 text-xs font-semibold tracking-widest text-[#E9A6B7] uppercase">
           <Activity className="h-4 w-4 text-[#AA8950]" aria-hidden="true" />
           <span>Global Component Matrix</span>

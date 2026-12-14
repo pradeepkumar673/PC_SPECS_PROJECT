@@ -37,7 +37,7 @@ export function AccountPage() {
         {user ? (
           <RPGStatPanel
             title={user.displayName}
-            tamilLabel="பயனர் சுயவிவரம்"
+            tamilLabel="User Profile"
             badge={<Badge variant="jade">{user.role}</Badge>}
           >
             <div className="space-y-4">

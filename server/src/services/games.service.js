@@ -24,6 +24,12 @@ export function createGamesService(gamesRepository) {
         verificationStatus: game.verificationStatus,
         hasRequirements: game._count.requirements > 0,
         benchmarkCount: game._count.benchmarks,
+        requirementsSummary: (game.requirements || []).map((req) => ({
+          requirementType: req.requirementType,
+          cpuText: req.cpuText,
+          gpuText: req.gpuText,
+          ramGb: req.ramGb,
+        })),
         updatedAt: game.updatedAt,
       })),
       pagination: {

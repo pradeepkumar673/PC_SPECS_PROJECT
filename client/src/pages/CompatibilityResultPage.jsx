@@ -271,7 +271,9 @@ export function CompatibilityResultPage() {
                 >
                   Component-by-Component Verdicts
                 </h2>
-                <span className="font-tamil text-xs text-[#c8a25a]">கூறு வாரியான முடிவு</span>
+                <span className="text-xs font-semibold tracking-wider text-[#c8a25a] uppercase">
+                  Component Breakdown
+                </span>
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
@@ -330,7 +332,7 @@ export function CompatibilityResultPage() {
             <div className="grid gap-6 lg:grid-cols-2">
               <RPGStatPanel
                 title="Missing Data & Evaluation Caveats"
-                tamilLabel="எச்சரிக்கை மற்றும் வரம்புகள்"
+                tamilLabel="Warnings & Limits"
                 badge={
                   <Badge variant="vermilion">
                     {evaluation.missingDataWarnings?.length || 0} Warning(s)

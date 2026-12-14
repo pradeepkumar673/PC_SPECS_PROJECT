@@ -151,7 +151,7 @@ export function ManualHardwareForm({
   return (
     <RPGStatPanel
       title="Guided Manual Hardware Configuration"
-      tamilLabel="கைமுறை வன்பொருள் உள்ளமைவு"
+      tamilLabel="Manual Hardware Config"
       badge={<Badge variant="vermilion">User-Entered • Unverified</Badge>}
     >
       <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-[#c8a25a]/30 bg-[#171411] p-3 text-xs text-[#cbbda2]">

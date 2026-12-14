@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <radialGradient id="sanctuaryGlow" cx="68%" cy="34%" r="58%">
+      <stop offset="0%" stop-color="#AA8950" stop-opacity="0.34" />
+      <stop offset="38%" stop-color="#294C36" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#14231B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sunShaft" x1="880" y1="0" x2="430" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F1E8D2" stop-opacity="0.18" />
+      <stop offset="55%" stop-color="#AA8950" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#14231B" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="mistFloor" x1="0" y1="470" x2="0" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14231B" stop-opacity="0" />
+      <stop offset="65%" stop-color="#14231B" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#14231B" stop-opacity="1" />
+    </linearGradient>
+    <radialGradient id="moonOrb" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FAF6EC" stop-opacity="0.92" />
+      <stop offset="55%" stop-color="#F4C8D2" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#E9A6B7" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="720" fill="#14231B" />
+  <rect width="1200" height="720" fill="url(#sanctuaryGlow)" />
+
+  <!-- Moonlit sky halo -->
+  <circle cx="835" cy="215" r="195" fill="url(#moonOrb)" opacity="0.52" />
+  <circle cx="835" cy="215" r="56" fill="#FAF6EC" opacity="0.22" />
+
+  <!-- Volumetric light shafts filtering through canopy -->
+  <polygon points="780,0 1010,0 640,720 350,720" fill="url(#sunShaft)" />
+  <polygon points="940,0 1120,0 890,720 690,720" fill="url(#sunShaft)" opacity="0.7" />
+
+  <!-- Distant woodland ridge silhouettes -->
+  <path
+    d="M0,490 C120,445 215,470 340,420 C470,368 590,415 730,360 C875,302 1030,348 1200,295 L1200,720 L0,720 Z"
+    fill="#203B2B"
+    opacity="0.58"
+  />
+  <path
+    d="M0,565 C180,505 310,545 480,490 C650,435 790,495 975,442 C1085,410 1150,432 1200,415 L1200,720 L0,720 Z"
+    fill="#192F22"
+    opacity="0.88"
+  />
+
+  <!-- Ancient woodland archway silhouette in glade clearing -->
+  <g opacity="0.46" fill="#0E1A13">
+    <path d="M720,560 L738,315 L774,315 L784,560 Z" />
+    <path d="M905,560 L920,315 L956,315 L970,560 Z" />
+    <path d="M690,324 C775,288 905,288 994,324 L986,348 C905,318 778,318 698,348 Z" />
+    <path d="M718,365 L964,365 L960,382 L722,382 Z" />
+  </g>
+
+  <!-- Tall ancient tree trunks framing clearing -->
+  <path d="M635,720 C652,555 660,380 622,190 L674,190 C705,365 702,550 715,720 Z" fill="#101D15" opacity="0.65" />
+  <path d="M1045,720 C1068,530 1075,320 1122,120 L1200,120 L1200,720 Z" fill="#0F1B14" opacity="0.72" />
+
+  <!-- Mossy foreground canopy clusters -->
+  <g fill="#294C36" opacity="0.34">
+    <ellipse cx="695" cy="180" rx="145" ry="62" />
+    <ellipse cx="1015" cy="145" rx="165" ry="74" />
+    <ellipse cx="860" cy="115" rx="190" ry="58" />
+  </g>
+
+  <!-- Subtle cherry-blossom glade highlights -->
+  <g opacity="0.65">
+    <circle cx="775" cy="195" r="5" fill="#F4C8D2" />
+    <circle cx="792" cy="188" r="3.5" fill="#E9A6B7" />
+    <circle cx="895" cy="245" r="4.5" fill="#F4C8D2" />
+    <circle cx="912" cy="258" r="3" fill="#E9A6B7" />
+    <circle cx="725" cy="395" r="3.5" fill="#E9A6B7" />
+    <circle cx="965" cy="340" r="4" fill="#F4C8D2" />
+    <circle cx="835" cy="462" r="2.8" fill="#AA8950" />
+    <circle cx="670" cy="445" r="2.5" fill="#F4C8D2" />
+  </g>
+
+  <!-- Foreground woodland mist floor -->
+  <rect width="1200" height="720" fill="url(#mistFloor)" />
+</svg>

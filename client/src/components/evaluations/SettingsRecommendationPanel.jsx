@@ -109,7 +109,7 @@ export function SettingsRecommendationPanel({ game }) {
   return (
     <RPGStatPanel
       title="Game-Specific Graphics Settings Recommendations"
-      tamilLabel="விளையாட்டு அமைப்புகள் பரிந்துரை"
+      tamilLabel="Settings Advisor"
       badge={
         result ? (
           <Badge variant={result.isHeuristicBaseline ? 'gold' : 'jade'}>

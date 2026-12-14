@@ -5,30 +5,30 @@ import { useAuthStore } from '../../store/useAuthStore.js';
 import { TAMIL_LABELS } from '../../theme/tamilCopy.js';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Home', ta: TAMIL_LABELS.nav.home.ta, end: true },
-  { to: '/games', label: 'Games', ta: TAMIL_LABELS.nav.games.ta, end: false },
+  { to: '/', label: 'Home', sublabel: 'Overview', end: true },
+  { to: '/games', label: 'Games', sublabel: 'Collection', end: false },
   {
     to: '/hardware',
     label: 'Laptop Compatibility',
-    ta: TAMIL_LABELS.nav.hardware.ta,
+    sublabel: 'Hardware',
     end: false,
   },
   {
     to: '/contribute',
     label: 'Performance',
-    ta: TAMIL_LABELS.nav.performance.ta,
+    sublabel: 'Benchmarks',
     end: false,
   },
   {
     to: '/overview',
     label: 'Compare',
-    ta: 'ஒப்பீடு',
+    sublabel: 'Variants',
     end: false,
   },
   {
     to: '/design-system',
     label: 'About',
-    ta: 'அறிமுகம்',
+    sublabel: 'Codex',
     end: false,
   },
 ];
@@ -106,7 +106,7 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
             <span className="font-display block truncate text-base font-bold tracking-wide text-[#FAF6EC] sm:text-lg">
               Gaming Intelligence
             </span>
-            <span className="font-tamil block truncate text-[10px] tracking-wide text-[#AA8950]">
+            <span className="block truncate text-[10px] tracking-widest text-[#AA8950] uppercase">
               {TAMIL_LABELS.brandTitle}
             </span>
           </span>
@@ -232,7 +232,7 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
                   }
                 >
                   <span className="font-medium">{item.label}</span>
-                  <span className="font-tamil text-xs text-[#AA8950]">{item.ta}</span>
+                  <span className="text-xs text-[#AA8950]">{item.sublabel}</span>
                 </NavLink>
               </li>
             ))}
@@ -246,7 +246,7 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
                   <User className="h-4 w-4 text-[#E9A6B7]" aria-hidden="true" />
                   <span>{user ? `${user.displayName} (Profile)` : 'Sign In / Account'}</span>
                 </span>
-                <span className="font-tamil text-xs text-[#AA8950]">கணக்கு</span>
+                <span className="text-xs text-[#AA8950]">Account</span>
               </Link>
             </li>
           </ul>

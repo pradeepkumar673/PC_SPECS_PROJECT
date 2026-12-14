@@ -37,7 +37,9 @@ export class ErrorBoundary extends Component {
                 aria-hidden="true"
               />
               <div className="min-w-0 flex-1">
-                <p className="font-tamil text-xs text-[#AA8950]">இடைமுகப் பிழை</p>
+                <p className="text-xs font-semibold tracking-wider text-[#AA8950] uppercase">
+                  Interface Fault
+                </p>
                 <h1 className="font-display mt-1 text-2xl font-bold text-[#FAF6EC]">
                   Something went wrong rendering this view
                 </h1>

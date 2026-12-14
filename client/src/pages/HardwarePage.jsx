@@ -190,7 +190,7 @@ export function HardwarePage() {
     <div className="space-y-6">
       <RPGStatPanel
         title="Exact Laptop Model & SKU Identification"
-        tamilLabel="சரியான மடிக்கணினி தேடல்"
+        tamilLabel="Exact SKU Lookup"
         badge={<Badge variant="gold">Family ≠ Exact SKU</Badge>}
       >
         <form
@@ -391,7 +391,7 @@ export function HardwarePage() {
       ) : (
         <RPGStatPanel
           title={`Saved Hardware Profiles (${profiles.length})`}
-          tamilLabel="சேமித்த சுயவிவரங்கள்"
+          tamilLabel="Saved Profiles"
           badge={<Badge variant="jade">{user.displayName}</Badge>}
         >
           {profilesLoading && <Loading label="Loading saved profiles…" showAsciiRain={false} />}
@@ -582,25 +582,25 @@ export function HardwarePage() {
             {
               id: 'lookup',
               label: 'Exact Laptop Lookup',
-              tamilLabel: 'மடிக்கணினி',
+              tamilLabel: 'Laptops',
               content: lookupTabContent,
             },
             {
               id: 'manual',
               label: 'Manual Config',
-              tamilLabel: 'கைமுறை',
+              tamilLabel: 'Manual',
               content: manualTabContent,
             },
             {
               id: 'catalog',
               label: 'CPU & GPU Catalog',
-              tamilLabel: 'பட்டியல்',
+              tamilLabel: 'Catalog',
               content: catalogTabContent,
             },
             {
               id: 'profiles',
               label: `My Profiles${user ? ` (${profiles.length})` : ''}`,
-              tamilLabel: 'சுயவிவரம்',
+              tamilLabel: 'Profiles',
               content: profilesTabContent,
             },
           ]}

@@ -1,24 +1,24 @@
 export const TAMIL_LABELS = {
-  brandTitle: 'கணிப்பொறி விளையாட்டு ஆய்வு',
+  brandTitle: 'Hardware & Game Codex',
   nav: {
-    home: { ta: 'முகப்பு', en: 'Home' },
-    games: { ta: 'விளையாட்டுகள்', en: 'Games' },
-    hardware: { ta: 'வன்பொருள்', en: 'Hardware' },
-    performance: { ta: 'செயல்திறன்', en: 'Performance' },
-    analysis: { ta: 'பகுப்பாய்வு', en: 'Analysis' },
-    designSystem: { ta: 'வடிவமைப்பு', en: 'Design System' },
+    home: { ta: 'Home', en: 'Home' },
+    games: { ta: 'Library', en: 'Games' },
+    hardware: { ta: 'Hardware', en: 'Hardware' },
+    performance: { ta: 'Telemetry', en: 'Performance' },
+    analysis: { ta: 'Analysis', en: 'Analysis' },
+    designSystem: { ta: 'Codex', en: 'Design System' },
   },
   sections: {
-    heroEyebrow: 'திறந்த வன்பொருள் நுண்ணறிவு • Tamil Ink-Wash RPG UI',
-    heroHeading: 'உங்கள் மடிக்கணினிக்கு சரியான விளையாட்டு திறன்',
-    compatibility: 'இணக்கத்தன்மை மதிப்பீடு',
-    provenance: 'தரவு ஆதாரம்',
-    analysisRunning: 'தரவு பகுப்பாய்வு நடைபெறுகிறது…',
+    heroEyebrow: 'Evidence-Backed Hardware Intelligence',
+    heroHeading: 'Match Your Laptop To Every World',
+    compatibility: 'Compatibility Assessment',
+    provenance: 'Verified Source Provenance',
+    analysisRunning: 'Evaluating hardware & telemetry rules…',
   },
 };
 
 export const TAMIL_RAIN_CORPUS =
-  'அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ க கா கி கீ கு கூ கெ கே கை கொ கோ கௌ க் ச சா சி சீ சு சூ செ சே சை த தா தி தீ து தூ தெ தே தை த் ந நா நி நீ நு நூ நெ நே நை ந் ப பா பி பீ பு பூ பெ பே பை ப் ம மா மி மீ மு மூ மெ மே மை ம் வ வா வி வீ வு வூ வெ வே வை வ் ழ ழி ழீ ழு ழூ ழ் ண ணி ண் ற றி ற்';
+  'அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ க ங ச ஞ ட ண த ந ப ம ய ர ல வ ழ ள ற ன கா கி கீ கு கூ கெ கே கை கொ கோ கௌ க் சா சி சீ சு சூ த தா தி தீ து தூ ந நா நி நீ நு நூ ப பா பி பீ பு பூ ம மா மி மீ மு மூ வ வா வி வீ ழ ழி ழீ ழு ழூ ழ் ண ணி ண் ற றி ற்';
 
 /**
  * Segments Tamil text into full grapheme clusters (consonant + vowel sign / pulli)
