@@ -33,55 +33,96 @@ const NAV_ITEMS = [
   },
 ];
 
-// Asymmetric hand-torn deckle edge points (x, y across 0..1440, asymmetrical non-repeating rhythm)
-const FOREGROUND_TEAR =
-  'M0,-1 L1440,-1 L1440,6 L1431,8 L1424,5 L1412,9 L1399,7 L1391,11 L1378,6 L1366,10 L1356,8 L1341,12 L1328,7 L1315,10 L1301,5 L1288,8 L1274,6 L1263,11 L1249,8 L1237,4 L1224,9 L1210,12 L1198,7 L1185,10 L1171,6 L1158,9 L1143,5 L1130,8 L1119,11 L1106,6 L1092,9 L1079,7 L1065,12 L1052,8 L1038,5 L1026,10 L1013,6 L1001,9 L988,11 L974,7 L960,10 L946,5 L933,8 L921,6 L907,12 L895,7 L881,10 L867,6 L854,9 L840,5 L828,8 L814,11 L801,6 L787,9 L774,7 L761,12 L747,8 L734,5 L720,10 L706,6 L693,9 L679,11 L666,7 L652,10 L638,5 L625,8 L612,6 L598,12 L584,7 L571,10 L558,6 L544,9 L531,5 L517,8 L504,11 L490,6 L477,9 L463,7 L450,12 L436,8 L423,5 L409,10 L396,6 L383,9 L369,11 L356,7 L342,10 L328,5 L315,8 L302,6 L288,12 L274,7 L261,10 L248,6 L234,9 L221,5 L207,8 L194,11 L180,6 L167,9 L153,7 L140,12 L126,8 L113,5 L99,10 L86,6 L73,9 L59,11 L46,7 L32,10 L18,5 L7,8 L0,6 Z';
-
-const PULP_HIGHLIGHT_LINE =
-  'M0,6 L7,8 L18,5 L32,10 L46,7 L59,11 L73,9 L86,6 L99,10 L113,5 L126,8 L140,12 L153,7 L167,9 L180,6 L194,11 L207,8 L221,5 L234,9 L248,6 L261,10 L274,7 L288,12 L302,6 L315,8 L328,5 L342,10 L356,7 L369,11 L383,9 L396,6 L409,10 L423,5 L436,8 L450,12 L463,7 L477,9 L490,6 L504,11 L517,8 L531,5 L544,9 L558,6 L571,10 L584,7 L598,12 L612,6 L625,8 L638,5 L652,10 L666,7 L679,11 L693,9 L706,6 L720,10 L734,5 L747,8 L761,12 L774,7 L787,9 L801,6 L814,11 L828,8 L840,5 L854,9 L867,6 L881,10 L895,7 L907,12 L921,6 L933,8 L946,5 L960,10 L974,7 L988,11 L1001,9 L1013,6 L1026,10 L1038,5 L1052,8 L1065,12 L1079,7 L1092,9 L1106,6 L1119,11 L1130,8 L1143,5 L1158,9 L1171,6 L1185,10 L1198,7 L1210,12 L1224,9 L1237,4 L1249,8 L1263,11 L1274,6 L1288,8 L1301,5 L1315,10 L1328,7 L1341,12 L1356,8 L1366,10 L1378,6 L1391,11 L1399,7 L1412,9 L1424,5 L1431,8 L1440,6';
-
 /**
- * Natural organic torn-parchment edge matching our Aged Paper (#E8D9B8 / #D5BD91)
- * and Antique Gold (#AA8950) surfaces without harsh cartoon zigzags.
+ * Natural organic torn-parchment edge generated via fractal noise fiber displacement
+ * so the lip reads like authentic hand-torn aged paper rather than sharp cartoon zigzags.
+ * Colors blend seamlessly from #E6D8BA (header base) over #D2B888 (deeper pulp edge)
+ * casting a soft forest shadow onto Dark Forest (#14231B) sections below.
  */
 function TornPaperEdge({ className = '' }) {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 1440 20"
+      viewBox="0 0 1440 24"
       preserveAspectRatio="none"
       className={`pointer-events-none block w-full select-none ${className}`}
     >
       <defs>
-        <filter id="tornEdgeShadow" x="-1%" y="-10%" width="102%" height="180%">
+        <filter id="tornUnderFiber" x="-2%" y="-15%" width="104%" height="185%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.055 0.2"
+            numOctaves="3"
+            seed="4"
+            result="underNoise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="underNoise"
+            scale="5"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            result="underTear"
+          />
           <feDropShadow
+            in="underTear"
             dx="0"
             dy="2.5"
             stdDeviation="2.2"
-            floodColor="#0B140E"
-            floodOpacity="0.42"
+            floodColor="#09110C"
+            floodOpacity="0.48"
+          />
+        </filter>
+
+        <filter id="tornFrontFiber" x="-2%" y="-15%" width="104%" height="185%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.07 0.26"
+            numOctaves="4"
+            seed="11"
+            result="frontNoise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="frontNoise"
+            scale="5.2"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            result="frontTear"
+          />
+          <feDropShadow
+            in="frontTear"
+            dx="0"
+            dy="2"
+            stdDeviation="1.6"
+            floodColor="#14231B"
+            floodOpacity="0.34"
           />
         </filter>
       </defs>
 
-      {/* Subtle deeper aged-paper under-tear exposed along deeper fiber valleys */}
+      {/* Secondary Aged Paper inner pulp layer exposed slightly beneath the main rip */}
       <path
-        d="M0,-1 L1440,-1 L1440,10 L1416,13 L1388,9 L1352,14 L1318,11 L1282,15 L1246,10 L1204,15 L1164,11 L1122,14 L1082,10 L1042,14 L998,11 L956,15 L916,10 L874,14 L832,11 L790,15 L748,10 L706,14 L662,11 L620,15 L578,10 L536,14 L492,11 L450,15 L408,10 L366,14 L322,11 L280,15 L238,10 L196,14 L154,11 L112,15 L70,10 L30,13 L0,9 Z"
-        fill="#D3BB8E"
-        fillOpacity="0.92"
-        filter="url(#tornEdgeShadow)"
+        d="M-8,-2 L1448,-2 L1448,11 C1385,14 1320,8 1255,12 C1190,16 1110,9 1040,13 C970,17 895,9 820,12 C745,15 675,8 600,13 C525,17 445,9 370,12 C295,15 220,8 145,13 C80,17 30,10 -8,12 Z"
+        fill="#CEB382"
+        filter="url(#tornUnderFiber)"
       />
 
-      {/* Main contiguous Parchment tear edge matching bottom of .nav-torn-paper seamlessly */}
-      <path d={FOREGROUND_TEAR} fill="#E8D9B8" filter="url(#tornEdgeShadow)" />
-
-      {/* Subtle exposed paper pulp rim along the tear line */}
+      {/* Primary Aged Parchment tear seamlessly continuing the navbar surface */}
       <path
-        d={PULP_HIGHLIGHT_LINE}
+        d="M-8,-2 L1448,-2 L1448,7 C1390,10 1332,5 1270,8 C1205,12 1140,6 1075,9 C1010,12 945,5 880,9 C815,12 750,5 685,8 C620,12 555,6 490,9 C425,12 360,5 295,9 C230,12 165,6 100,8 C50,10 15,6 -8,8 Z"
+        fill="#E6D8BA"
+        filter="url(#tornFrontFiber)"
+      />
+
+      {/* Delicate Warm Ivory torn pulp edge highlight */}
+      <path
+        d="M-8,8 C15,6 50,10 100,8 C165,6 230,12 295,9 C360,5 425,12 490,9 C555,6 620,12 685,8 C750,5 815,12 880,9 C945,5 1010,12 1075,9 C1140,6 1205,12 1270,8 C1332,5 1390,10 1448,7"
         fill="none"
         stroke="#FAF6EC"
-        strokeWidth="0.95"
-        strokeOpacity="0.65"
+        strokeWidth="0.9"
+        strokeOpacity="0.68"
+        filter="url(#tornFrontFiber)"
       />
     </svg>
   );
@@ -135,7 +176,7 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
   return (
     <header
       className={`${headerPositionClass} z-40 nav-torn-paper transition-shadow duration-300 ${
-        scrolled ? 'shadow-[0_10px_28px_-12px_rgba(10,18,13,0.48)]' : ''
+        scrolled ? 'shadow-[0_12px_28px_-12px_rgba(10,18,13,0.45)]' : ''
       }`}
     >
       <a
@@ -145,10 +186,26 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
         Skip to main content
       </a>
 
-      {/* Delicate antique-gold top hairline aligning the paper strip with card borders */}
+      {/* Subtle parchment fiber grain overlay so the header reads like real textured paper */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.045] mix-blend-multiply select-none"
+      >
+        <filter id="headerPaperGrain">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.85"
+            numOctaves="3"
+            stitchTiles="stitch"
+          />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#headerPaperGrain)" />
+      </svg>
+
+      {/* Delicate Antique Gold top ledger hairline matching card & divider rules */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[#AA8950]/55"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[#AA8950]/70"
       />
 
       <div className="relative z-10 mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
@@ -170,7 +227,7 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
           </span>
         </Link>
 
-        {/* Center: Clean parchment navigation links */}
+        {/* Center: Clean editorial navigation links */}
         <nav
           aria-label="Primary navigation"
           className="hidden items-center gap-0.5 lg:flex xl:gap-1.5"
@@ -257,7 +314,7 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
         <nav
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
-          className="relative z-10 border-t border-[#AA8950]/45 bg-[#E8D9B8] px-4 py-4 text-[#211F1B] lg:hidden"
+          className="relative z-10 border-t border-[#AA8950]/45 bg-[#E6D8BA] px-4 py-4 text-[#211F1B] lg:hidden"
         >
           <form onSubmit={handleNavSearchSubmit} className="mb-3 flex gap-2">
             <label htmlFor="mobile-nav-search" className="sr-only">
@@ -309,16 +366,16 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
                   <User className="h-4 w-4 text-[#E9A6B7]" aria-hidden="true" />
                   <span>{user ? `${user.displayName} (Profile)` : 'Sign In / Account'}</span>
                 </span>
-                <span className="text-xs text-[#E9A6B7]">Account</span>
+                <span className="text-xs text-[#AA8950]">Account</span>
               </Link>
             </li>
           </ul>
         </nav>
       )}
 
-      {/* Organic torn-parchment edge overhang */}
+      {/* Organic hand-torn aged-parchment edge overhang */}
       <div className="pointer-events-none absolute inset-x-0 top-full -mt-px overflow-hidden">
-        <TornPaperEdge className="h-3.5 sm:h-4" />
+        <TornPaperEdge className="h-4 sm:h-5" />
       </div>
     </header>
   );

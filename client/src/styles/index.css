@@ -243,9 +243,9 @@
 
 .nav-torn-paper {
   background:
-    radial-gradient(ellipse at 22% 0%, rgba(250, 246, 236, 0.72), transparent 55%),
-    radial-gradient(ellipse at 78% 100%, rgba(212, 190, 146, 0.25), transparent 50%),
-    linear-gradient(180deg, #f3ebd7 0%, #efe4cb 62%, #e8d9b8 100%);
+    radial-gradient(ellipse at 20% 0%, rgba(250, 246, 236, 0.7), transparent 58%),
+    radial-gradient(ellipse at 82% 100%, rgba(196, 170, 118, 0.28), transparent 52%),
+    linear-gradient(180deg, #f1e8d2 0%, #ecdfc3 56%, #e6d8ba 100%);
 }
 
 .nav-editorial-link {
