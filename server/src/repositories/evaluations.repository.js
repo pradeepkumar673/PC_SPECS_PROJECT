@@ -33,6 +33,92 @@ export function createEvaluationsRepository(prisma) {
     });
   }
 
+  async function findBenchmarksByGameId(gameId) {
+    return prisma.gameBenchmark.findMany({
+      where: { gameId },
+      orderBy: [{ verificationStatus: 'desc' }, { observedAt: 'desc' }],
+      select: {
+        id: true,
+        gameId: true,
+        gpuId: true,
+        cpuId: true,
+        laptopConfigurationId: true,
+        gameVersion: true,
+        resolution: true,
+        preset: true,
+        upscaling: true,
+        frameGeneration: true,
+        averageFps: true,
+        low1PercentFps: true,
+        sampleCount: true,
+        observedAt: true,
+        verificationStatus: true,
+        gpu: {
+          select: {
+            id: true,
+            vendor: true,
+            model: true,
+            deviceClass: true,
+            vramGb: true,
+            benchmarkScore: true,
+            benchmarkSource: true,
+          },
+        },
+        cpu: {
+          select: {
+            id: true,
+            vendor: true,
+            model: true,
+            cores: true,
+            threads: true,
+          },
+        },
+        laptopConfiguration: {
+          select: {
+            id: true,
+            exactModelCode: true,
+            gpuTgpW: true,
+            ramGb: true,
+          },
+        },
+        source: {
+          select: {
+            id: true,
+            name: true,
+            url: true,
+            licenseNotes: true,
+            retrievedAt: true,
+          },
+        },
+      },
+    });
+  }
+
+  async function findCommunityReportsByGameId(gameId) {
+    if (!prisma.communityBenchmarkReport?.findMany) {
+      return [];
+    }
+    return prisma.communityBenchmarkReport.findMany({
+      where: { gameId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        gameId: true,
+        cpuId: true,
+        gpuId: true,
+        ramGb: true,
+        gpuTgpW: true,
+        resolution: true,
+        preset: true,
+        upscaling: true,
+        averageFps: true,
+        low1PercentFps: true,
+        moderationStatus: true,
+        createdAt: true,
+      },
+    });
+  }
+
   const evaluationSelectShape = {
     id: true,
     userId: true,
@@ -94,6 +180,8 @@ export function createEvaluationsRepository(prisma) {
 
   return {
     findGameWithRequirements,
+    findBenchmarksByGameId,
+    findCommunityReportsByGameId,
     createEvaluation,
     findEvaluationById,
   };

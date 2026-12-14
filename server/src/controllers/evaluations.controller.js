@@ -11,6 +11,27 @@ export function createEvaluationsController(evaluationsService) {
     }
   }
 
+  async function evaluateFpsHandler(req, res, next) {
+    try {
+      const result = await evaluationsService.runFpsEvaluation({
+        userId: req.user?.id || null,
+        payload: req.validated.body,
+      });
+      res.status(201).json({ data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async function getGameBenchmarksHandler(req, res, next) {
+    try {
+      const result = await evaluationsService.getGameBenchmarksSummary(req.validated.params.id);
+      res.status(200).json({ data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async function getByIdHandler(req, res, next) {
     try {
       const result = await evaluationsService.getEvaluationById({
@@ -25,6 +46,8 @@ export function createEvaluationsController(evaluationsService) {
 
   return {
     evaluateCompatibility: evaluateCompatibilityHandler,
+    evaluateFps: evaluateFpsHandler,
+    getGameBenchmarks: getGameBenchmarksHandler,
     getById: getByIdHandler,
   };
 }

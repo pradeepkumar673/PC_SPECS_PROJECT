@@ -65,3 +65,10 @@ All FPS and compatibility outputs exposed via API and UI must carry explicit unc
 
 - **No public proxy or unrestricted scraper**: External fetches run exclusively via bounded server-side CLI/admin workflows (`server/src/scripts/importData.js`), never from public HTTP endpoints.
 - **Graceful degradation**: Disabled or unreachable providers return structured `disabled` or `unavailable` statuses rather than crashing the server or synthesizing fallback data.
+
+## 7. Benchmark Quality Audit, Estimation Hierarchy & Validation Policy (Step 09)
+
+- **Zero Seeded Benchmark Fabrication**: Development seed populates `0` `GameBenchmark` records. Live queries against zero-benchmark titles strictly return `method: "unavailable"`.
+- **Dataset Quality Audit** (`server/src/domain/benchmarkQuality.js`): Flags impossible FPS values (`<= 0`, `> 1000`, `low1PercentFps > averageFps`), duplicate runs, inconsistent resolution/preset/TGP formatting, statistical outliers, stale builds/observations (>365 days), and unapproved community submissions (`pending`/`rejected`) without deleting raw records.
+- **1% Low Restriction**: `low1PercentFps` is reported ONLY when directly measured across matching verified runs (`direct_benchmark`). Interpolation and model estimates omit 1% lows.
+- **Held-Out Validation Metrics**: `MAE` and `MAPE` (`runHeldOutValidationReport`) are computed strictly when a held-out labeled test set is supplied, and return `status: "unavailable"` otherwise.

@@ -5,6 +5,11 @@ export async function runCompatibilityEvaluation(payload) {
   return response.data.data;
 }
 
+export async function runFpsEvaluation(payload) {
+  const response = await apiClient.post('/api/evaluations/fps', payload);
+  return response.data.data;
+}
+
 export async function fetchCompatibilityEvaluation(id) {
   const response = await apiClient.get(`/api/evaluations/${encodeURIComponent(id)}`);
   return response.data.data;

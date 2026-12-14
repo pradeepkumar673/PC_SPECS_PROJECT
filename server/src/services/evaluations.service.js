@@ -1,5 +1,13 @@
-import { evaluateCompatibility } from '../domain/compatibilityEngine.js';
+import {
+  evaluateCompatibility,
+  normalizeHardwareForEvaluation,
+} from '../domain/compatibilityEngine.js';
+import { evaluateFpsEstimate } from '../domain/fpsEstimationEngine.js';
+import { analyzeBenchmarkQuality } from '../domain/benchmarkQuality.js';
 import { ForbiddenError, NotFoundError, UnauthorizedError } from '../utils/errors.js';
+
+const MATRIX_RESOLUTIONS = ['1920x1080', '2560x1440', '3840x2160'];
+const MATRIX_PRESETS = ['Low', 'Medium', 'High', 'Ultra'];
 
 function formatEvaluationDto(record) {
   const result = record.resultJson || {};
@@ -20,7 +28,7 @@ function formatEvaluationDto(record) {
 }
 
 export function createEvaluationsService({ evaluationsRepository, hardwareRepository }) {
-  async function runCompatibilityEvaluation({ userId = null, payload }) {
+  async function resolveGameAndHardware(payload) {
     const gameRecord = await evaluationsRepository.findGameWithRequirements(payload.gameId);
     if (!gameRecord) {
       throw new NotFoundError('Game not found.');
@@ -53,6 +61,12 @@ export function createEvaluationsService({ evaluationsRepository, hardwareReposi
         catalogGpu,
       };
     }
+
+    return { gameRecord, hardwareInput };
+  }
+
+  async function runCompatibilityEvaluation({ userId = null, payload }) {
+    const { gameRecord, hardwareInput } = await resolveGameAndHardware(payload);
 
     const evaluatedAt = new Date().toISOString();
     const evaluationResult = evaluateCompatibility({
@@ -89,6 +103,182 @@ export function createEvaluationsService({ evaluationsRepository, hardwareReposi
     return formatEvaluationDto(created);
   }
 
+  async function runFpsEvaluation({ userId = null, payload, calibrationModel = null }) {
+    const { gameRecord, hardwareInput } = await resolveGameAndHardware(payload);
+    const [benchmarks, communityReports] = await Promise.all([
+      evaluationsRepository.findBenchmarksByGameId(gameRecord.id),
+      evaluationsRepository.findCommunityReportsByGameId(gameRecord.id),
+    ]);
+
+    const combinedPool = [
+      ...benchmarks,
+      ...communityReports.map((r) => ({ ...r, observedAt: r.createdAt })),
+    ];
+    const evaluatedAt = new Date().toISOString();
+
+    const primary = evaluateFpsEstimate({
+      hardwareInput,
+      game: { id: gameRecord.id },
+      benchmarks: combinedPool,
+      calibrationModel,
+      context: {
+        resolution: payload.resolution,
+        preset: payload.preset,
+        upscaling: payload.upscaling,
+        frameGeneration: payload.frameGeneration,
+        gameVersion: payload.gameVersion || null,
+      },
+    });
+
+    const byResolution = MATRIX_RESOLUTIONS.map((res) => {
+      const point = evaluateFpsEstimate({
+        hardwareInput,
+        game: { id: gameRecord.id },
+        benchmarks: combinedPool,
+        calibrationModel,
+        context: {
+          resolution: res,
+          preset: payload.preset,
+          upscaling: payload.upscaling,
+          frameGeneration: payload.frameGeneration,
+          gameVersion: payload.gameVersion || null,
+        },
+      });
+      return {
+        label: res,
+        resolution: res,
+        preset: payload.preset,
+        method: point.method,
+        isMeasured: point.isMeasured,
+        confidence: point.confidence,
+        averageFps: point.averageFps,
+        fpsRange: point.fpsRange,
+        low1PercentFps: point.low1PercentFps,
+        sampleCount: point.sampleCount,
+        matchExplanation: point.matchExplanation,
+      };
+    });
+
+    const byPreset = MATRIX_PRESETS.map((presetLabel) => {
+      const point = evaluateFpsEstimate({
+        hardwareInput,
+        game: { id: gameRecord.id },
+        benchmarks: combinedPool,
+        calibrationModel,
+        context: {
+          resolution: payload.resolution,
+          preset: presetLabel,
+          upscaling: payload.upscaling,
+          frameGeneration: payload.frameGeneration,
+          gameVersion: payload.gameVersion || null,
+        },
+      });
+      return {
+        label: presetLabel,
+        resolution: payload.resolution,
+        preset: presetLabel,
+        method: point.method,
+        isMeasured: point.isMeasured,
+        confidence: point.confidence,
+        averageFps: point.averageFps,
+        fpsRange: point.fpsRange,
+        low1PercentFps: point.low1PercentFps,
+        sampleCount: point.sampleCount,
+        matchExplanation: point.matchExplanation,
+      };
+    });
+
+    const normalizedHw = normalizeHardwareForEvaluation(hardwareInput);
+    const resultJson = {
+      evaluationType: 'fps_estimation_v1',
+      ...primary,
+      matrix: {
+        byResolution,
+        byPreset,
+      },
+      evaluatedAt,
+    };
+
+    const created = await evaluationsRepository.createEvaluation({
+      userId,
+      laptopConfigurationId: payload.laptopConfigurationId || null,
+      customSpecsJson: payload.customSpecs ? normalizedHw : null,
+      gameId: gameRecord.id,
+      resolution: payload.resolution,
+      targetFps: payload.targetFps,
+      method: primary.method,
+      confidence: primary.confidence,
+      resultJson,
+    });
+
+    return formatEvaluationDto(created);
+  }
+
+  async function getGameBenchmarksSummary(gameId) {
+    const gameRecord = await evaluationsRepository.findGameWithRequirements(gameId);
+    if (!gameRecord) {
+      throw new NotFoundError(`Game "${gameId}" was not found.`);
+    }
+
+    const [benchmarks, communityReports] = await Promise.all([
+      evaluationsRepository.findBenchmarksByGameId(gameId),
+      evaluationsRepository.findCommunityReportsByGameId(gameId),
+    ]);
+
+    const quality = analyzeBenchmarkQuality([
+      ...benchmarks,
+      ...communityReports.map((r) => ({ ...r, observedAt: r.createdAt })),
+    ]);
+
+    // Never leak unapproved community reports into public benchmark lists
+    const publicBenchmarks = quality.acceptedRecords
+      .filter((r) => !r.moderationStatus)
+      .map((b) => ({
+        id: b.id,
+        resolution: b.resolution,
+        preset: b.preset,
+        upscaling: b.upscaling,
+        frameGeneration: b.frameGeneration,
+        averageFps: b.averageFps,
+        low1PercentFps: b.low1PercentFps,
+        sampleCount: b.sampleCount,
+        gameVersion: b.gameVersion,
+        observedAt: b.observedAt,
+        verificationStatus: b.verificationStatus,
+        gpu: b.gpu
+          ? {
+              id: b.gpu.id,
+              vendor: b.gpu.vendor,
+              model: b.gpu.model,
+              deviceClass: b.gpu.deviceClass,
+              vramGb: b.gpu.vramGb,
+            }
+          : null,
+        cpu: b.cpu ? { id: b.cpu.id, vendor: b.cpu.vendor, model: b.cpu.model } : null,
+        laptopConfiguration: b.laptopConfiguration || null,
+        source: b.source || null,
+      }));
+
+    return {
+      game: {
+        id: gameRecord.id,
+        title: gameRecord.title,
+        slug: gameRecord.slug,
+      },
+      benchmarks: publicBenchmarks,
+      qualityAudit: {
+        totalInspected: quality.totalRecords,
+        acceptedCount: quality.acceptedForEstimationCount,
+        flaggedCount: quality.flaggedCount,
+        flagsByType: quality.flagsByType,
+      },
+      notice:
+        publicBenchmarks.length === 0
+          ? 'Zero verified or sample benchmark runs recorded for this title. FPS values are never invented.'
+          : 'Benchmarks preserve exact GPU device class, laptop TGP, resolution, preset, upscaling, and source provenance.',
+    };
+  }
+
   async function getEvaluationById({ id, currentUserId = null }) {
     const record = await evaluationsRepository.findEvaluationById(id);
     if (!record) {
@@ -107,6 +297,8 @@ export function createEvaluationsService({ evaluationsRepository, hardwareReposi
 
   return {
     runCompatibilityEvaluation,
+    runFpsEvaluation,
+    getGameBenchmarksSummary,
     getEvaluationById,
   };
 }

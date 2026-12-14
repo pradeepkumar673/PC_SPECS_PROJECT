@@ -30,11 +30,13 @@ describe('Step 08 Evaluation OpenAPI & validation', () => {
     rateLimitOptions: { enabled: false },
   });
 
-  it('documents /evaluations/compatibility and /evaluations/{id} in OpenAPI', async () => {
+  it('documents /evaluations/compatibility, /evaluations/fps, /games/{id}/benchmarks, and /evaluations/{id} in OpenAPI', async () => {
     const res = await request(app).get('/api/docs/openapi.json');
     expect(res.status).toBe(200);
     expect(res.body.paths['/evaluations/compatibility']).toBeDefined();
+    expect(res.body.paths['/evaluations/fps']).toBeDefined();
     expect(res.body.paths['/evaluations/{id}']).toBeDefined();
+    expect(res.body.paths['/games/{id}/benchmarks']).toBeDefined();
   });
 
   it('rejects invalid evaluation payloads (neither or both hardware inputs)', async () => {
@@ -183,6 +185,96 @@ describe.runIf(hasConfiguredDbUrl)(
       const ownerGet = await ownerAgent.get(`/api/evaluations/${evalId}`);
       expect(ownerGet.status).toBe(200);
       expect(ownerGet.body.data.id).toBe(evalId);
+    });
+
+    it('returns unavailable on zero-benchmark seed and supports direct/interpolated FPS hierarchy when verified fixtures exist', async () => {
+      const gamesRes = await request(app).get('/api/games');
+      const laptopsRes = await request(app).get('/api/hardware/laptops/search?q=SAMPLE-82Y90001US');
+      const gameId = gamesRes.body.data[0].id;
+      const laptop = laptopsRes.body.data[0];
+
+      // Zero benchmarks seeded -> GET benchmarks returns 0, POST fps returns unavailable
+      const emptyBenchRes = await request(app).get(`/api/games/${gameId}/benchmarks`);
+      expect(emptyBenchRes.status).toBe(200);
+      expect(emptyBenchRes.body.data.benchmarks).toHaveLength(0);
+
+      const unavailableFps = await request(app).post('/api/evaluations/fps').send({
+        gameId,
+        laptopConfigurationId: laptop.id,
+        resolution: '1920x1080',
+        targetFps: 60,
+        preset: 'High',
+      });
+      expect(unavailableFps.status).toBe(201);
+      createdEvaluationIds.push(unavailableFps.body.data.id);
+      expect(unavailableFps.body.data.method).toBe('unavailable');
+      expect(unavailableFps.body.data.averageFps).toBeNull();
+
+      // Temporarily seed two verified benchmarks for 1080p and 4K to test DB-backed direct & interpolation
+      const src = await prisma.dataSource.findFirst();
+      const b1080 = await prisma.gameBenchmark.create({
+        data: {
+          gameId,
+          gpuId: laptop.gpu.id,
+          cpuId: laptop.cpu.id,
+          laptopConfigurationId: laptop.id,
+          gameVersion: '1.2',
+          resolution: '1920x1080',
+          preset: 'High',
+          upscaling: 'none',
+          frameGeneration: false,
+          averageFps: 86,
+          low1PercentFps: 68,
+          sampleCount: 4,
+          observedAt: new Date(),
+          verificationStatus: 'verified',
+          sourceId: src.id,
+        },
+      });
+      const b4k = await prisma.gameBenchmark.create({
+        data: {
+          gameId,
+          gpuId: laptop.gpu.id,
+          cpuId: laptop.cpu.id,
+          laptopConfigurationId: laptop.id,
+          gameVersion: '1.2',
+          resolution: '3840x2160',
+          preset: 'High',
+          upscaling: 'none',
+          frameGeneration: false,
+          averageFps: 36,
+          low1PercentFps: 29,
+          sampleCount: 4,
+          observedAt: new Date(),
+          verificationStatus: 'verified',
+          sourceId: src.id,
+        },
+      });
+
+      try {
+        const directRes = await request(app).post('/api/evaluations/fps').send({
+          gameId,
+          laptopConfigurationId: laptop.id,
+          resolution: '1920x1080',
+          targetFps: 60,
+          preset: 'High',
+        });
+        expect(directRes.status).toBe(201);
+        createdEvaluationIds.push(directRes.body.data.id);
+        expect(directRes.body.data.method).toBe('direct_benchmark');
+        expect(directRes.body.data.isMeasured).toBe(true);
+        expect(directRes.body.data.low1PercentFps).toBe(68);
+        expect(directRes.body.data.matrix.byResolution).toHaveLength(3);
+
+        // 2560x1440 should cleanly interpolate from 1080p & 4K with null 1% low
+        const interpPoint = directRes.body.data.matrix.byResolution.find(
+          (r) => r.resolution === '2560x1440'
+        );
+        expect(interpPoint.method).toBe('interpolation');
+        expect(interpPoint.low1PercentFps).toBeNull();
+      } finally {
+        await prisma.gameBenchmark.deleteMany({ where: { id: { in: [b1080.id, b4k.id] } } });
+      }
     });
   }
 );

@@ -20,6 +20,7 @@ import { HardwareStat } from '../components/ui/HardwareStat.jsx';
 import { Loading } from '../components/ui/Loading.jsx';
 import { ErrorState } from '../components/ui/ErrorState.jsx';
 import { CompatibilityLauncher } from '../components/evaluations/CompatibilityLauncher.jsx';
+import { FpsIntelligencePanel } from '../components/evaluations/FpsIntelligencePanel.jsx';
 
 export function GameDetailPage() {
   const { slug } = useParams();
@@ -327,6 +328,7 @@ export function GameDetailPage() {
             </RPGStatPanel>
 
             <CompatibilityLauncher game={game} />
+            <FpsIntelligencePanel game={game} />
           </div>
         )}
       </div>

@@ -27,3 +27,8 @@ export async function fetchGameRequirements(gameId) {
   const response = await apiClient.get(`/api/games/${encodeURIComponent(gameId)}/requirements`);
   return response.data?.data;
 }
+
+export async function fetchGameBenchmarks(gameId) {
+  const response = await apiClient.get(`/api/games/${encodeURIComponent(gameId)}/benchmarks`);
+  return response.data?.data;
+}

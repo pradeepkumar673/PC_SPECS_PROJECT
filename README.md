@@ -2,7 +2,7 @@
 
 A responsive gaming hardware intelligence platform for evaluating exact laptop configurations against PC games, producing transparent component-level compatibility assessments, benchmark-backed FPS ranges, and game-specific graphics recommendations.
 
-> **Current Stage**: Step 08 of 15 — Deterministic Compatibility Evaluation Engine (`/api/evaluations/compatibility`, `/evaluations/:id`) with Provenance & Missing-Data Warnings.
+> **Current Stage**: Step 09 of 15 — Benchmark Quality Audit, Strict 4-Tier FPS Estimation Hierarchy (`POST /api/evaluations/fps`, `GET /api/games/:id/benchmarks`), and Recharts Visualization.
 
 ## Documentation
 
@@ -14,10 +14,9 @@ A responsive gaming hardware intelligence platform for evaluating exact laptop c
 
 ## Tech Stack (Step 02 Baseline)
 
-- **Frontend**: React 19, Vite, JavaScript, Tailwind CSS v4, React Router, Axios, Zustand, React Hook Form, Zod
+- **Frontend**: React 19, Vite, JavaScript, Tailwind CSS v4, React Router, Axios, Zustand, React Hook Form, Zod, Recharts (`^3.11.3`)
 - **Backend**: Node.js, Express 5, Prisma (`6.19.3`), PostgreSQL (`pg`), Zod, Helmet, CORS, Dotenv
-- **Tooling & Testing**: ESLint, Prettier, Vitest, Supertest, Testing Library, GitHub Actions CI
-- _(Charts and Playwright E2E are introduced in later steps.)_
+- **Tooling & Testing**: ESLint, Prettier, Vitest, Supertest, Testing Library, Playwright, GitHub Actions CI
 
 ## Local Setup
 

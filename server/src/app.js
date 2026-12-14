@@ -106,7 +106,7 @@ export function createApp({
   // Routes
   app.use('/api/health', createHealthRouter({ envSource }));
   app.use('/api/coverage', createCoverageRouter(coverageController));
-  app.use('/api/games', createGamesRouter(gamesController));
+  app.use('/api/games', createGamesRouter(gamesController, { evaluationsController }));
   app.use('/api/hardware', createHardwareRouter(hardwareController));
   app.use('/api/auth', createAuthRouter({ authController, requireAuth, authLimiter }));
   app.use('/api/profiles', createProfilesRouter({ profilesController, requireAuth }));

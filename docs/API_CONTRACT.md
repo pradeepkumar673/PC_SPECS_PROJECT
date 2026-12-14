@@ -66,13 +66,18 @@ Returns the live OpenAPI 3.1 JSON specification matching mounted server routes.
 - `GET /api/hardware/cpus/search?q=&vendor=&page=&limit=` — Search normalized CPU records.
 - `GET /api/hardware/gpus/search?q=&deviceClass=&vendor=&page=&limit=` — Search normalized GPU records (distinct `laptop` / `desktop` / `integrated` classes).
 
-### Compatibility Evaluation (Implemented in Step 08) & Remaining Planned Endpoints (Steps 09–11)
+### Compatibility & FPS Evaluations (Implemented in Steps 08–09) & Remaining Planned Endpoints (Steps 10–11)
 
-- `POST /api/evaluations/compatibility`
+- `POST /api/evaluations/compatibility` (Step 08)
   - **Body**: `{ laptopConfigurationId? , customSpecs?: { deviceClass?, cpuId?, gpuId?, cpuLabel?, gpuLabel?, ramGb, vramGb?, storageGb?, gpuTgpW?, displayResolution? }, gameId, resolution, targetFps, preference? }` (XOR between `laptopConfigurationId` and `customSpecs`; requires CSRF header when cookie-authenticated).
   - **Output (`201 Created`)**: Stored evaluation ID (`id`), deterministic verdict (`compatibilityCategory`, `compatibilityKey`), rule version (`ruleVersion`), component breakdown (`cpu`, `gpu`, `ram`, `vram`, `storage`), `missingDataWarnings`, `rationale`, `limitations`, `evidenceReferences`, resolution/target-FPS context, and `fpsEstimate.status = "unavailable"` (since system requirements do not establish FPS).
-- `GET /api/evaluations/:id`
-  - **Output (`200 OK`)**: Retrieves the persisted evaluation with its stored input snapshot, rule version, warnings, and provenance references (`401`/`403` enforced if owned by a different user).
+- `POST /api/evaluations/fps` (Step 09)
+  - **Body**: `{ laptopConfigurationId?, customSpecs?, gameId, resolution, targetFps, preset?, upscaling?, frameGeneration?, gameVersion? }`.
+  - **Output (`201 Created`)**: Strict 4-tier benchmark lookup (`direct_benchmark` -> `interpolation` -> `model_estimate` -> `unavailable`), `fpsRange`, `averageFps`, `low1PercentFps` (measured only; `null` for predictions), `confidence`, `sampleCount`, `isMeasured`, `matchExplanation`, `testConditionDifferences`, `dataFreshness`, `sourceReferences`, `caveats`, `qualityAudit`, and `matrix` across resolutions/presets.
+- `GET /api/games/:id/benchmarks` (Step 09)
+  - **Output (`200 OK`)**: Quality-audited public benchmark rows for the game (`verificationStatus`, GPU `deviceClass`, TGP, source attribution) plus `qualityAudit` counts (`totalInspected`, `acceptedCount`, `flaggedCount`, `flagsByType`).
+- `GET /api/evaluations/:id` (Step 08–09)
+  - **Output (`200 OK`)**: Retrieves the persisted evaluation with its stored input snapshot, rule/engine version, warnings, and provenance references (`401`/`403` enforced if owned by a different user).
 - `POST /api/evaluations/settings` (Planned Step 10)
   - **Body**: Same hardware/game/resolution/targetFps context plus `preference` (`performance` | `balanced` | `quality`).
   - **Output**: Game-specific setting recommendations, rationale, rule/benchmark evidence IDs, and excluded unsupported technologies.

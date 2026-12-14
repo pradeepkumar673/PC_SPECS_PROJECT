@@ -1,5 +1,13 @@
 import '@testing-library/jest-dom';
 
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
+
 if (typeof globalThis.Path2D === 'undefined') {
   globalThis.Path2D = class Path2D {
     arc() {}

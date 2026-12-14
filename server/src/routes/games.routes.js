@@ -6,7 +6,7 @@ import {
   listGamesQuerySchema,
 } from '../validators/games.validators.js';
 
-export function createGamesRouter(gamesController) {
+export function createGamesRouter(gamesController, { evaluationsController } = {}) {
   const router = Router();
 
   router.get('/', validateRequest({ query: listGamesQuerySchema }), gamesController.listGames);
@@ -15,6 +15,13 @@ export function createGamesRouter(gamesController) {
     validateRequest({ params: gameIdParamsSchema }),
     gamesController.getGameRequirements
   );
+  if (evaluationsController?.getGameBenchmarks) {
+    router.get(
+      '/:id/benchmarks',
+      validateRequest({ params: gameIdParamsSchema }),
+      evaluationsController.getGameBenchmarks
+    );
+  }
   router.get(
     '/:slug',
     validateRequest({ params: gameSlugParamsSchema }),
