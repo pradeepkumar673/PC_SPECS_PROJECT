@@ -1,0 +1,79 @@
+# API Contract — Gaming Intelligence Platform
+
+All API endpoints are served under `/api`, exchange JSON (`application/json`), validate payloads with Zod, and return consistent structured errors.
+
+## 1. Error Response Envelope
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Human-readable summary",
+    "details": []
+  }
+}
+```
+
+## 2. Step 01 Implemented Endpoints
+
+### `GET /api/health`
+Returns service availability and non-secret runtime readiness.
+- **Auth**: Public
+- **Response `200 OK`**:
+```json
+{
+  "status": "ok",
+  "service": "gaming-intelligence-api",
+  "version": "0.1.0",
+  "environment": "development",
+  "timestamp": "2026-12-14T04:30:00.000Z",
+  "uptimeSeconds": 12.4,
+  "env": {
+    "ready": false,
+    "missing": ["DATABASE_URL", "JWT_SECRET"],
+    "configured": ["NODE_ENV", "PORT", "CLIENT_ORIGIN"]
+  }
+}
+```
+> Note: Secret values are never included in `/api/health` or startup logs.
+
+---
+
+## 3. Planned Endpoints (Contract Frozen for Steps 04–12)
+
+### Games & Requirements (Step 04 / 06)
+- `GET /api/games?search=&genre=&page=&limit=` — Paginated game catalog with metadata and requirement availability flags.
+- `GET /api/games/:slug` — Game details, genres, artwork metadata, and source provenance.
+- `GET /api/games/:id/requirements` — Minimum & recommended requirements with source provenance and freshness timestamp.
+
+### Hardware Lookup (Step 04 / 07)
+- `GET /api/hardware/laptops/search?q=&manufacturer=&page=` — Search exact laptop configurations (with manufacturer, family, CPU, GPU, TGP, verification status).
+- `GET /api/hardware/laptops/:id` — Full exact laptop configuration details.
+- `GET /api/hardware/cpus/search?q=` — Search normalized CPU records.
+- `GET /api/hardware/gpus/search?q=` — Search normalized GPU records (distinct `laptop` / `desktop` / `integrated` classes).
+
+### Evaluations & Recommendations (Step 08 / 09 / 10 / 11)
+- `POST /api/evaluations/compatibility`
+  - **Body**: `{ laptopConfigurationId? , customSpecs?: { cpuId, gpuId, ramGb, storageGb?, gpuTgpW? }, gameId, resolution, targetFps }`
+  - **Output**: Component-by-component assessment (`cpu`, `gpu`, `ram`, `vram`, `storage`, `tgp`), overall verdict, missing-data warnings, FPS range/unavailable state, `method`, `confidence`, `sampleCount`, `caveats`, and provenance.
+- `POST /api/evaluations/settings`
+  - **Body**: Same hardware/game/resolution/targetFps context plus `preference` (`performance` | `balanced` | `quality`).
+  - **Output**: Game-specific setting recommendations, rationale, rule/benchmark evidence IDs, and excluded unsupported technologies.
+- `GET /api/evaluations/laptop/:configurationId/overview?catalog=&resolution=&targetFps=`
+  - **Output**: Playable game percentage across disclosed catalog (`playableCount`, `evaluatedCount`, `unknownCount`, `catalogScope`, `threshold`, `evaluatedAt`, per-game breakdown).
+
+### Authentication (Step 04)
+- `POST /api/auth/register` — Create user account (`displayName`, `email`, `password`). Sets `httpOnly` JWT cookie.
+- `POST /api/auth/login` — Authenticate user and issue `httpOnly` JWT cookie.
+- `POST /api/auth/logout` — Clear auth cookie.
+- `GET /api/auth/me` — Return authenticated user profile (`401` if unauthenticated).
+
+### User Hardware Profiles (Step 07)
+- `GET /api/profiles/hardware` — List current user's saved hardware profiles.
+- `POST /api/profiles/hardware` — Save a laptop configuration or validated custom spec profile.
+- `PATCH /api/profiles/hardware/:id` — Update owned hardware profile.
+- `DELETE /api/profiles/hardware/:id` — Delete owned hardware profile.
+
+### Community Benchmark Reports & Moderation (Step 12)
+- `POST /api/benchmarks/reports` — Authenticated user submits structured benchmark report (`moderationStatus = pending`).
+- `GET /api/benchmarks/reports/mine` — List current user's submitted reports and moderation status.
+- Admin/moderator-only curation & moderation endpoints (strictly role-gated; never expose arbitrary external URL fetching).

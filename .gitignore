@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+build/
+**/build/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+secrets/
+
+# Logs & runtime
+logs/
+*.log
+npm-debug.log*
+
+# Coverage & test artifacts
+coverage/
+**/coverage/
+playwright-report/
+test-results/
+.vitest/
+
+# Database dumps & private datasets
+*.sql
+*.dump
+*.bak
+*.sqlite
+*.db
+data/private/
+datasets/private/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
