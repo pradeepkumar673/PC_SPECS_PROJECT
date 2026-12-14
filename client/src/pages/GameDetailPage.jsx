@@ -19,6 +19,7 @@ import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
 import { HardwareStat } from '../components/ui/HardwareStat.jsx';
 import { Loading } from '../components/ui/Loading.jsx';
 import { ErrorState } from '../components/ui/ErrorState.jsx';
+import { CompatibilityLauncher } from '../components/evaluations/CompatibilityLauncher.jsx';
 
 export function GameDetailPage() {
   const { slug } = useParams();
@@ -325,25 +326,7 @@ export function GameDetailPage() {
               )}
             </RPGStatPanel>
 
-            <RPGStatPanel
-              title="Hardware Compatibility & FPS Intelligence"
-              tamilLabel={TAMIL_LABELS.sections.compatibility}
-              badge={<Badge variant="stone">Evaluation Engine in Step 08</Badge>}
-            >
-              <p className="text-sm text-[#cbbda2]">
-                Identify your exact laptop SKU or configure custom hardware in the Hardware Studio
-                to prepare for deterministic compatibility checks and benchmark-backed FPS ranges (
-                {game.benchmarkCount} benchmark record(s) currently linked to this title).
-              </p>
-              <div className="mt-4">
-                <Link
-                  to="/hardware"
-                  className="inline-flex items-center rounded-lg border border-[#c8a25a] bg-[#f2e8d2] px-4 py-2 text-xs font-bold tracking-wide text-[#171411] uppercase hover:bg-[#e0bc72]"
-                >
-                  Open Hardware Studio →
-                </Link>
-              </div>
-            </RPGStatPanel>
+            <CompatibilityLauncher game={game} />
           </div>
         )}
       </div>

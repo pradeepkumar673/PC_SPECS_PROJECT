@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import * as gamesApi from '../api/games.js';
+import * as hardwareApi from '../api/hardware.js';
 import { GameCard } from '../components/ui/GameCard.jsx';
 import { GameLibraryPage } from '../pages/GameLibraryPage.jsx';
 import { GameDetailPage } from '../pages/GameDetailPage.jsx';
@@ -105,6 +106,7 @@ describe('GameLibraryPage search, filter, sort, pagination & error handling', ()
 describe('GameDetailPage requirements distinction & broken image handling', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(hardwareApi, 'searchLaptops').mockResolvedValue({ data: [] });
   });
 
   it('distinguishes empty requirements list from null requirement subfields', async () => {

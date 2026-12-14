@@ -2,7 +2,7 @@
 
 A responsive gaming hardware intelligence platform for evaluating exact laptop configurations against PC games, producing transparent component-level compatibility assessments, benchmark-backed FPS ranges, and game-specific graphics recommendations.
 
-> **Current Stage**: Step 07 of 15 — Hardware Catalog, Exact Laptop Identification (`/hardware`), and Saved Profiles (`/account`).
+> **Current Stage**: Step 08 of 15 — Deterministic Compatibility Evaluation Engine (`/api/evaluations/compatibility`, `/evaluations/:id`) with Provenance & Missing-Data Warnings.
 
 ## Documentation
 

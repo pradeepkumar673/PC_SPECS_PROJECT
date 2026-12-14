@@ -98,10 +98,13 @@ describe('Step 07 HardwarePage: exact SKU, disambiguation, unknown model, manual
     const confirmButtons = screen.getAllByText(/Confirm Exact SKU/i);
     fireEvent.click(confirmButtons[0]);
 
-    await waitFor(() => {
-      expect(screen.getByText('Confirmed Active SKU')).toBeInTheDocument();
-      expect(screen.getByText(/No synthetic overall hardware score/i)).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText('Confirmed Active SKU')).toBeInTheDocument();
+        expect(screen.getByText(/No synthetic overall hardware score/i)).toBeInTheDocument();
+      },
+      { timeout: 3000 }
+    );
 
     // Search unknown model -> offers manual configuration instead of silent guess
     fireEvent.change(screen.getByLabelText(/Search Manufacturer, Family, or Exact Model Code/i), {

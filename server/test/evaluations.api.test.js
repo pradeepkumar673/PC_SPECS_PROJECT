@@ -1,0 +1,188 @@
+import 'dotenv/config';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PrismaClient } from '@prisma/client';
+import { createApp } from '../src/app.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const envFileExists = fs.existsSync(path.resolve(__dirname, '../.env'));
+const databaseUrl = process.env.DATABASE_URL || '';
+const hasConfiguredDbUrl =
+  (envFileExists || process.env.REQUIRE_DB_TESTS === '1') &&
+  databaseUrl.startsWith('postgresql://');
+
+const TEST_ENV = {
+  NODE_ENV: 'test',
+  PORT: '5000',
+  CLIENT_ORIGIN: 'http://localhost:5173',
+  COOKIE_SECURE: 'false',
+  DATABASE_URL: databaseUrl || 'postgresql://postgres:placeholder@localhost:5432/gip_test',
+  JWT_SECRET: 'step-08-supertest-jwt-secret-key-at-least-32-chars',
+};
+
+describe('Step 08 Evaluation OpenAPI & validation', () => {
+  const app = createApp({
+    envSource: TEST_ENV,
+    prisma: {},
+    rateLimitOptions: { enabled: false },
+  });
+
+  it('documents /evaluations/compatibility and /evaluations/{id} in OpenAPI', async () => {
+    const res = await request(app).get('/api/docs/openapi.json');
+    expect(res.status).toBe(200);
+    expect(res.body.paths['/evaluations/compatibility']).toBeDefined();
+    expect(res.body.paths['/evaluations/{id}']).toBeDefined();
+  });
+
+  it('rejects invalid evaluation payloads (neither or both hardware inputs)', async () => {
+    const emptyRes = await request(app).post('/api/evaluations/compatibility').send({
+      gameId: 'game-1',
+      resolution: '1920x1080',
+      targetFps: 60,
+    });
+    expect(emptyRes.status).toBe(400);
+    expect(emptyRes.body.error.code).toBe('VALIDATION_ERROR');
+
+    const bothRes = await request(app)
+      .post('/api/evaluations/compatibility')
+      .send({
+        gameId: 'game-1',
+        laptopConfigurationId: 'cfg-1',
+        customSpecs: { ramGb: 16, cpuLabel: 'CPU', gpuLabel: 'GPU' },
+        resolution: 'bad-format',
+      });
+    expect(bothRes.status).toBe(400);
+  });
+});
+
+describe.runIf(hasConfiguredDbUrl)(
+  'Step 08 PostgreSQL-backed Compatibility Evaluations & Provenance',
+  () => {
+    const prisma = new PrismaClient();
+    const app = createApp({
+      envSource: TEST_ENV,
+      prisma,
+      rateLimitOptions: { enabled: false },
+    });
+
+    const createdEvaluationIds = [];
+    const createdEmails = [];
+
+    beforeAll(async () => {
+      await prisma.$connect();
+    });
+
+    afterAll(async () => {
+      if (createdEvaluationIds.length > 0) {
+        await prisma.compatibilityEvaluation.deleteMany({
+          where: { id: { in: createdEvaluationIds } },
+        });
+      }
+      if (createdEmails.length > 0) {
+        await prisma.user.deleteMany({
+          where: { email: { in: createdEmails } },
+        });
+      }
+      await prisma.$disconnect();
+    });
+
+    it('creates and retrieves an exact laptop compatibility evaluation with provenance and no FPS claims', async () => {
+      const gamesRes = await request(app).get('/api/games');
+      const laptopsRes = await request(app).get('/api/hardware/laptops/search?q=SAMPLE-82Y90001US');
+      expect(gamesRes.body.data.length).toBeGreaterThan(0);
+      expect(laptopsRes.body.data.length).toBeGreaterThan(0);
+
+      const gameId = gamesRes.body.data[0].id;
+      const laptopConfigurationId = laptopsRes.body.data[0].id;
+
+      const evalRes = await request(app).post('/api/evaluations/compatibility').send({
+        gameId,
+        laptopConfigurationId,
+        resolution: '2560x1440',
+        targetFps: 60,
+        preference: 'balanced',
+      });
+
+      expect(evalRes.status).toBe(201);
+      const data = evalRes.body.data;
+      createdEvaluationIds.push(data.id);
+
+      expect(data.compatibilityCategory).toBe('Meets recommended');
+      expect(data.method).toBe('unavailable');
+      expect(data.fpsEstimate.status).toBe('unavailable');
+      expect(data.ruleVersion).toBeTruthy();
+      expect(data.evidenceReferences.length).toBeGreaterThan(0);
+      expect(data.evidenceReferences[0].source.name).toBe('DEVELOPMENT_SAMPLE_FIXTURES');
+
+      const fetchRes = await request(app).get(`/api/evaluations/${data.id}`);
+      expect(fetchRes.status).toBe(200);
+      expect(fetchRes.body.data.id).toBe(data.id);
+      expect(fetchRes.body.data.inputSnapshot.hardware.exactModelCode).toBe('SAMPLE-82Y90001US');
+    });
+
+    it('enforces ownership on authenticated evaluations while avoiding false positives on unverified custom specs', async () => {
+      const suffix = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const ownerEmail = `eval_owner_${suffix}@example.com`;
+      const otherEmail = `eval_other_${suffix}@example.com`;
+      createdEmails.push(ownerEmail, otherEmail);
+
+      const ownerAgent = request.agent(app);
+      const ownerReg = await ownerAgent.post('/api/auth/register').send({
+        displayName: 'Eval Owner',
+        email: ownerEmail,
+        password: 'StrongPassword123!',
+      });
+      expect(ownerReg.status).toBe(201);
+
+      const gamesRes = await request(app).get('/api/games');
+      const gameId = gamesRes.body.data[0].id;
+
+      const evalRes = await ownerAgent
+        .post('/api/evaluations/compatibility')
+        .set('X-CSRF-Token', ownerReg.body.data.csrfToken)
+        .send({
+          gameId,
+          customSpecs: {
+            deviceClass: 'laptop',
+            cpuLabel: 'Unknown Mobile CPU',
+            gpuLabel: 'Unknown Mobile GPU',
+            ramGb: 16,
+            vramGb: 8,
+            displayResolution: '1920x1080',
+          },
+          resolution: '1920x1080',
+          targetFps: 60,
+        });
+
+      expect(evalRes.status).toBe(201);
+      const evalId = evalRes.body.data.id;
+      createdEvaluationIds.push(evalId);
+
+      // Without catalog CPU core count, engine must return Insufficient data (no false positive)
+      expect(evalRes.body.data.compatibilityCategory).toBe('Insufficient data');
+      expect(evalRes.body.data.confidence).toBe('none');
+
+      // Anonymous visitor cannot read private user evaluation
+      const anonGet = await request(app).get(`/api/evaluations/${evalId}`);
+      expect(anonGet.status).toBe(401);
+
+      // Another user receives 403
+      const otherAgent = request.agent(app);
+      await otherAgent.post('/api/auth/register').send({
+        displayName: 'Other User',
+        email: otherEmail,
+        password: 'StrongPassword123!',
+      });
+      const otherGet = await otherAgent.get(`/api/evaluations/${evalId}`);
+      expect(otherGet.status).toBe(403);
+
+      // Owner succeeds
+      const ownerGet = await ownerAgent.get(`/api/evaluations/${evalId}`);
+      expect(ownerGet.status).toBe(200);
+      expect(ownerGet.body.data.id).toBe(evalId);
+    });
+  }
+);

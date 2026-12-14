@@ -251,10 +251,46 @@ export function createHardwareRepository(prisma) {
     return { items, total };
   }
 
+  async function findCpuById(id) {
+    return prisma.cPU.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        vendor: true,
+        model: true,
+        cores: true,
+        threads: true,
+        benchmarkScore: true,
+        benchmarkSource: true,
+        verificationStatus: true,
+      },
+    });
+  }
+
+  async function findGpuById(id) {
+    return prisma.gPU.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        vendor: true,
+        model: true,
+        deviceClass: true,
+        vramGb: true,
+        tgpMinW: true,
+        tgpMaxW: true,
+        benchmarkScore: true,
+        benchmarkSource: true,
+        verificationStatus: true,
+      },
+    });
+  }
+
   return {
     searchLaptops,
     findLaptopById,
     searchCpus,
     searchGpus,
+    findCpuById,
+    findGpuById,
   };
 }

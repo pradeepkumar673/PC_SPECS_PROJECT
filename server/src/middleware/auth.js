@@ -62,5 +62,35 @@ export function createAuthMiddleware({ prisma, envSource = process.env }) {
     };
   }
 
-  return { requireAuth, requireRole };
+  async function optionalAuth(req, _res, next) {
+    try {
+      const token = req.cookies?.[cookieConfig.authCookieName];
+      const secret = getJwtSecret(envSource);
+      if (!token || !secret) {
+        return next();
+      }
+      const payload = jwt.verify(token, secret);
+      if (!payload?.sub) {
+        return next();
+      }
+      const user = await prisma.user.findUnique({
+        where: { id: payload.sub },
+        select: {
+          id: true,
+          displayName: true,
+          email: true,
+          role: true,
+          createdAt: true,
+        },
+      });
+      if (user) {
+        req.user = user;
+      }
+      return next();
+    } catch {
+      return next();
+    }
+  }
+
+  return { requireAuth, optionalAuth, requireRole };
 }

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const customSpecsSchema = z.object({
+export const customSpecsSchema = z.object({
   deviceClass: z.enum(['laptop', 'desktop', 'integrated']).optional(),
   cpuId: z.string().trim().min(1).max(64).nullable().optional(),
   gpuId: z.string().trim().min(1).max(64).nullable().optional(),

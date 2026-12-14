@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle, BookmarkPlus, Check, Edit3, Laptop, Search, Trash2 } from 'lucide-react';
 import { fetchLaptopById, searchLaptops } from '../api/hardware.js';
@@ -51,6 +51,7 @@ export function HardwarePage() {
   const [customProfileName, setCustomProfileName] = useState('');
   const [editingProfileId, setEditingProfileId] = useState(null);
   const [editingNameValue, setEditingNameValue] = useState('');
+  const searchSeqRef = useRef(0);
 
   useEffect(() => {
     document.title = 'Hardware Catalog & Laptop Identification — Gaming Intelligence Platform';
@@ -64,6 +65,7 @@ export function HardwarePage() {
   }, [loadProfiles, user]);
 
   const runLaptopSearch = useCallback(async (searchText, mfgFilter) => {
+    const seq = ++searchSeqRef.current;
     setSearching(true);
     setSearchError(null);
     try {
@@ -72,23 +74,28 @@ export function HardwarePage() {
         manufacturer: mfgFilter,
         limit: 12,
       });
+      if (seq !== searchSeqRef.current) return;
       setLaptopResults(res.data || []);
       setSearchExecuted(true);
     } catch (err) {
+      if (seq !== searchSeqRef.current) return;
       setSearchError(
         err?.response?.data?.error?.message || err?.message || 'Unable to search laptop configs.'
       );
       setLaptopResults([]);
     } finally {
-      setSearching(false);
+      if (seq === searchSeqRef.current) {
+        setSearching(false);
+      }
     }
   }, []);
 
   useEffect(() => {
+    const seq = ++searchSeqRef.current;
     let cancelled = false;
     searchLaptops({ q: initialQuery.trim(), manufacturer: '', limit: 12 })
       .then((res) => {
-        if (cancelled) return;
+        if (cancelled || seq !== searchSeqRef.current) return;
         setLaptopResults(res.data || []);
         setSearchExecuted(true);
       })

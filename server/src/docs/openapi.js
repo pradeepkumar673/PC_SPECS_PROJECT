@@ -350,5 +350,29 @@ export const openApiSpec = {
         },
       },
     },
+    '/evaluations/compatibility': {
+      post: {
+        summary: 'Run deterministic compatibility evaluation against game requirements',
+        tags: ['Evaluations'],
+        responses: {
+          201: { description: 'Compatibility evaluation created and stored' },
+          400: { description: 'Validation error' },
+          404: { description: 'Game or hardware configuration not found' },
+        },
+      },
+    },
+    '/evaluations/{id}': {
+      get: {
+        summary: 'Retrieve stored compatibility evaluation result by ID',
+        tags: ['Evaluations'],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Stored compatibility evaluation with provenance' },
+          401: { description: 'Authentication required for private user evaluation' },
+          403: { description: 'Forbidden' },
+          404: { description: 'Evaluation not found' },
+        },
+      },
+    },
   },
 };

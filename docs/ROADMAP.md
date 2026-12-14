@@ -9,7 +9,7 @@
 | **05** | Visual Foundation   | Tamil anime/RPG design system, typography, palette, controlled OriginKit effects    | Done    |
 | **06** | Public Catalog      | Home page, game library, game detail, requirements provenance & search              | Done    |
 | **07** | Hardware & Profiles | Laptop exact-model identification, manual spec builder, saved hardware profiles     | Done    |
-| **08** | Compatibility       | Component-level compatibility evaluation engine & missing-data warnings             | Pending |
+| **08** | Compatibility       | Component-level compatibility evaluation engine & missing-data warnings             | Done    |
 | **09** | FPS Intelligence    | Benchmark ingestion, FPS estimation ranges, confidence & provenance UI              | Pending |
 | **10** | Settings Engine     | Game-specific graphics settings recommendation engine & hardware-aware exclusions   | Pending |
 | **11** | Overview & Compare  | Laptop gaming overview (`X of Y evaluated games`) and side-by-side comparisons      | Pending |

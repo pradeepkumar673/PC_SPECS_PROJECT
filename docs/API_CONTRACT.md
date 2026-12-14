@@ -66,15 +66,17 @@ Returns the live OpenAPI 3.1 JSON specification matching mounted server routes.
 - `GET /api/hardware/cpus/search?q=&vendor=&page=&limit=` — Search normalized CPU records.
 - `GET /api/hardware/gpus/search?q=&deviceClass=&vendor=&page=&limit=` — Search normalized GPU records (distinct `laptop` / `desktop` / `integrated` classes).
 
-### Evaluations & Recommendations (Planned Steps 08–11)
+### Compatibility Evaluation (Implemented in Step 08) & Remaining Planned Endpoints (Steps 09–11)
 
 - `POST /api/evaluations/compatibility`
-  - **Body**: `{ laptopConfigurationId? , customSpecs?: { cpuId, gpuId, ramGb, storageGb?, gpuTgpW? }, gameId, resolution, targetFps }`
-  - **Output**: Component-by-component assessment (`cpu`, `gpu`, `ram`, `vram`, `storage`, `tgp`), overall verdict, missing-data warnings, FPS range/unavailable state, `method`, `confidence`, `sampleCount`, `caveats`, and provenance.
-- `POST /api/evaluations/settings`
+  - **Body**: `{ laptopConfigurationId? , customSpecs?: { deviceClass?, cpuId?, gpuId?, cpuLabel?, gpuLabel?, ramGb, vramGb?, storageGb?, gpuTgpW?, displayResolution? }, gameId, resolution, targetFps, preference? }` (XOR between `laptopConfigurationId` and `customSpecs`; requires CSRF header when cookie-authenticated).
+  - **Output (`201 Created`)**: Stored evaluation ID (`id`), deterministic verdict (`compatibilityCategory`, `compatibilityKey`), rule version (`ruleVersion`), component breakdown (`cpu`, `gpu`, `ram`, `vram`, `storage`), `missingDataWarnings`, `rationale`, `limitations`, `evidenceReferences`, resolution/target-FPS context, and `fpsEstimate.status = "unavailable"` (since system requirements do not establish FPS).
+- `GET /api/evaluations/:id`
+  - **Output (`200 OK`)**: Retrieves the persisted evaluation with its stored input snapshot, rule version, warnings, and provenance references (`401`/`403` enforced if owned by a different user).
+- `POST /api/evaluations/settings` (Planned Step 10)
   - **Body**: Same hardware/game/resolution/targetFps context plus `preference` (`performance` | `balanced` | `quality`).
   - **Output**: Game-specific setting recommendations, rationale, rule/benchmark evidence IDs, and excluded unsupported technologies.
-- `GET /api/evaluations/laptop/:configurationId/overview?catalog=&resolution=&targetFps=`
+- `GET /api/evaluations/laptop/:configurationId/overview?catalog=&resolution=&targetFps=` (Planned Step 11)
   - **Output**: Playable game percentage across disclosed catalog (`playableCount`, `evaluatedCount`, `unknownCount`, `catalogScope`, `threshold`, `evaluatedAt`, per-game breakdown).
 
 ### Authentication (Implemented in Step 04)
