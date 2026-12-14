@@ -9,6 +9,9 @@ test.describe('Step 07 Hardware Studio & Profile Persistence', () => {
 
     await page.goto('/hardware');
     await expect(
+      page.getByRole('heading', { name: /YOUR MACHINE\. YOUR POSSIBILITIES\./i })
+    ).toBeVisible();
+    await expect(
       page.getByRole('heading', { name: /Hardware Catalog & Exact Laptop Identification/i })
     ).toBeVisible();
 

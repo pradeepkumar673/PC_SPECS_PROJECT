@@ -73,6 +73,7 @@ const OVERVIEW_MOCK = {
         statusReason: '95 FPS meets >= 60 FPS target.',
         compatibilityCategory: 'Meets recommended',
         fpsMethod: 'direct_benchmark',
+        averageFps: 95,
         evidenceUrl: '/games/esports-arena',
       },
     ],
@@ -85,6 +86,7 @@ const OVERVIEW_MOCK = {
         statusReason: '24 FPS falls below floor.',
         compatibilityCategory: 'Minimum-level',
         fpsMethod: 'direct_benchmark',
+        averageFps: 24,
         evidenceUrl: '/games/heavy-epic',
       },
     ],
@@ -176,6 +178,12 @@ describe('Step 11 LaptopOverviewPage Playable Denominator & Comparison UI', () =
     });
 
     expect(screen.getByText(/Omitted from numerator & denominator/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'PERFORMANCE OVERVIEW' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'COMPARE YOUR MACHINES.' })).toBeInTheDocument();
+    expect(screen.getByText('Highest Estimated FPS Games')).toBeInTheDocument();
+    expect(screen.getByText('Lowest Estimated FPS Games')).toBeInTheDocument();
+    expect(screen.getByText('Recommended Settings Guidance')).toBeInTheDocument();
+    expect(screen.getByText('Recently Analysed Games')).toBeInTheDocument();
     expect(screen.getByText(/No synthetic overall hardware score/i)).toBeInTheDocument();
     expect(screen.getAllByText('TGP Unknown').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/Esports Arena/).length).toBeGreaterThanOrEqual(1);

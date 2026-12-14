@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, BookmarkPlus, Check, Edit3, Laptop, Search, Trash2 } from 'lucide-react';
+import { AlertTriangle, BookmarkPlus, Check, Edit3, Laptop, Plus, Trash2 } from 'lucide-react';
 import { fetchLaptopById, searchLaptops } from '../api/hardware.js';
 import { useAuthStore } from '../store/useAuthStore.js';
 import { useHardwareStore } from '../store/useHardwareStore.js';
-import { TAMIL_LABELS } from '../theme/tamilCopy.js';
+import { BlossomCanopy, BotanicalSectionDivider } from '../components/botanical/index.js';
 import { PageShell } from '../components/layout/PageShell.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs.jsx';
@@ -510,99 +510,133 @@ export function HardwarePage() {
   );
 
   return (
-    <PageShell>
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <header className="mb-8 border-b border-[#c8a25a]/25 pb-6">
+    <PageShell transparentHeader>
+      {/* Dark Forest Hero Header */}
+      <section className="relative overflow-hidden bg-[#14231B] pt-24 pb-10 text-[#FAF6EC] sm:pt-28">
+        <BlossomCanopy />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Breadcrumbs
             className="mb-3"
-            items={[{ label: 'Home', to: '/' }, { label: 'Hardware Studio' }]}
+            items={[{ label: 'Home', to: '/' }, { label: 'My Laptop & Hardware Studio' }]}
           />
-          <Badge variant="gold">
-            <span>{TAMIL_LABELS.nav.hardware.ta} • Step 07</span>
-          </Badge>
-          <h1 className="font-display mt-3 text-3xl font-bold text-[#f2e8d2]">
-            Hardware Catalog &amp; Exact Laptop Identification
+          <Badge variant="blossom">My Laptop Studio</Badge>
+          <h1 className="font-display mt-3 text-3xl font-bold tracking-wide text-[#FAF6EC] uppercase sm:text-5xl">
+            YOUR MACHINE. YOUR POSSIBILITIES.
           </h1>
-          <p className="mt-2 max-w-3xl text-sm text-[#cbbda2]">
-            Identify an exact laptop SKU, inspect class-separated CPU and GPU specs, or configure
-            manual hardware without silent guesswork.
+          <h2 className="mt-2 text-base font-semibold text-[#E5C98F]">
+            Hardware Catalog &amp; Exact Laptop Identification
+          </h2>
+          <p className="mt-2 max-w-3xl text-sm text-[#C9D2C4]">
+            Add, edit, delete, and activate saved laptop configurations—or match an exact catalog
+            SKU with class-separated CPU, GPU, VRAM, RAM, and TGP specs without silent guesswork.
           </p>
-        </header>
 
-        {activeHardware && (
-          <div className="mb-8">
-            <LaptopProfileCard
-              hardware={activeHardware}
-              actions={
-                activeHardware.mode === 'exact' &&
-                activeHardware.laptopConfiguration && (
-                  <div className="flex flex-wrap items-center gap-3">
-                    {user && (
-                      <Input
-                        type="text"
-                        aria-label="Profile name to save"
-                        value={customProfileName}
-                        onChange={(e) => setCustomProfileName(e.target.value)}
-                        placeholder="Profile name…"
-                        inputClassName="!py-2 text-xs"
-                      />
-                    )}
-                    <SakugaButton disabled={savingProfile} onClick={handleSaveActiveExactProfile}>
-                      <span className="inline-flex items-center gap-1.5">
-                        <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
-                        <span>
-                          {savingProfile
-                            ? 'Saving…'
-                            : user
-                              ? 'Save to My Profiles'
-                              : 'Sign In to Save Profile'}
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={Plus}
+              onClick={() => setActiveTab('manual')}
+            >
+              Add Laptop Manually
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setActiveTab('profiles')}>
+              Manage Saved Profiles ({user ? profiles.length : 0})
+            </Button>
+            <Link
+              to="/overview"
+              className="inline-flex h-8 items-center rounded-md border border-[#AA8950]/55 bg-[#203B2B] px-3 text-xs font-semibold text-[#FAF6EC] transition hover:border-[#E9A6B7]"
+            >
+              Compare &amp; Gaming Overview →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <BotanicalSectionDivider from="forest" to="parchment" withPetals />
+
+      {/* Warm Parchment Hardware Studio */}
+      <section className="parchment-surface py-10 text-[#211F1B]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {activeHardware && (
+            <div className="mb-8">
+              <LaptopProfileCard
+                hardware={activeHardware}
+                actions={
+                  activeHardware.mode === 'exact' &&
+                  activeHardware.laptopConfiguration && (
+                    <div className="flex flex-wrap items-center gap-3">
+                      {user && (
+                        <Input
+                          type="text"
+                          aria-label="Profile name to save"
+                          value={customProfileName}
+                          onChange={(e) => setCustomProfileName(e.target.value)}
+                          placeholder="Profile name…"
+                          inputClassName="!py-2 text-xs"
+                        />
+                      )}
+                      <SakugaButton disabled={savingProfile} onClick={handleSaveActiveExactProfile}>
+                        <span className="inline-flex items-center gap-1.5">
+                          <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
+                          <span>
+                            {savingProfile
+                              ? 'Saving…'
+                              : user
+                                ? 'Save to My Profiles'
+                                : 'Sign In to Save Profile'}
+                          </span>
                         </span>
-                      </span>
-                    </SakugaButton>
-                    <Link
-                      to={`/laptops/${activeHardware.laptopConfiguration.id}`}
-                      className="rounded-lg border border-[#c8a25a]/45 px-3 py-2 text-xs font-semibold text-[#e0bc72] hover:bg-[#171411]"
-                    >
-                      Open Gaming Overview →
-                    </Link>
-                  </div>
-                )
-              }
+                      </SakugaButton>
+                      <Link
+                        to={`/laptops/${activeHardware.laptopConfiguration.id}`}
+                        className="rounded-md border border-[#AA8950]/55 bg-[#203B2B] px-3 py-2 text-xs font-semibold text-[#FAF6EC] hover:border-[#E9A6B7]"
+                      >
+                        Open Gaming Overview →
+                      </Link>
+                    </div>
+                  )
+                }
+              />
+            </div>
+          )}
+
+          <div className="rounded-xl border border-[#AA8950]/45 bg-[#14231B] p-5 text-[#FAF6EC] shadow-xl">
+            <Tabs
+              activeTabId={activeTab}
+              onTabChange={setActiveTab}
+              tabs={[
+                {
+                  id: 'lookup',
+                  label: 'Exact Laptop Lookup',
+                  tamilLabel: 'Laptops',
+                  content: lookupTabContent,
+                },
+                {
+                  id: 'manual',
+                  label: 'Manual Config',
+                  tamilLabel: 'Manual',
+                  content: manualTabContent,
+                },
+                {
+                  id: 'catalog',
+                  label: 'CPU & GPU Catalog',
+                  tamilLabel: 'Catalog',
+                  content: catalogTabContent,
+                },
+                {
+                  id: 'profiles',
+                  label: `My Profiles${user ? ` (${profiles.length})` : ''}`,
+                  tamilLabel: 'Profiles',
+                  content: profilesTabContent,
+                },
+              ]}
             />
           </div>
-        )}
+        </div>
+      </section>
 
-        <Tabs
-          activeTabId={activeTab}
-          onTabChange={setActiveTab}
-          tabs={[
-            {
-              id: 'lookup',
-              label: 'Exact Laptop Lookup',
-              tamilLabel: 'Laptops',
-              content: lookupTabContent,
-            },
-            {
-              id: 'manual',
-              label: 'Manual Config',
-              tamilLabel: 'Manual',
-              content: manualTabContent,
-            },
-            {
-              id: 'catalog',
-              label: 'CPU & GPU Catalog',
-              tamilLabel: 'Catalog',
-              content: catalogTabContent,
-            },
-            {
-              id: 'profiles',
-              label: `My Profiles${user ? ` (${profiles.length})` : ''}`,
-              tamilLabel: 'Profiles',
-              content: profilesTabContent,
-            },
-          ]}
-        />
-      </div>
+      <BotanicalSectionDivider from="parchment" to="forest" flip />
     </PageShell>
   );
 }

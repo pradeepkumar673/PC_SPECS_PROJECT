@@ -9,6 +9,8 @@ test.describe('Step 11 Laptop Gaming Overview & Variant Comparison', () => {
     await expect(
       page.getByRole('heading', { name: /Laptop Gaming Overview & Variant Comparison/i })
     ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'PERFORMANCE OVERVIEW' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'COMPARE YOUR MACHINES.' })).toBeVisible();
 
     await expect(page.getByText('0 of 0 evaluated games').first()).toBeVisible();
     await expect(page.getByText(/Omitted from numerator & denominator/i)).toBeVisible();
