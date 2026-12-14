@@ -95,7 +95,7 @@ export function ComicActionBurst({
       </svg>
       <span
         style={{ color: palette.text, textShadow: '1.5px 1.5px 0 #211F1B' }}
-        className="font-display absolute text-center text-base leading-none font-bold tracking-wider uppercase sm:text-lg"
+        className="font-anime absolute text-center text-sm leading-none font-bold tracking-wider uppercase sm:text-base"
       >
         {label}
       </span>
@@ -154,7 +154,7 @@ export function MangaColorSwatchTag({ label = 'COLOR', className = '' }) {
  * Oversized hollow outlined manga background typography + sleek horizontal speed bars.
  */
 export function MangaBackdropTitle({ text, tone = 'dark', className = '' }) {
-  const strokeColor = tone === 'light' ? 'rgba(33, 31, 27, 0.14)' : 'rgba(170, 137, 80, 0.18)';
+  const fillColor = tone === 'light' ? 'rgba(33, 31, 27, 0.14)' : 'rgba(170, 137, 80, 0.24)';
   const barColor = tone === 'light' ? 'rgba(170, 137, 80, 0.22)' : 'rgba(250, 246, 236, 0.14)';
 
   return (
@@ -164,10 +164,9 @@ export function MangaBackdropTitle({ text, tone = 'dark', className = '' }) {
     >
       <div
         style={{
-          WebkitTextStroke: `2px ${strokeColor}`,
-          color: 'transparent',
+          color: fillColor,
         }}
-        className="font-display text-center text-[76px] leading-none font-bold tracking-[0.08em] whitespace-nowrap uppercase sm:text-[128px] lg:text-[176px]"
+        className="font-manga-outline text-center text-[72px] leading-none font-bold tracking-[0.06em] whitespace-nowrap uppercase sm:text-[122px] lg:text-[168px]"
       >
         {text}
       </div>

@@ -75,14 +75,14 @@ export const DESIGN_TOKENS = {
   ],
   typography: {
     display: {
-      family: 'Bangers / Shojumaru',
+      family: 'RocknRoll One / Reggae One / Rampart One',
       cssVar: '--font-display',
-      role: 'Bold comic & anime action display titles',
+      role: 'Crisp Japanese manga titles, SFX callouts & display headers',
     },
     sans: {
-      family: 'Comic Neue',
+      family: 'M PLUS 1p',
       cssVar: '--font-sans',
-      role: 'Manga dialogue lettering, specs & readable copy',
+      role: 'Clean manga UI lettering, hardware specs & readable prose',
     },
     numeric: {
       family: 'JetBrains Mono / Tabular Lining',

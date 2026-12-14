@@ -22,9 +22,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --font-sans:
-    'Comic Neue', 'Plus Jakarta Sans', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
-  --font-display: 'Bangers', 'Shojumaru', 'Noto Sans Tamil', Impact, sans-serif;
+  --font-sans: 'M PLUS 1p', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+  --font-display: 'RocknRoll One', 'Dela Gothic One', 'Noto Sans Tamil', sans-serif;
 }
 
 :root {
@@ -96,11 +95,11 @@
   --gip-blossom-pink: var(--color-blossom-pink);
   --gip-soft-petal: var(--color-soft-petal);
 
-  /* Typography Tokens — Comic & Anime Display + Manga Dialogue Lettering */
-  --font-display: 'Bangers', 'Shojumaru', 'Noto Sans Tamil', Impact, sans-serif;
-  --font-anime: 'Shojumaru', 'Bangers', sans-serif;
-  --font-sans:
-    'Comic Neue', 'Plus Jakarta Sans', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+  /* Typography Tokens — Japanese Manga Display + Clean Editorial UI */
+  --font-display: 'RocknRoll One', 'Dela Gothic One', 'Noto Sans Tamil', sans-serif;
+  --font-anime: 'Reggae One', 'RocknRoll One', sans-serif;
+  --font-manga-outline: 'Rampart One', 'Dela Gothic One', sans-serif;
+  --font-sans: 'M PLUS 1p', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
   --font-tamil: 'Noto Sans Tamil', 'Latha', 'Vijaya', sans-serif;
   --font-tamil-serif: 'Noto Sans Tamil', Georgia, serif;
   --font-numeric: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -142,12 +141,17 @@
   h3,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: 0.035em;
+    letter-spacing: 0.025em;
   }
 
   .font-anime {
     font-family: var(--font-anime);
     letter-spacing: 0.03em;
+  }
+
+  .font-manga-outline {
+    font-family: var(--font-manga-outline);
+    letter-spacing: 0.06em;
   }
 
   .font-tamil {
