@@ -64,7 +64,7 @@ function HeaderSakugaItem({ hint, align = 'center', disabled = false, children }
 
   useEffect(() => {
     if (!open || reducedMotion) return undefined;
-    cleanupFxRef.current = fireSakugaTooltipPop(bubbleRef.current, triggerWrapRef.current);
+    cleanupFxRef.current = fireSakugaTooltipPop(bubbleRef.current);
     return () => {
       cleanupFxRef.current?.();
       cleanupFxRef.current = null;

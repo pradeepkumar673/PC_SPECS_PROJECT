@@ -184,15 +184,11 @@ export function fireSakugaEffect(target, kind = 'primary') {
 }
 
 /**
- * Triggers the SakugaTooltip manga speech-bubble entrance FX (expanding ring + puffs + speed ticks + hollow sfx)
- * synchronized with header navigation tooltips on hover or focus.
+ * Triggers the SakugaTooltip manga speech-bubble entrance FX (puffs + speed ticks + hollow sfx)
+ * synchronized with header navigation tooltips on hover or focus without the hover ring.
  */
-export function fireSakugaTooltipPop(bubbleEl, triggerEl) {
-  if (
-    typeof window === 'undefined' ||
-    !triggerEl ||
-    typeof triggerEl.getBoundingClientRect !== 'function'
-  ) {
+export function fireSakugaTooltipPop(bubbleEl) {
+  if (typeof window === 'undefined') {
     return () => {};
   }
   syncSakugaTheme();
@@ -200,18 +196,6 @@ export function fireSakugaTooltipPop(bubbleEl, triggerEl) {
   if (!fx || fx.calm) return () => {};
 
   try {
-    const q = triggerEl.getBoundingClientRect();
-    const sx = window.scrollX || 0;
-    const sy = window.scrollY || 0;
-    if (q.width > 0 || q.height > 0) {
-      fx.ring?.(q.left + sx + q.width / 2, q.bottom + sy + 2, {
-        rx: Math.min(34, Math.max(18, q.width * 0.35)),
-        ry: 5,
-        life: 0.45,
-        w: 2.5,
-      });
-    }
-
     const timer = window.setTimeout(() => {
       if (!bubbleEl || typeof bubbleEl.getBoundingClientRect !== 'function') return;
       const c = bubbleEl.getBoundingClientRect();
