@@ -11,6 +11,7 @@ export default [
       '**/dist/**',
       '**/build/**',
       '**/coverage/**',
+      'client/src/vendor/**',
       'playwright-report/**',
       'test-results/**',
     ],

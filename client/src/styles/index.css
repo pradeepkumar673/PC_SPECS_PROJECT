@@ -2,4 +2,104 @@
 
 :root {
   color-scheme: dark;
+
+  /* Ink-wash RPG palette */
+  --gip-ink-black: #12100e;
+  --gip-charcoal: #1b1814;
+  --gip-panel: #231f1a;
+  --gip-parchment: #f2e8d2;
+  --gip-parchment-muted: #cbbda2;
+  --gip-stone: #8f8574;
+  --gip-gold: #c8a25a;
+  --gip-gold-bright: #e0bc72;
+  --gip-vermilion: #b83a2d;
+  --gip-jade: #4f8f69;
+  --gip-amber: #c98b32;
+
+  /* Typography */
+  --font-display: 'Cinzel', 'Noto Serif Tamil', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+  --font-tamil: 'Noto Sans Tamil', 'Latha', 'Vijaya', sans-serif;
+  --font-tamil-serif: 'Noto Serif Tamil', 'Noto Sans Tamil', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Sakuga VFX theme overrides (ink-wash RPG palette) */
+  --sk-card: #f2e8d2;
+  --sk-ink: #171411;
+  --sk-dim: #6b6152;
+  --sk-soft: #c8a25a;
+  --sk-pri: #c8a25a;
+  --sk-pri-ink: #171411;
+  --sk-acc: #b83a2d;
+  --sk-track: #d9ceb4;
+  --sk-r: 10px;
+  --sk-bw: 2.5px;
+  --sk-sh: 4px 5px 0 rgba(200, 162, 90, 0.42);
+  --sk-on-pri: #171411;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: hidden;
+    font-family: var(--font-sans);
+    background-color: var(--gip-ink-black);
+    color: var(--gip-parchment);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-tamil {
+    font-family: var(--font-tamil);
+  }
+
+  .font-tamil-serif {
+    font-family: var(--font-tamil-serif);
+  }
+
+  .font-mono-spec {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--gip-gold-bright);
+    outline-offset: 2px;
+  }
+}
+
+.ink-wash-surface {
+  background-color: var(--gip-charcoal);
+  background-image:
+    radial-gradient(circle at 15% 18%, rgba(200, 162, 90, 0.08), transparent 46%),
+    radial-gradient(circle at 85% 82%, rgba(184, 58, 45, 0.06), transparent 44%);
+}
+
+.parchment-card {
+  background-color: var(--gip-parchment);
+  color: #171411;
+  border: 1.5px solid rgba(138, 107, 50, 0.45);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+}
+
+.rpg-panel-border {
+  border: 1px solid rgba(200, 162, 90, 0.32);
+  box-shadow:
+    inset 0 0 0 1px rgba(200, 162, 90, 0.08),
+    0 12px 28px -12px rgba(0, 0, 0, 0.72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

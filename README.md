@@ -2,7 +2,7 @@
 
 A responsive gaming hardware intelligence platform for evaluating exact laptop configurations against PC games, producing transparent component-level compatibility assessments, benchmark-backed FPS ranges, and game-specific graphics recommendations.
 
-> **Current Stage**: Step 04 of 15 — Backend REST APIs, Zod Validation, Cookie JWT Auth, CSRF & OpenAPI.
+> **Current Stage**: Step 05 of 15 — Visual Design System & Tamil Anime/RPG Foundation (`/design-system`).
 
 ## Documentation
 

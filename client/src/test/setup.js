@@ -1,1 +1,31 @@
 import '@testing-library/jest-dom';
+
+if (typeof HTMLCanvasElement !== 'undefined') {
+  HTMLCanvasElement.prototype.getContext = function getContextMock() {
+    return {
+      clearRect: () => {},
+      fillRect: () => {},
+      fillText: () => {},
+      beginPath: () => {},
+      moveTo: () => {},
+      lineTo: () => {},
+      bezierCurveTo: () => {},
+      quadraticCurveTo: () => {},
+      arc: () => {},
+      closePath: () => {},
+      fill: () => {},
+      stroke: () => {},
+      save: () => {},
+      restore: () => {},
+      translate: () => {},
+      rotate: () => {},
+      setTransform: () => {},
+      clip: () => {},
+      drawImage: () => {},
+      createRadialGradient: () => ({
+        addColorStop: () => {},
+      }),
+      createPattern: () => null,
+    };
+  };
+}
