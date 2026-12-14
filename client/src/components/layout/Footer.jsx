@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { GitBranch, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 import heroForestSanctuaryUrl from '../../assets/botanical/hero-forest-sanctuary.svg';
 import { BotanicalFooterBranches } from '../botanical/BotanicalFooterBranches.jsx';
+import { InteractiveFooterGrass } from '../botanical/InteractiveFooterGrass.jsx';
 import { FallingPetals } from '../fx/FallingPetals.jsx';
 import { useToast } from '../ui/toastContext.js';
 import { SlideToDetonate } from '../evil-buttons/slide-to-detonate.jsx';
@@ -16,6 +17,7 @@ const PLATFORM_CONTACT_EMAIL = 'pradeepcastleofficial@gmail.com';
  * atmospheric woodland lighting, SlideToDetonate sanctuary fuse, and SocialPreviewDock.
  */
 export function Footer() {
+  const footerRef = useRef(null);
   const { showToast } = useToast();
   const [surgeCount, setSurgeCount] = useState(0);
   const [surgeActive, setSurgeActive] = useState(false);
@@ -45,8 +47,9 @@ export function Footer() {
 
   return (
     <footer
+      ref={footerRef}
       data-prompt8-footer-slot="container"
-      className="relative mt-0 border-t border-[#AA8950]/40 bg-[#14231B] pt-32 pb-12 text-xs text-[#C9D2C4] sm:pt-36"
+      className="relative mt-0 border-t border-[#AA8950]/40 bg-[#14231B] pt-32 pb-28 text-xs text-[#C9D2C4] sm:pt-36 sm:pb-32"
     >
       {/* Clipped atmospheric backdrop & botanical branches so SocialPreviewDock's hover card is never clipped */}
       <div
@@ -68,6 +71,7 @@ export function Footer() {
           }}
         />
         <BotanicalFooterBranches />
+        <InteractiveFooterGrass containerRef={footerRef} />
         {surgeActive && <FallingPetals petalCount={28} showHalo testId="footer-petal-surge" />}
       </div>
 

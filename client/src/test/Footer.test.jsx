@@ -32,6 +32,8 @@ describe('Prompt 8 Final Footer (Botanical Branches, SlideToDetonate & SocialPre
     const footer = screen.getByRole('contentinfo');
     expect(footer).toHaveAttribute('data-prompt8-footer-slot', 'container');
     expect(screen.getByTestId('botanical-footer-branches')).toBeInTheDocument();
+    expect(screen.getByTestId('footer-interactive-grass')).toBeInTheDocument();
+    expect(screen.getByTestId('footer-interactive-grass')).toHaveClass('pointer-events-none');
 
     expect(screen.getByText('Gaming Intelligence Platform')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Games' })).toHaveAttribute('href', '/games');
