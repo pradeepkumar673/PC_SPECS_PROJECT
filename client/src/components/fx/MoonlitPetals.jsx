@@ -24,10 +24,10 @@ function supportsOriginKitScene() {
  */
 export function MoonlitPetals({
   className = '',
-  petalCount = 160,
+  petalCount = 150,
   direction = 'right',
   blossomColor = '#E9A6B7',
-  background = 'rgba(20, 35, 27, 0.16)',
+  background = 'rgba(20, 35, 27, 0.08)',
 }) {
   const reducedMotion = usePrefersReducedMotion();
   const canRenderOriginKit = useMemo(() => supportsOriginKitScene(), []);
@@ -57,18 +57,20 @@ export function MoonlitPetals({
         direction={direction}
         petals={petalCount}
         wind={34}
-        glow={66}
+        glow={16}
         speed={reducedMotion ? 0 : 95}
         scale={100}
         advanced={{
           branchColor: '#2E261F',
           petalColor: '#F4C8D2',
+          highlight: 72,
+          crownReach: 100,
           hazeColor: '#203B2B',
-          hazeOpacity: 36,
-          grain: 4,
-          vignette: 24,
-          haloSize: 112,
-          bokehOpacity: 85,
+          hazeOpacity: 28,
+          grain: 3,
+          vignette: 22,
+          haloSize: 48,
+          bokehOpacity: 72,
           bokehSize: 8,
           hover: 55,
         }}

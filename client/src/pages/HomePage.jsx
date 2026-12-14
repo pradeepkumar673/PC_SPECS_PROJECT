@@ -167,6 +167,19 @@ export function HomePage() {
           className="absolute bottom-24 left-8 z-[5] hidden h-7 w-7 lg:block"
         />
         <MoonlitPetals />
+        {/* Smooth left-to-right blur & Dark Forest mist transition over canopy edge */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[2] backdrop-blur-[3px]"
+          style={{
+            maskImage:
+              'linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 38%, rgba(0,0,0,0) 68%)',
+            WebkitMaskImage:
+              'linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 38%, rgba(0,0,0,0) 68%)',
+            background:
+              'linear-gradient(90deg, rgba(20,35,27,0.92) 0%, rgba(20,35,27,0.72) 40%, rgba(20,35,27,0) 70%)',
+          }}
+        />
         <BotanicalHeroBranches />
         <MangaCloudBand position="bottom" surface="forest" className="z-[6] opacity-90" />
 
