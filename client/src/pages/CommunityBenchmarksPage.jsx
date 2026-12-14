@@ -25,6 +25,7 @@ import { TAMIL_LABELS } from '../theme/tamilCopy.js';
 import { PageShell } from '../components/layout/PageShell.jsx';
 import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
+import { Breadcrumbs } from '../components/ui/Breadcrumbs.jsx';
 import { Tabs } from '../components/ui/Tabs.jsx';
 import { Loading } from '../components/ui/Loading.jsx';
 import { ErrorState } from '../components/ui/ErrorState.jsx';
@@ -897,6 +898,10 @@ export function CommunityBenchmarksPage() {
     <PageShell>
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <header className="mb-8">
+          <Breadcrumbs
+            className="mb-3"
+            items={[{ label: 'Home', to: '/' }, { label: 'Performance & Benchmarks' }]}
+          />
           <p className="text-xs font-semibold tracking-wider text-[#c8a25a] uppercase">
             Community Telemetry Contributions
           </p>

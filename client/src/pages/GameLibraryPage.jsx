@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { fetchGames } from '../api/games.js';
 import { TAMIL_LABELS } from '../theme/tamilCopy.js';
 import { PageShell } from '../components/layout/PageShell.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
+import { Breadcrumbs } from '../components/ui/Breadcrumbs.jsx';
+import { Button } from '../components/ui/Button.jsx';
 import { GameCard } from '../components/ui/GameCard.jsx';
+import { SearchInput } from '../components/ui/Input.jsx';
+import { Pagination } from '../components/ui/Pagination.jsx';
 import { Select } from '../components/ui/Select.jsx';
 import { Loading } from '../components/ui/Loading.jsx';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
@@ -137,7 +140,11 @@ export function GameLibraryPage() {
           <Badge variant="gold">
             <span className="font-tamil">{TAMIL_LABELS.nav.games.ta} • Catalog</span>
           </Badge>
-          <h1 className="font-display mt-3 text-3xl font-bold text-[#f2e8d2]">Game Library</h1>
+          <Breadcrumbs
+            className="mb-3"
+            items={[{ label: 'Home', to: '/' }, { label: 'Game Library' }]}
+          />
+          <h1 className="font-display text-3xl font-bold text-[#FAF6EC]">Game Library</h1>
           <p className="mt-2 max-w-2xl text-sm text-[#cbbda2]">
             Browse verified PC titles and development fixtures with source-backed minimum and
             recommended system requirements.
@@ -150,27 +157,19 @@ export function GameLibraryPage() {
         >
           <div className="grid gap-4 lg:grid-cols-12 lg:items-end">
             <form onSubmit={handleSearchSubmit} className="lg:col-span-6">
-              <label
-                htmlFor="library-search-input"
-                className="mb-1.5 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
-              >
-                Search Title, Developer, or Publisher
-              </label>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <div className="relative flex-1">
-                  <Search
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#c8a25a]"
-                  />
-                  <input
-                    id="library-search-input"
-                    type="search"
-                    value={searchInput}
-                    onChange={(e) => setDraftSearch(e.target.value)}
-                    placeholder="Filter games…"
-                    className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] py-2.5 pr-3 pl-9 text-sm text-[#f2e8d2] placeholder:text-[#8f8574]"
-                  />
-                </div>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                <SearchInput
+                  id="library-search-input"
+                  label="Search Title, Developer, or Publisher"
+                  value={searchInput}
+                  onChange={(e) => setDraftSearch(e.target.value)}
+                  onClear={() => {
+                    setDraftSearch('');
+                    updateQueryParams({ search: '', page: 1 });
+                  }}
+                  placeholder="Filter games…"
+                  className="flex-1"
+                />
                 <SakugaButton type="submit">Search</SakugaButton>
               </div>
             </form>
@@ -201,13 +200,9 @@ export function GameLibraryPage() {
               {genre ? ` in ${genre}` : ''}
             </span>
             {(search || genre || sort !== 'title_asc' || page > 1) && (
-              <button
-                type="button"
-                onClick={handleClearFilters}
-                className="font-semibold text-[#e0bc72] hover:underline"
-              >
+              <Button variant="text" size="sm" onClick={handleClearFilters}>
                 Clear All Filters
-              </button>
+              </Button>
             )}
           </div>
         </section>
@@ -230,13 +225,9 @@ export function GameLibraryPage() {
             description="No catalog records matched your current search or genre filter."
             action={
               (search || genre) && (
-                <button
-                  type="button"
-                  onClick={handleClearFilters}
-                  className="rounded border border-[#c8a25a]/60 bg-[#231f1a] px-4 py-2 text-xs font-semibold text-[#f2e8d2] hover:border-[#e0bc72]"
-                >
+                <Button variant="outline" size="sm" onClick={handleClearFilters}>
                   Reset Search Filters
-                </button>
+                </Button>
               )
             }
           />
@@ -252,42 +243,27 @@ export function GameLibraryPage() {
                   slug={game.slug}
                   coverUrl={game.coverUrl}
                   developer={game.developer}
+                  releaseDate={game.releaseDate}
                   genres={game.genres}
                   hasRequirements={game.hasRequirements}
+                  requirementsSummary={game.requirementsSummary}
+                  benchmarkCount={game.benchmarkCount}
                   verificationStatus={game.verificationStatus}
                 />
               ))}
             </div>
 
             {pagination.totalPages > 1 && (
-              <nav
-                aria-label="Catalog pagination"
-                className="mt-8 flex items-center justify-center gap-3"
-              >
-                <button
-                  type="button"
-                  disabled={pagination.page <= 1}
-                  onClick={() => updateQueryParams({ page: pagination.page - 1 })}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#c8a25a]/40 bg-[#1b1814] px-3 py-2 text-xs font-semibold text-[#f2e8d2] transition hover:border-[#e0bc72] disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  <span>Previous</span>
-                </button>
-
-                <span className="font-mono-spec text-xs text-[#cbbda2]">
+              <div className="mt-8 flex flex-col items-center gap-3">
+                <span className="font-numeric text-xs text-[#C9D2C4]">
                   Page {pagination.page} of {pagination.totalPages}
                 </span>
-
-                <button
-                  type="button"
-                  disabled={pagination.page >= pagination.totalPages}
-                  onClick={() => updateQueryParams({ page: pagination.page + 1 })}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#c8a25a]/40 bg-[#1b1814] px-3 py-2 text-xs font-semibold text-[#f2e8d2] transition hover:border-[#e0bc72] disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <span>Next</span>
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </nav>
+                <Pagination
+                  page={pagination.page}
+                  totalPages={pagination.totalPages}
+                  onPageChange={(nextPage) => updateQueryParams({ page: nextPage })}
+                />
+              </div>
             )}
           </>
         )}

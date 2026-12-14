@@ -7,6 +7,9 @@ import { useHardwareStore } from '../store/useHardwareStore.js';
 import { TAMIL_LABELS } from '../theme/tamilCopy.js';
 import { PageShell } from '../components/layout/PageShell.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
+import { Breadcrumbs } from '../components/ui/Breadcrumbs.jsx';
+import { Button, IconButton } from '../components/ui/Button.jsx';
+import { Input, SearchInput } from '../components/ui/Input.jsx';
 import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
 import { Tabs } from '../components/ui/Tabs.jsx';
 import { Select } from '../components/ui/Select.jsx';
@@ -201,26 +204,17 @@ export function HardwarePage() {
           className="grid gap-4 lg:grid-cols-12 lg:items-end"
         >
           <div className="lg:col-span-6">
-            <label
-              htmlFor="laptop-sku-search"
-              className="mb-1.5 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
-            >
-              Search Manufacturer, Family, or Exact Model Code
-            </label>
-            <div className="relative">
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#c8a25a]"
-              />
-              <input
-                id="laptop-sku-search"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="e.g. Legion 5 or SAMPLE-82Y90001US…"
-                className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] py-2.5 pr-3 pl-9 text-sm text-[#f2e8d2]"
-              />
-            </div>
+            <SearchInput
+              id="laptop-sku-search"
+              label="Search Manufacturer, Family, or Exact Model Code"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onClear={() => {
+                setQuery('');
+                runLaptopSearch('', manufacturer);
+              }}
+              placeholder="e.g. Legion 5 or SAMPLE-82Y90001US…"
+            />
           </div>
 
           <div className="lg:col-span-3">
@@ -433,20 +427,21 @@ export function HardwarePage() {
                           }}
                           className="flex flex-1 items-center gap-2"
                         >
-                          <input
-                            type="text"
+                          <Input
                             aria-label="Edit profile name"
                             value={editingNameValue}
                             onChange={(e) => setEditingNameValue(e.target.value)}
-                            className="flex-1 rounded border border-[#c8a25a]/50 bg-[#12100e] px-2 py-1 text-xs text-[#f2e8d2]"
+                            className="flex-1"
+                            inputClassName="!py-1.5 text-xs"
                           />
-                          <button
+                          <Button
                             type="submit"
+                            variant="outline"
+                            size="sm"
                             aria-label="Save profile name"
-                            className="rounded border border-[#c8a25a] px-2 py-1 text-xs text-[#e0bc72]"
                           >
                             Save
-                          </button>
+                          </Button>
                         </form>
                       ) : (
                         <div>
@@ -465,25 +460,23 @@ export function HardwarePage() {
                       )}
 
                       <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          aria-label={`Rename ${profile.name}`}
+                        <IconButton
+                          icon={Edit3}
+                          label={`Rename ${profile.name}`}
+                          variant="outline"
+                          size="sm"
                           onClick={() => {
                             setEditingProfileId(profile.id);
                             setEditingNameValue(profile.name);
                           }}
-                          className="rounded border border-[#c8a25a]/30 p-1.5 text-[#cbbda2] hover:border-[#e0bc72]"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Delete ${profile.name}`}
+                        />
+                        <IconButton
+                          icon={Trash2}
+                          label={`Delete ${profile.name}`}
+                          variant="destructive"
+                          size="sm"
                           onClick={() => handleDeleteProfile(profile.id)}
-                          className="rounded border border-[#b83a2d]/50 p-1.5 text-[#ee8b7e] hover:bg-[#b83a2d]/20"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        />
                       </div>
                     </div>
 
@@ -494,17 +487,17 @@ export function HardwarePage() {
                     </p>
 
                     <div className="mt-3">
-                      <button
-                        type="button"
+                      <Button
+                        size="sm"
+                        variant={isActive ? 'primary' : 'outline'}
+                        leftIcon={Check}
                         onClick={() => {
                           selectProfile(profile);
                           showToast(`Selected "${profile.name}"`);
                         }}
-                        className="inline-flex items-center gap-1 rounded border border-[#c8a25a]/50 px-2.5 py-1 text-xs font-semibold text-[#e0bc72] hover:bg-[#c8a25a]/15"
                       >
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{isActive ? 'Selected' : 'Select Profile'}</span>
-                      </button>
+                        {isActive ? 'Selected' : 'Select Profile'}
+                      </Button>
                     </div>
                   </div>
                 );
@@ -520,8 +513,12 @@ export function HardwarePage() {
     <PageShell>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <header className="mb-8 border-b border-[#c8a25a]/25 pb-6">
+          <Breadcrumbs
+            className="mb-3"
+            items={[{ label: 'Home', to: '/' }, { label: 'Hardware Studio' }]}
+          />
           <Badge variant="gold">
-            <span className="font-tamil">{TAMIL_LABELS.nav.hardware.ta} • Step 07</span>
+            <span>{TAMIL_LABELS.nav.hardware.ta} • Step 07</span>
           </Badge>
           <h1 className="font-display mt-3 text-3xl font-bold text-[#f2e8d2]">
             Hardware Catalog &amp; Exact Laptop Identification
@@ -541,13 +538,13 @@ export function HardwarePage() {
                 activeHardware.laptopConfiguration && (
                   <div className="flex flex-wrap items-center gap-3">
                     {user && (
-                      <input
+                      <Input
                         type="text"
                         aria-label="Profile name to save"
                         value={customProfileName}
                         onChange={(e) => setCustomProfileName(e.target.value)}
                         placeholder="Profile name…"
-                        className="rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-xs text-[#f2e8d2]"
+                        inputClassName="!py-2 text-xs"
                       />
                     )}
                     <SakugaButton disabled={savingProfile} onClick={handleSaveActiveExactProfile}>

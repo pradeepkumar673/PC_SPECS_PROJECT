@@ -74,7 +74,9 @@ export function Tabs({
             >
               {tab.tamilLabel && (
                 <span
-                  className={`font-tamil mr-1.5 text-xs ${isSelected ? 'text-[#A94C36]' : 'text-[#AA8950]'}`}
+                  className={`mr-1.5 text-[10px] font-semibold tracking-wider uppercase ${
+                    isSelected ? 'text-[#A94C36]' : 'text-[#AA8950]'
+                  }`}
                 >
                   {tab.tamilLabel}
                 </span>

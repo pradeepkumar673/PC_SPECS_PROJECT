@@ -7,6 +7,7 @@ import { PageShell } from '../components/layout/PageShell.jsx';
 import { AuthPanel } from '../components/auth/AuthPanel.jsx';
 import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
+import { Breadcrumbs } from '../components/ui/Breadcrumbs.jsx';
 import { SakugaButton } from '../components/ui/SakugaButton.jsx';
 import { useToast } from '../components/ui/toastContext.js';
 
@@ -34,6 +35,7 @@ export function AccountPage() {
   return (
     <PageShell>
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
+        <Breadcrumbs className="mb-4" items={[{ label: 'Home', to: '/' }, { label: 'Account' }]} />
         {user ? (
           <RPGStatPanel
             title={user.displayName}

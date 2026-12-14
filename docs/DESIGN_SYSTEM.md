@@ -41,7 +41,7 @@ _(Legacy `--gip-*` CSS variables remain mapped as aliases so all existing pages 
 
 - **Layout & Editorial Navigation**: `Navbar` (transparent hero overlay + scrolled forest frosted bar, 6 top-level routes, inline header search, profile/sign-in action, keyboard-accessible mobile drawer), `Footer`, `PageShell`
 - **Botanical**: `BotanicalHeroBranches`, `BlossomCanopy`, `BotanicalFooterBranches`, `BotanicalSectionDivider`, `BotanicalDivider`, `BotanicalBranch`, `CherryBlossomCluster`, `CherryBlossomFlower`, `CherryBlossomBud`, `FallingPetals`
-- **Buttons & Inputs**: `Button`, `IconButton`, `SakugaButton`, `Input`, `SearchInput`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Toggle`, `SakugaSlider`
-- **Cards, Panels & Telemetry**: `GameCard`, `HardwareCard`, `HardwareStat`, `PerformancePanel`, `RPGStatPanel`, `DataTable`, `FantasyChart`, `Badge`, `StatusIndicator`
-- **Overlays & Feedback**: `Tabs`, `Pagination`, `Tooltip`, `Dialog`, `ToastProvider`/`useToast`, `Loading`, `Skeleton`, `EmptyState`, `ErrorState`, `ErrorBoundary`
+- **Buttons & Inputs**: `Button` (Primary, Secondary, Outline, Text, Destructive, Loading, Disabled), `IconButton`, `SakugaButton`, `Input`, `PasswordInput`, `NumberInput`, `SearchInput`, `Textarea`, `Select`, `MultiSelect`, `DropdownMenu`, `Checkbox`, `RadioGroup`, `Toggle`, `RangeSlider`, `SakugaSlider`
+- **Navigation & Overlays**: `Breadcrumbs`, `Tabs`, `Pagination`, `Alert`, `Tooltip`, `Dialog`, `ToastProvider`/`useToast`, `Loading`, `Skeleton`, `EmptyState`, `ErrorState`, `ErrorBoundary`
+- **Cards, Panels & Telemetry**: `GameCard`, `HardwareCard`, `HardwareStat`, `HardwareSpecRow`, `PerformancePanel`, `RPGStatPanel`, `DataTable`, `FantasyChart`, `ProgressBar`, `CompatibilityBadge`, `FpsDisplay`, `Badge`, `StatusIndicator`
 - **Interactive Gallery Route**: `/design-system` ([DesignSystemPage.jsx](../client/src/pages/DesignSystemPage.jsx))

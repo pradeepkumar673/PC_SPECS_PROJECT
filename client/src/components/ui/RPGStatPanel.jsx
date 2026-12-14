@@ -34,7 +34,7 @@ export function RPGStatPanel({
           <div>
             {tamilLabel && (
               <p
-                className={`font-tamil text-xs font-medium ${
+                className={`text-[11px] font-semibold tracking-widest uppercase ${
                   isLight ? 'text-[#A94C36]' : 'text-[#E9A6B7]'
                 }`}
               >

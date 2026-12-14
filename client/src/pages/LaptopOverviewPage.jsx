@@ -25,7 +25,9 @@ import { useHardwareStore } from '../store/useHardwareStore.js';
 import { TAMIL_LABELS } from '../theme/tamilCopy.js';
 import { PageShell } from '../components/layout/PageShell.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
+import { Breadcrumbs } from '../components/ui/Breadcrumbs.jsx';
 import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
+import { Select } from '../components/ui/Select.jsx';
 import { Loading } from '../components/ui/Loading.jsx';
 import { ErrorState } from '../components/ui/ErrorState.jsx';
 
@@ -240,132 +242,94 @@ export function LaptopOverviewPage() {
           badge={<Badge variant="gold">Disclosed Catalog Only</Badge>}
           className="mb-8"
         >
+          <Breadcrumbs
+            className="mb-4"
+            items={[{ label: 'Home', to: '/' }, { label: 'Laptop Overview & Compare' }]}
+          />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <div className="lg:col-span-2">
-              <label
-                htmlFor="overview-laptop-select"
-                className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
-              >
-                Laptop SKU
-              </label>
-              <select
+              <Select
                 id="overview-laptop-select"
+                label="Laptop SKU"
                 value={resolvedLaptopId}
-                onChange={(e) => handleSelectLaptop(e.target.value)}
-                className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
-              >
-                {catalogLaptops.map((cfg) => (
-                  <option key={cfg.id} value={cfg.id}>
-                    {cfg.exactModelCode} — {cfg.gpu?.model} (
-                    {cfg.gpuTgpW ? `${cfg.gpuTgpW}W` : 'TGP Unknown'})
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => handleSelectLaptop(val)}
+                options={catalogLaptops.map((cfg) => ({
+                  value: cfg.id,
+                  label: `${cfg.exactModelCode} — ${cfg.gpu?.model} (${
+                    cfg.gpuTgpW ? `${cfg.gpuTgpW}W` : 'TGP Unknown'
+                  })`,
+                }))}
+              />
             </div>
 
-            <div>
-              <label
-                htmlFor="overview-target-fps"
-                className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
-              >
-                Target FPS
-              </label>
-              <select
-                id="overview-target-fps"
-                value={targetFps}
-                onChange={(e) => setTargetFps(e.target.value)}
-                className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
-              >
-                <option value="30">30 FPS</option>
-                <option value="60">60 FPS</option>
-                <option value="90">90 FPS</option>
-                <option value="120">120 FPS</option>
-              </select>
-            </div>
+            <Select
+              id="overview-target-fps"
+              label="Target FPS"
+              value={targetFps}
+              onChange={(val) => setTargetFps(val)}
+              options={[
+                { value: '30', label: '30 FPS' },
+                { value: '60', label: '60 FPS' },
+                { value: '90', label: '90 FPS' },
+                { value: '120', label: '120 FPS' },
+              ]}
+            />
 
-            <div>
-              <label
-                htmlFor="overview-policy"
-                className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
-              >
-                Playable Policy
-              </label>
-              <select
-                id="overview-policy"
-                value={policy}
-                onChange={(e) => setPolicy(e.target.value)}
-                className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
-              >
-                <option value="strict_target">Strict Target FPS</option>
-                <option value="include_compromises">Include Preset Compromises</option>
-              </select>
-            </div>
+            <Select
+              id="overview-policy"
+              label="Playable Policy"
+              value={policy}
+              onChange={(val) => setPolicy(val)}
+              options={[
+                { value: 'strict_target', label: 'Strict Target FPS' },
+                { value: 'include_compromises', label: 'Include Preset Compromises' },
+              ]}
+            />
 
-            <div>
-              <label
-                htmlFor="overview-genre"
-                className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
-              >
-                Genre Filter
-              </label>
-              <select
-                id="overview-genre"
-                value={genre}
-                onChange={(e) => setGenre(e.target.value)}
-                className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
-              >
-                <option value="">All Catalog Genres</option>
-                {(overview?.catalogScope?.availableGenres || []).map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Select
+              id="overview-genre"
+              label="Genre Filter"
+              value={genre}
+              onChange={(val) => setGenre(val)}
+              options={[
+                { value: '', label: 'All Catalog Genres' },
+                ...(overview?.catalogScope?.availableGenres || []).map((g) => ({
+                  value: g,
+                  label: g,
+                })),
+              ]}
+            />
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <label
-                htmlFor="overview-resolution"
-                className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
-              >
-                Resolution
-              </label>
-              <select
-                id="overview-resolution"
-                value={resolution}
-                onChange={(e) => setResolution(e.target.value)}
-                className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-xs text-[#f2e8d2]"
-              >
-                <option value="">
-                  Laptop Native ({overview?.laptop?.displayResolution || '1920x1080'})
-                </option>
-                <option value="1920x1080">1920x1080</option>
-                <option value="2560x1440">2560x1440</option>
-                <option value="3840x2160">3840x2160</option>
-              </select>
-            </div>
+            <Select
+              id="overview-resolution"
+              label="Resolution"
+              value={resolution}
+              onChange={(val) => setResolution(val)}
+              options={[
+                {
+                  value: '',
+                  label: `Laptop Native (${overview?.laptop?.displayResolution || '1920x1080'})`,
+                },
+                { value: '1920x1080', label: '1920x1080' },
+                { value: '2560x1440', label: '2560x1440' },
+                { value: '3840x2160', label: '3840x2160' },
+              ]}
+            />
 
-            <div>
-              <label
-                htmlFor="overview-preset"
-                className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
-              >
-                Baseline Preset
-              </label>
-              <select
-                id="overview-preset"
-                value={preset}
-                onChange={(e) => setPreset(e.target.value)}
-                className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-xs text-[#f2e8d2]"
-              >
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-                <option value="Ultra">Ultra</option>
-              </select>
-            </div>
+            <Select
+              id="overview-preset"
+              label="Baseline Preset"
+              value={preset}
+              onChange={(val) => setPreset(val)}
+              options={[
+                { value: 'Low', label: 'Low' },
+                { value: 'Medium', label: 'Medium' },
+                { value: 'High', label: 'High' },
+                { value: 'Ultra', label: 'Ultra' },
+              ]}
+            />
           </div>
         </RPGStatPanel>
 

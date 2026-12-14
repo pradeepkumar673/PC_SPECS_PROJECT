@@ -4,23 +4,34 @@ import { DESIGN_TOKENS } from '../theme/tokens.js';
 import { TAMIL_LABELS } from '../theme/tamilCopy.js';
 import { PageShell } from '../components/layout/PageShell.jsx';
 import {
+  Alert,
   Badge,
+  Breadcrumbs,
   Button,
   Checkbox,
+  CompatibilityBadge,
   DataTable,
   Dialog,
+  DropdownMenu,
   EmptyState,
   ErrorState,
   FantasyChart,
+  FpsDisplay,
   GameCard,
   HardwareCard,
+  HardwareSpecRow,
   HardwareStat,
   IconButton,
   Input,
   Loading,
+  MultiSelect,
+  NumberInput,
   Pagination,
+  PasswordInput,
   PerformancePanel,
+  ProgressBar,
   RadioGroup,
+  RangeSlider,
   RPGStatPanel,
   SakugaButton,
   SakugaSlider,
@@ -90,11 +101,15 @@ const SAMPLE_TABLE_ROWS = [
 
 export function DesignSystemPage() {
   const [resolution, setResolution] = useState('1920x1080');
+  const [selectedTags, setSelectedTags] = useState(['dx12', 'dlss']);
   const [targetFps, setTargetFps] = useState(60);
   const [includeTgpWarning, setIncludeTgpWarning] = useState(true);
   const [priorityMode, setPriorityMode] = useState('balanced');
   const [searchTerm, setSearchTerm] = useState('');
   const [notesInput, setNotesInput] = useState('');
+  const [demoSecret, setDemoSecret] = useState('SakuraCodex8');
+  const [demoTgp, setDemoTgp] = useState(115);
+  const [showAlertBanner, setShowAlertBanner] = useState(true);
   const [pageNumber, setPageNumber] = useState(1);
   const [lastDialogResult, setLastDialogResult] = useState('None');
   const confirmBtnRef = useRef(null);
@@ -112,15 +127,16 @@ export function DesignSystemPage() {
             tamilLabel="Interactive Controls"
           >
             <div className="space-y-5">
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <Button onClick={() => showToast('Primary woodland action executed')}>
                   Primary Action
                 </Button>
-                <Button variant="secondary" onClick={() => showToast('Secondary forest action')}>
+                <Button variant="secondary" onClick={() => showToast('Secondary parchment action')}>
                   Secondary
                 </Button>
-                <Button variant="parchment">Parchment</Button>
-                <Button variant="danger">Alert</Button>
+                <Button variant="outline">Outline</Button>
+                <Button variant="text">Text Action</Button>
+                <Button variant="destructive">Destructive</Button>
                 <Button loading>Evaluating</Button>
                 <Button disabled>Disabled</Button>
                 <IconButton
@@ -130,22 +146,39 @@ export function DesignSystemPage() {
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 border-t border-[#AA8950]/20 pt-4">
-                <SakugaButton
-                  ref={confirmBtnRef}
-                  onClick={() => {
-                    confirmBtnRef.current?.done();
-                    showToast('Evaluation parameters updated!');
-                  }}
-                >
-                  Run Evaluation
-                </SakugaButton>
-                <SakugaButton
-                  variant="secondary"
-                  onClick={() => showToast('Secondary impact triggered')}
-                >
-                  Reset Specs
-                </SakugaButton>
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#AA8950]/20 pt-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <SakugaButton
+                    ref={confirmBtnRef}
+                    onClick={() => {
+                      confirmBtnRef.current?.done();
+                      showToast('Evaluation parameters updated!');
+                    }}
+                  >
+                    Run Evaluation
+                  </SakugaButton>
+                  <SakugaButton
+                    variant="secondary"
+                    onClick={() => showToast('Secondary impact triggered')}
+                  >
+                    Reset Specs
+                  </SakugaButton>
+                </div>
+                <DropdownMenu
+                  label="Telemetry Actions"
+                  items={[
+                    {
+                      label: 'Export Markdown Summary',
+                      onSelect: () => showToast('Summary copied'),
+                    },
+                    { label: 'Compare Variants', to: '/overview' },
+                    {
+                      label: 'Reset Local Filters',
+                      destructive: true,
+                      onSelect: () => setSearchTerm(''),
+                    },
+                  ]}
+                />
               </div>
 
               <SearchInput
@@ -156,13 +189,41 @@ export function DesignSystemPage() {
                 placeholder="Search laptop SKU or title…"
               />
 
-              <Input
-                label="Rig Notes Input"
-                value={notesInput}
-                onChange={(e) => setNotesInput(e.target.value)}
-                placeholder="e.g. Balanced thermal mode, 24C ambient"
-                hint="Uses tabular numerals and high-contrast pink focus rings."
-              />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input
+                  label="Rig Notes Input"
+                  value={notesInput}
+                  onChange={(e) => setNotesInput(e.target.value)}
+                  placeholder="e.g. Balanced thermal mode, 24C ambient"
+                  hint="Focus triggers blossom highlight."
+                />
+                <NumberInput
+                  label="GPU TGP Limit (W)"
+                  value={demoTgp}
+                  onChange={(e) => setDemoTgp(Number(e.target.value))}
+                  min={25}
+                  max={175}
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <PasswordInput
+                  label="Token / Credential Field"
+                  value={demoSecret}
+                  onChange={(e) => setDemoSecret(e.target.value)}
+                />
+                <MultiSelect
+                  label="Supported Features"
+                  value={selectedTags}
+                  onChange={setSelectedTags}
+                  options={[
+                    { value: 'dx12', label: 'DirectX 12' },
+                    { value: 'dlss', label: 'DLSS 3' },
+                    { value: 'fsr', label: 'AMD FSR' },
+                    { value: 'vrr', label: 'VRR Panel' },
+                  ]}
+                />
+              </div>
 
               <Select
                 label="Target Display Resolution"
@@ -192,6 +253,16 @@ export function DesignSystemPage() {
                     </button>
                   </Tooltip>
                 </div>
+                <RangeSlider
+                  label="Target Frame Rate (Standard Range)"
+                  min={30}
+                  max={165}
+                  step={5}
+                  unit=" FPS"
+                  value={targetFps}
+                  onChange={(val) => setTargetFps(val)}
+                  className="mb-3"
+                />
                 <SakugaSlider
                   label="Target Frame Rate"
                   min={30}
@@ -202,6 +273,24 @@ export function DesignSystemPage() {
                   onChange={(val) => setTargetFps(val)}
                 />
               </div>
+
+              <Breadcrumbs
+                items={[
+                  { label: 'Home', to: '/' },
+                  { label: 'Codex', to: '/design-system' },
+                  { label: 'Interactive Controls' },
+                ]}
+              />
+
+              {showAlertBanner && (
+                <Alert
+                  variant="info"
+                  title="Evidence Discipline Active"
+                  onDismiss={() => setShowAlertBanner(false)}
+                >
+                  Synthetic FPS extrapolation is disabled unless verified community runs exist.
+                </Alert>
+              )}
 
               <Checkbox
                 id="gallery-tgp-checkbox"
@@ -326,6 +415,21 @@ export function DesignSystemPage() {
                   subvalue="DDR5-5600"
                   icon={HardDrive}
                 />
+              </div>
+
+              <div className="mt-4 space-y-2 border-t border-[#AA8950]/20 pt-3">
+                <CompatibilityBadge status="recommended" />
+                <FpsDisplay
+                  averageFps={null}
+                  resolution="1920x1080"
+                  confidenceLabel="Zero-fabrication unknown state"
+                />
+                <HardwareSpecRow
+                  label="Memory Channel"
+                  value="Dual-Channel DDR5"
+                  subvalue="5600 MT/s"
+                />
+                <ProgressBar label="Catalog Verification" value={76} tone="moss" />
               </div>
 
               <div className="mt-4 flex flex-wrap gap-2">

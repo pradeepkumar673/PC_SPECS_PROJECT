@@ -15,17 +15,28 @@ import {
 } from '../components/botanical/index.js';
 import { Navbar } from '../components/layout/Navbar.jsx';
 import {
+  Alert,
+  Breadcrumbs,
   Button,
   Checkbox,
+  CompatibilityBadge,
   DataTable,
+  DropdownMenu,
+  FpsDisplay,
   GameCard,
   HardwareCard,
+  HardwareSpecRow,
   HardwareStat,
   IconButton,
   Input,
+  MultiSelect,
+  NumberInput,
   Pagination,
+  PasswordInput,
   PerformancePanel,
+  ProgressBar,
   RadioGroup,
+  RangeSlider,
   SearchInput,
   StatusIndicator,
   Tabs,
@@ -246,5 +257,100 @@ describe('Global Botanical Fantasy Component System', () => {
     expect(screen.getByText('Botanical Fantasy Gaming Design System')).toBeInTheDocument();
     expect(screen.getByText('Tamil Ink-Wash RPG Design System')).toBeInTheDocument();
     expect(screen.getByText(/Tamil Matrix Rain Canvas Scope/i)).toBeInTheDocument();
+  });
+
+  it('supports all 8 Button variants/states, PasswordInput toggle, NumberInput, MultiSelect & RangeSlider', () => {
+    const onMultiChange = vi.fn();
+    const onRangeChange = vi.fn();
+    render(
+      <div>
+        <Button variant="primary">Primary</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="outline">Outline</Button>
+        <Button variant="text">Text</Button>
+        <Button variant="destructive">Delete</Button>
+        <Button loading>Loading</Button>
+        <Button disabled>Disabled</Button>
+        <IconButton icon={Sparkles} label="Sparkle Icon" />
+        <PasswordInput label="Secret Pass" />
+        <NumberInput label="Power Limit" value={115} onChange={() => {}} error="Invalid TGP" />
+        <MultiSelect
+          label="Features"
+          value={['dx12']}
+          onChange={onMultiChange}
+          options={[
+            { value: 'dx12', label: 'DirectX 12' },
+            { value: 'dlss', label: 'DLSS 3' },
+          ]}
+        />
+        <RangeSlider label="FPS Cap" min={30} max={165} value={60} onChange={onRangeChange} />
+      </div>
+    );
+
+    expect(screen.getByRole('button', { name: 'Primary' })).toHaveClass('bg-[#203B2B]');
+    expect(screen.getByRole('button', { name: 'Loading' })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('button', { name: 'Disabled' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Sparkle Icon' })).toBeInTheDocument();
+
+    const passInput = screen.getByLabelText('Secret Pass');
+    expect(passInput).toHaveAttribute('type', 'password');
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal characters' }));
+    expect(passInput).toHaveAttribute('type', 'text');
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Invalid TGP');
+
+    fireEvent.click(screen.getByRole('button', { name: /Features/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'DLSS 3' }));
+    expect(onMultiChange).toHaveBeenCalledWith(['dx12', 'dlss']);
+
+    fireEvent.change(screen.getByLabelText('FPS Cap'), { target: { value: '120' } });
+    expect(onRangeChange).toHaveBeenCalledWith(120);
+  });
+
+  it('supports DropdownMenu keyboard/Escape, Breadcrumbs, Alert dismiss, ProgressBar & TelemetryPrimitives', () => {
+    const onSelectItem = vi.fn();
+    const onDismiss = vi.fn();
+    render(
+      <MemoryRouter>
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Catalog' }]} />
+        <DropdownMenu
+          label="Tools"
+          items={[
+            { label: 'Export', onSelect: onSelectItem },
+            { label: 'Compare', to: '/overview' },
+          ]}
+        />
+        <Alert variant="warning" title="Caution" onDismiss={onDismiss}>
+          Unknown GPU TGP.
+        </Alert>
+        <ProgressBar label="Coverage" value={64} tone="moss" />
+        <CompatibilityBadge status="recommended" />
+        <FpsDisplay averageFps={null} resolution="1080p" />
+        <HardwareSpecRow label="VRAM" value="8 GB" />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument();
+    expect(screen.getByText('Catalog')).toHaveAttribute('aria-current', 'page');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Export' }));
+    expect(onSelectItem).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss alert' }));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+
+    expect(screen.getByRole('progressbar', { name: 'Coverage' })).toHaveAttribute(
+      'aria-valuenow',
+      '64'
+    );
+    expect(screen.getByText('Meets Recommended')).toBeInTheDocument();
+    expect(screen.getByText('Unavailable')).toBeInTheDocument();
+    expect(screen.getByText('8 GB')).toBeInTheDocument();
   });
 });

@@ -15,6 +15,7 @@ import { fetchGameBySlug, fetchGameRequirements } from '../api/games.js';
 import { TAMIL_LABELS } from '../theme/tamilCopy.js';
 import { PageShell } from '../components/layout/PageShell.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
+import { Breadcrumbs } from '../components/ui/Breadcrumbs.jsx';
 import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
 import { HardwareStat } from '../components/ui/HardwareStat.jsx';
 import { Loading } from '../components/ui/Loading.jsx';
@@ -107,7 +108,14 @@ export function GameDetailPage() {
   return (
     <PageShell>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mb-6">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <Breadcrumbs
+            items={[
+              { label: 'Home', to: '/' },
+              { label: 'Games', to: '/games' },
+              { label: game?.title || 'Game Detail' },
+            ]}
+          />
           <Link
             to="/games"
             className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#e0bc72] uppercase hover:underline"

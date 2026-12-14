@@ -16,7 +16,12 @@ import {
 import { fetchCompatibilityEvaluation } from '../api/evaluations.js';
 import { TAMIL_LABELS } from '../theme/tamilCopy.js';
 import { PageShell } from '../components/layout/PageShell.jsx';
+import { Alert } from '../components/ui/Alert.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
+import { Breadcrumbs } from '../components/ui/Breadcrumbs.jsx';
+import { Button, IconButton } from '../components/ui/Button.jsx';
+import { Textarea } from '../components/ui/Input.jsx';
+import { Select } from '../components/ui/Select.jsx';
 import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
 import { Loading } from '../components/ui/Loading.jsx';
 import { ErrorState } from '../components/ui/ErrorState.jsx';
@@ -136,23 +141,35 @@ export function CompatibilityResultPage() {
     <PageShell>
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          {evaluation?.game?.slug ? (
-            <Link
-              to={`/games/${evaluation.game.slug}`}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#e0bc72] uppercase hover:underline"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Back to {evaluation.game.title}</span>
-            </Link>
-          ) : (
-            <Link
-              to="/games"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#e0bc72] uppercase hover:underline"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Back to Game Library</span>
-            </Link>
-          )}
+          <div className="flex flex-wrap items-center gap-4">
+            <Breadcrumbs
+              items={[
+                { label: 'Home', to: '/' },
+                { label: 'Games', to: '/games' },
+                ...(evaluation?.game?.slug
+                  ? [{ label: evaluation.game.title, to: `/games/${evaluation.game.slug}` }]
+                  : []),
+                { label: 'Compatibility Result' },
+              ]}
+            />
+            {evaluation?.game?.slug ? (
+              <Link
+                to={`/games/${evaluation.game.slug}`}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#e0bc72] uppercase hover:underline"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Back to {evaluation.game.title}</span>
+              </Link>
+            ) : (
+              <Link
+                to="/games"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#e0bc72] uppercase hover:underline"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Back to Game Library</span>
+              </Link>
+            )}
+          </div>
 
           <Link
             to="/hardware"
@@ -448,69 +465,54 @@ export function CompatibilityResultPage() {
                     Generate a reproducible provenance correction bundle or adjust your manual rig.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  aria-label="Close correction dialog"
+                <IconButton
+                  icon={X}
+                  label="Close correction dialog"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setReportOpen(false)}
-                  className="rounded border border-[#c8a25a]/30 p-1 text-[#cbbda2] hover:text-[#f2e8d2]"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
+                />
               </div>
 
               <form onSubmit={handleCopyCorrectionReport} className="mt-4 space-y-4">
-                <div>
-                  <label
-                    htmlFor="correction-issue-type"
-                    className="mb-1 block text-xs font-semibold text-[#cbbda2] uppercase"
-                  >
-                    Issue Category
-                  </label>
-                  <select
-                    id="correction-issue-type"
-                    value={issueType}
-                    onChange={(e) => setIssueType(e.target.value)}
-                    className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
-                  >
-                    <option value="cpu_gpu_equivalence">Unknown CPU / GPU equivalence</option>
-                    <option value="outdated_requirements">
-                      Outdated official game requirements
-                    </option>
-                    <option value="wrong_laptop_sku_specs">
-                      Incorrect laptop TGP / RAM / VRAM
-                    </option>
-                    <option value="broken_source_link">Broken or inaccurate source link</option>
-                  </select>
-                </div>
+                <Select
+                  id="correction-issue-type"
+                  label="Issue Category"
+                  value={issueType}
+                  onChange={setIssueType}
+                  options={[
+                    { value: 'cpu_gpu_equivalence', label: 'Unknown CPU / GPU equivalence' },
+                    {
+                      value: 'outdated_requirements',
+                      label: 'Outdated official game requirements',
+                    },
+                    {
+                      value: 'wrong_laptop_sku_specs',
+                      label: 'Incorrect laptop TGP / RAM / VRAM',
+                    },
+                    { value: 'broken_source_link', label: 'Broken or inaccurate source link' },
+                  ]}
+                />
 
-                <div>
-                  <label
-                    htmlFor="correction-notes"
-                    className="mb-1 block text-xs font-semibold text-[#cbbda2] uppercase"
-                  >
-                    Verified Source URL or Hardware Details
-                  </label>
-                  <textarea
-                    id="correction-notes"
-                    rows={3}
-                    value={issueNotes}
-                    onChange={(e) => setIssueNotes(e.target.value)}
-                    placeholder="Provide vendor spec URL or exact laptop SKU configuration notes…"
-                    className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-xs text-[#f2e8d2]"
-                  />
-                </div>
+                <Textarea
+                  id="correction-notes"
+                  label="Verified Source URL or Hardware Details"
+                  rows={3}
+                  value={issueNotes}
+                  onChange={(e) => setIssueNotes(e.target.value)}
+                  placeholder="Provide vendor spec URL or exact laptop SKU configuration notes…"
+                />
 
                 {reportCopied && (
-                  <div
-                    role="status"
-                    className="flex items-center gap-2 rounded-lg border border-[#4f8f69]/55 bg-[#4f8f69]/15 p-2.5 text-xs text-[#92d6ad]"
-                  >
-                    <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      Correction report payload prepared and copied (Evaluation ID: {evaluation.id}
-                      ).
+                  <Alert variant="success">
+                    <span className="inline-flex items-center gap-1.5">
+                      <ClipboardCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        Correction report payload prepared and copied (Evaluation ID:{' '}
+                        {evaluation.id}).
+                      </span>
                     </span>
-                  </div>
+                  </Alert>
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
@@ -521,19 +523,12 @@ export function CompatibilityResultPage() {
                     Edit Hardware Specs Manually →
                   </Link>
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setReportOpen(false)}
-                      className="rounded-lg border border-[#c8a25a]/35 px-3 py-1.5 text-xs text-[#cbbda2] hover:text-[#f2e8d2]"
-                    >
+                    <Button variant="outline" size="sm" onClick={() => setReportOpen(false)}>
                       Close
-                    </button>
-                    <button
-                      type="submit"
-                      className="rounded-lg border border-[#c8a25a] bg-[#f2e8d2] px-3.5 py-1.5 text-xs font-bold text-[#171411] hover:bg-[#e0bc72]"
-                    >
+                    </Button>
+                    <Button type="submit" variant="secondary" size="sm">
                       Generate Correction Bundle
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </form>
