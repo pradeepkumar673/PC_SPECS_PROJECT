@@ -2,7 +2,7 @@
 
 A responsive gaming hardware intelligence platform for evaluating exact laptop configurations against PC games, producing transparent component-level compatibility assessments, benchmark-backed FPS ranges, and game-specific graphics recommendations.
 
-> **Current Stage**: Step 05 of 15 — Visual Design System & Tamil Anime/RPG Foundation (`/design-system`).
+> **Current Stage**: Step 06 of 15 — Public Homepage, Game Library (`/games`), and Game Detail (`/games/:slug`).
 
 ## Documentation
 

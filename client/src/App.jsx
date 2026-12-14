@@ -1,6 +1,8 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ToastProvider } from './components/ui/Toast.jsx';
-import { HomePreviewPage } from './pages/HomePreviewPage.jsx';
+import { HomePage } from './pages/HomePage.jsx';
+import { GameLibraryPage } from './pages/GameLibraryPage.jsx';
+import { GameDetailPage } from './pages/GameDetailPage.jsx';
 import { DesignSystemPage } from './pages/DesignSystemPage.jsx';
 
 export function App() {
@@ -8,9 +10,11 @@ export function App() {
     <BrowserRouter>
       <ToastProvider>
         <Routes>
-          <Route path="/" element={<HomePreviewPage />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/games" element={<GameLibraryPage />} />
+          <Route path="/games/:slug" element={<GameDetailPage />} />
           <Route path="/design-system" element={<DesignSystemPage />} />
-          <Route path="*" element={<HomePreviewPage />} />
+          <Route path="*" element={<HomePage />} />
         </Routes>
       </ToastProvider>
     </BrowserRouter>

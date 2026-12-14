@@ -1,11 +1,12 @@
+import { useState } from 'react';
 import { Gamepad2, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from './Badge.jsx';
 
 /**
  * Collectible RPG-styled GameCard.
- * Displays artwork fallback cleanly and NEVER displays a fake compatibility badge
- * unless an explicit evaluation result prop is provided.
+ * Displays artwork fallback cleanly (including on image load failure) and NEVER
+ * displays a compatibility badge until an actual evaluation result prop is supplied.
  */
 export function GameCard({
   title,
@@ -19,16 +20,19 @@ export function GameCard({
   actionTo,
   actionLabel = 'Inspect Specs',
 }) {
+  const [brokenCoverUrl, setBrokenCoverUrl] = useState(null);
   const targetUrl = actionTo || `/games/${slug}`;
+  const showImage = Boolean(coverUrl) && brokenCoverUrl !== coverUrl;
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-[#c8a25a]/35 bg-[#1b1814] shadow-lg transition hover:border-[#e0bc72]/70">
       <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#c8a25a]/25 bg-[#12100e]">
-        {coverUrl ? (
+        {showImage ? (
           <img
             src={coverUrl}
             alt={`${title} cover artwork`}
             loading="lazy"
+            onError={() => setBrokenCoverUrl(coverUrl)}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
           />
         ) : (

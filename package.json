@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm --workspace=server run test && npm --workspace=client run test",
+    "test:e2e": "playwright test",
     "db:generate": "npm --workspace=server run db:generate",
     "db:migrate": "npm --workspace=server run db:migrate",
     "db:migrate:deploy": "npm --workspace=server run db:migrate:deploy",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
+    "@playwright/test": "1.66.0",
     "concurrently": "^9.2.1",
     "eslint": "^9.39.4",
     "eslint-config-prettier": "^10.1.8",

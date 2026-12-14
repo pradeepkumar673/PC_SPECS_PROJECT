@@ -5,6 +5,7 @@ import { TAMIL_LABELS } from '../../theme/tamilCopy.js';
 
 const NAV_ITEMS = [
   { to: '/', label: TAMIL_LABELS.nav.home.en, ta: TAMIL_LABELS.nav.home.ta, end: true },
+  { to: '/games', label: TAMIL_LABELS.nav.games.en, ta: TAMIL_LABELS.nav.games.ta, end: false },
   {
     to: '/design-system',
     label: TAMIL_LABELS.nav.designSystem.en,
