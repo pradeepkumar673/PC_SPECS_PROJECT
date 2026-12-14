@@ -1,6 +1,7 @@
 # System Architecture — Gaming Intelligence Platform
 
 ## 1. Architectural Overview
+
 The project is structured as an npm workspace monorepo separating the browser client (`client/`) and REST API server (`server/`), supported by project documentation (`docs/`) and CI automation (`.github/workflows/ci.yml`).
 
 ```
@@ -21,21 +22,23 @@ The project is structured as an npm workspace monorepo separating the browser cl
 ```
 
 ## 2. Finalized Technical Baseline
-| Layer | Technology | Purpose | Introduced In |
-| :--- | :--- | :--- | :--- |
-| Frontend | React 19 + Vite + JavaScript + Tailwind CSS v4 | Responsive UI | Step 01 |
-| Routing & State | React Router + Zustand | Multi-page navigation & modest client state | Step 01 (wired Step 05+) |
-| Forms & Validation | React Hook Form + Zod | Client-side validated forms | Step 01 (wired Step 07+) |
-| Charts | Recharts | FPS distribution & capability charts | Step 09 / 11 |
-| UI Effects | OriginKit (`moonlit-petals`, `ascii-rain`), Sakuga VFX | Controlled hero/analysis visual identity | Step 05 / 06 |
-| Backend | Node.js + Express 5 | REST API and domain engines | Step 01 |
-| Database | PostgreSQL + Prisma | Normalized relational persistence & migrations | Step 02 |
-| Authentication | JWT (`httpOnly` cookies) + `bcrypt` | User accounts, saved profiles, moderation | Step 04 |
-| Testing | Vitest + Supertest + Playwright | Unit, API integration, and E2E tests | Step 01 (Playwright Step 13) |
-| Hosting | Vercel (client), Render (API), Neon/Managed PostgreSQL | Production deployment | Step 14 |
-| Caching | In-process memory cache initially | Avoid premature Redis complexity | Step 04 / 13 |
+
+| Layer              | Technology                                             | Purpose                                        | Introduced In                |
+| :----------------- | :----------------------------------------------------- | :--------------------------------------------- | :--------------------------- |
+| Frontend           | React 19 + Vite + JavaScript + Tailwind CSS v4         | Responsive UI                                  | Step 01                      |
+| Routing & State    | React Router + Zustand                                 | Multi-page navigation & modest client state    | Step 01 (wired Step 05+)     |
+| Forms & Validation | React Hook Form + Zod                                  | Client-side validated forms                    | Step 01 (wired Step 07+)     |
+| Charts             | Recharts                                               | FPS distribution & capability charts           | Step 09 / 11                 |
+| UI Effects         | OriginKit (`moonlit-petals`, `ascii-rain`), Sakuga VFX | Controlled hero/analysis visual identity       | Step 05 / 06                 |
+| Backend            | Node.js + Express 5                                    | REST API and domain engines                    | Step 01                      |
+| Database           | PostgreSQL + Prisma                                    | Normalized relational persistence & migrations | Step 02                      |
+| Authentication     | JWT (`httpOnly` cookies) + `bcrypt`                    | User accounts, saved profiles, moderation      | Step 04                      |
+| Testing            | Vitest + Supertest + Playwright                        | Unit, API integration, and E2E tests           | Step 01 (Playwright Step 13) |
+| Hosting            | Vercel (client), Render (API), Neon/Managed PostgreSQL | Production deployment                          | Step 14                      |
+| Caching            | In-process memory cache initially                      | Avoid premature Redis complexity               | Step 04 / 13                 |
 
 ## 3. Target Monorepo Folder Structure
+
 ```text
 PC_SPECS_PROJECT/
 ├── .github/
@@ -87,6 +90,7 @@ PC_SPECS_PROJECT/
 ```
 
 ## 4. Environment & Security Boundaries
+
 - Secrets (`DATABASE_URL`, `JWT_SECRET`) live exclusively in local `.env` files (gitignored) or platform secret stores.
 - Server startup verifies expected environment variables and reports missing variables by name only — never printing secret values.
 - Step 01 intentionally defers Prisma/PostgreSQL connection enforcement until Step 02 introduces the schema and migrations, allowing `GET /api/health` and CI checks to run cleanly during Step 01.
