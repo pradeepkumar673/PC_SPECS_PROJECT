@@ -10,6 +10,16 @@ import { Toggle } from '../ui/Toggle.jsx';
 import { SakugaSlider } from '../ui/SakugaSlider.jsx';
 import { SakugaButton } from '../ui/SakugaButton.jsx';
 
+const CORE_GRAPHICS_CATEGORIES = [
+  { label: 'Texture Quality', match: ['texture'] },
+  { label: 'Shadow Quality', match: ['shadow'] },
+  { label: 'Anti-Aliasing', match: ['anti_alias', 'antialias', 'aa'] },
+  { label: 'Ambient Occlusion', match: ['ambient_occlusion', 'ao', 'ssao', 'hbao'] },
+  { label: 'View Distance', match: ['view_distance', 'draw_distance', 'lod'] },
+  { label: 'Upscaling', match: ['upscal', 'dlss', 'fsr', 'xess'] },
+  { label: 'Ray Tracing', match: ['ray_trac', 'rtx', 'rt_'] },
+];
+
 export function SettingsRecommendationPanel({ game }) {
   const activeHardware = useHardwareStore((s) => s.activeHardware);
 
@@ -404,6 +414,35 @@ export function SettingsRecommendationPanel({ game }) {
                 </div>
               );
             })}
+          </div>
+
+          {/* Standard 7-Setting Coverage Summary (from verified recommendations; never fabricated) */}
+          <div className="rounded-xl border border-[#AA8950]/30 bg-[#14231B]/90 p-4 text-xs">
+            <h4 className="font-display text-sm font-semibold text-[#FAF6EC]">
+              Graphics Pipeline Coverage Summary
+            </h4>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {CORE_GRAPHICS_CATEGORIES.map((cat) => {
+                const matched = (result.recommendations || []).find((rec) =>
+                  cat.match.some(
+                    (token) =>
+                      rec.settingKey?.toLowerCase().includes(token) ||
+                      rec.displayName?.toLowerCase().includes(token.replace('_', ' '))
+                  )
+                );
+                return (
+                  <div
+                    key={cat.label}
+                    className="rounded-lg border border-[#AA8950]/25 bg-[#203B2B]/65 px-3 py-2"
+                  >
+                    <div className="text-[11px] font-semibold text-[#C9D2C4]">{cat.label}</div>
+                    <div className="font-numeric mt-0.5 font-semibold text-[#F4C8D2]">
+                      {matched ? matched.recommendedValue : 'Catalog rule pending'}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           {result.excludedUnsupportedTechnologies?.length > 0 && (

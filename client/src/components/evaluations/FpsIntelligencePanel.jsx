@@ -22,18 +22,18 @@ import { SakugaButton } from '../ui/SakugaButton.jsx';
 const METHOD_META = {
   direct_benchmark: {
     label: 'Measured (Direct Benchmark)',
-    badgeVariant: 'jade',
-    barColor: '#4f8f69',
+    badgeVariant: 'moss',
+    barColor: '#718A5D',
   },
   interpolation: {
     label: 'Estimated (Interpolation)',
     badgeVariant: 'gold',
-    barColor: '#c8a25a',
+    barColor: '#AA8950',
   },
   model_estimate: {
     label: 'Estimated (Calibrated Model)',
     badgeVariant: 'vermilion',
-    barColor: '#e0bc72',
+    barColor: '#E9A6B7',
   },
   unavailable: {
     label: 'Unavailable (Insufficient Evidence)',
@@ -414,15 +414,15 @@ export function FpsIntelligencePanel({ game }) {
               <div className="h-60 w-full min-w-0">
                 <ResponsiveContainer width="100%" height={240} minWidth={0}>
                   <BarChart data={chartRows} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
-                    <CartesianGrid stroke="#c8a25a" strokeOpacity={0.12} strokeDasharray="3 3" />
-                    <XAxis dataKey="label" stroke="#cbbda2" fontSize={12} />
-                    <YAxis stroke="#cbbda2" fontSize={12} unit=" FPS" />
+                    <CartesianGrid stroke="#AA8950" strokeOpacity={0.14} strokeDasharray="3 3" />
+                    <XAxis dataKey="label" stroke="#C9D2C4" fontSize={12} />
+                    <YAxis stroke="#C9D2C4" fontSize={12} unit=" FPS" />
                     <Tooltip content={renderChartTooltip} />
                     <ReferenceLine
                       y={Number(targetFps)}
-                      stroke="#ee8b7e"
+                      stroke="#E9A6B7"
                       strokeDasharray="4 4"
-                      label={{ value: `${targetFps} FPS Target`, fill: '#ee8b7e', fontSize: 11 }}
+                      label={{ value: `${targetFps} FPS Target`, fill: '#F4C8D2', fontSize: 11 }}
                     />
                     <Bar dataKey="chartFps" radius={[4, 4, 0, 0]}>
                       {chartRows.map((entry) => {
@@ -433,6 +433,40 @@ export function FpsIntelligencePanel({ game }) {
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
+              </div>
+
+              {/* Dual Resolution (1080p/1440p/4K) + Preset (Low/Med/High/Ultra) Breakdown Strips */}
+              <div className="mt-5 grid gap-4 border-t border-[#AA8950]/20 pt-4 md:grid-cols-2">
+                <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3">
+                  <p className="text-[11px] font-semibold tracking-wider text-[#E9A6B7] uppercase">
+                    Resolution Matrix (1080p / 1440p / 4K)
+                  </p>
+                  <div className="mt-2 space-y-1.5 text-xs">
+                    {(result?.matrix?.byResolution || []).map((r) => (
+                      <div key={r.label} className="flex items-center justify-between gap-2">
+                        <span className="text-[#C9D2C4]">{r.label}</span>
+                        <span className="font-numeric font-semibold text-[#FAF6EC]">
+                          {r.averageFps !== null ? `${r.averageFps} FPS` : 'No data'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3">
+                  <p className="text-[11px] font-semibold tracking-wider text-[#AA8950] uppercase">
+                    Preset Scaling (Low / Medium / High / Ultra)
+                  </p>
+                  <div className="mt-2 space-y-1.5 text-xs">
+                    {(result?.matrix?.byPreset || []).map((p) => (
+                      <div key={p.label} className="flex items-center justify-between gap-2">
+                        <span className="text-[#C9D2C4]">{p.label}</span>
+                        <span className="font-numeric font-semibold text-[#FAF6EC]">
+                          {p.averageFps !== null ? `${p.averageFps} FPS` : 'No data'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           ) : (

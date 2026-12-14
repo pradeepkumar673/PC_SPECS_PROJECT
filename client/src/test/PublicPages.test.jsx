@@ -186,6 +186,8 @@ describe('GameDetailPage requirements distinction & broken image handling', () =
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(hardwareApi, 'searchLaptops').mockResolvedValue({ data: [] });
+    vi.spyOn(hardwareApi, 'searchCpus').mockResolvedValue({ data: [] });
+    vi.spyOn(hardwareApi, 'searchGpus').mockResolvedValue({ data: [] });
   });
 
   it('distinguishes empty requirements list from null requirement subfields', async () => {
@@ -267,9 +269,68 @@ describe('GameDetailPage requirements distinction & broken image handling', () =
     );
 
     await waitFor(() => {
-      expect(screen.getByText('4-core CPU')).toBeInTheDocument();
-      expect(screen.getByText('Not disclosed')).toBeInTheDocument();
-      expect(screen.getByText('50 GB')).toBeInTheDocument();
+      expect(screen.getAllByText('4-core CPU').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('Not disclosed').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('50 GB').length).toBeGreaterThanOrEqual(1);
     });
+
+    expect(screen.getByRole('heading', { name: 'SELECT YOUR HARDWARE' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Requirements Comparison' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'CAN YOUR MACHINE RUN THIS WORLD?' })
+    ).toBeInTheDocument();
+  });
+
+  it('allows applying custom CPU, GPU, VRAM & RAM selectors cleanly on GameDetailPage', async () => {
+    vi.spyOn(hardwareApi, 'searchCpus').mockResolvedValue({
+      data: [{ id: 'cpu-1', vendor: 'AMD', model: 'Ryzen 7 7840HS' }],
+    });
+    vi.spyOn(hardwareApi, 'searchGpus').mockResolvedValue({
+      data: [
+        {
+          id: 'gpu-1',
+          vendor: 'NVIDIA',
+          model: 'RTX 4060 Laptop',
+          vramGb: 8,
+          deviceClass: 'laptop',
+        },
+      ],
+    });
+    vi.spyOn(gamesApi, 'fetchGameBySlug').mockResolvedValue({
+      id: 'g-custom',
+      title: 'Woodland Quest',
+      slug: 'woodland-quest',
+      developer: 'Briar Studio',
+      publisher: 'Canopy Pub',
+      genres: ['RPG'],
+      verificationStatus: 'verified',
+      benchmarkCount: 0,
+      source: { name: 'STEAM' },
+    });
+    vi.spyOn(gamesApi, 'fetchGameRequirements').mockResolvedValue({
+      game: { id: 'g-custom', title: 'Woodland Quest' },
+      requirements: [],
+      notice: 'Official baseline notice.',
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/games/woodland-quest']}>
+        <Routes>
+          <Route path="/games/:slug" element={<GameDetailPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('option', { name: /Ryzen 7 7840HS/i })).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText('VRAM'), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText('RAM'), { target: { value: '32' } });
+    fireEvent.click(screen.getByRole('button', { name: /Apply Custom CPU \/ GPU \/ RAM/i }));
+
+    expect(screen.getByText(/Active Machine Bound/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/12 GB/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/32 GB/i).length).toBeGreaterThanOrEqual(1);
   });
 });

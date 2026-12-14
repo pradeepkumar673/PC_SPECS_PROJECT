@@ -78,6 +78,11 @@ test.describe('Public navigation: Home -> Game Library -> Game Detail & Design S
     await expect(
       page.getByRole('heading', { name: 'Official PC System Requirements' })
     ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'SELECT YOUR HARDWARE' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Requirements Comparison' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'CAN YOUR MACHINE RUN THIS WORLD?' })
+    ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Minimum Requirements' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Recommended Requirements' })).toBeVisible();
 
