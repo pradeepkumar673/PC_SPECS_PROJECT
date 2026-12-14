@@ -2,26 +2,40 @@ import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 
 const BLOSSOM_PETAL_COLORS = [
-  'rgba(233, 166, 183, 0.74)', // Blossom Pink #E9A6B7
-  'rgba(244, 200, 210, 0.8)', // Soft Petal #F4C8D2
-  'rgba(250, 246, 236, 0.56)', // Warm Ivory highlight #FAF6EC
+  'rgba(244, 200, 210, 0.88)', // Soft Petal #F4C8D2
+  'rgba(233, 166, 183, 0.84)', // Blossom Pink #E9A6B7
+  'rgba(250, 246, 236, 0.68)', // Warm Ivory sheen #FAF6EC
 ];
 
 const DENSITY_MAP = {
-  subtle: 10,
-  medium: 22,
-  lush: 34,
+  subtle: 18,
+  medium: 36,
+  lush: 58,
 };
 
-function drawSakuraPetal(ctx, x, y, size, angle, color) {
+function drawSakuraPetal(ctx, x, y, size, angle, face, color, hasGlow) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
+  if (hasGlow && typeof ctx.ellipse === 'function') {
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size * 1.45, Math.max(size * 0.45, size * 1.15 * face), 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 0.6 + 0.4 * face;
   ctx.fillStyle = color;
   ctx.beginPath();
-  ctx.moveTo(0, -size * 0.9);
-  ctx.bezierCurveTo(size * 0.85, -size * 0.55, size * 0.78, size * 0.65, 0, size);
-  ctx.bezierCurveTo(-size * 0.78, size * 0.65, -size * 0.85, -size * 0.55, 0, -size * 0.9);
+  ctx.moveTo(0, -size * 0.92);
+  if (typeof ctx.bezierCurveTo === 'function') {
+    ctx.bezierCurveTo(size * 0.88, -size * 0.55, size * 0.78, size * 0.65, 0, size);
+    ctx.bezierCurveTo(-size * 0.78, size * 0.65, -size * 0.88, -size * 0.55, 0, -size * 0.92);
+  } else {
+    ctx.lineTo(size * 0.6, 0);
+    ctx.lineTo(0, size);
+    ctx.lineTo(-size * 0.6, 0);
+  }
   ctx.fill();
   ctx.restore();
 }
@@ -53,17 +67,21 @@ export function FallingPetals({
     let width = 0;
     let height = 0;
 
-    const petals = Array.from({ length: count }, (_, index) => ({
-      x: ((index * 137) % 100) / 100,
-      y: ((index * 73) % 100) / 100,
-      size: 4.5 + (index % 5) * 1.35,
-      speedY: 0.14 + (index % 4) * 0.08,
-      speedX: 0.07 + (index % 3) * 0.05,
-      phase: index * 0.8,
-      rot: index * 0.45,
-      rotSpeed: (index % 2 === 0 ? 1 : -1) * (0.008 + (index % 3) * 0.004),
-      color: BLOSSOM_PETAL_COLORS[index % BLOSSOM_PETAL_COLORS.length],
-    }));
+    const petals = Array.from({ length: count }, (_, index) => {
+      const z = 0.25 + ((index * 19) % 100) / 133;
+      return {
+        x: ((index * 137) % 100) / 100,
+        y: ((index * 73) % 100) / 100,
+        z,
+        size: 3.2 + z * 4.4,
+        speedY: 0.26 + z * 0.42,
+        speedX: -0.09 - z * 0.08,
+        phase: index * 0.8,
+        spin: index * 0.45,
+        spinSpeed: (index % 2 === 0 ? 1 : -1) * (0.018 + (index % 4) * 0.008),
+        color: BLOSSOM_PETAL_COLORS[index % BLOSSOM_PETAL_COLORS.length],
+      };
+    });
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
@@ -78,7 +96,7 @@ export function FallingPetals({
     function renderFrame(timeMs, animate) {
       ctx.clearRect(0, 0, width, height);
 
-      if (showHalo) {
+      if (showHalo && typeof ctx.createRadialGradient === 'function') {
         const moonX = width * 0.82;
         const moonY = height * 0.24;
         const halo = ctx.createRadialGradient(
@@ -100,14 +118,25 @@ export function FallingPetals({
       const t = timeMs / 1000;
       for (const petal of petals) {
         if (animate) {
-          petal.y += (petal.speedY * 0.35) / Math.max(180, height);
+          petal.y += (petal.speedY * 0.55) / Math.max(180, height);
           petal.x +=
-            (petal.speedX * 0.25 + Math.sin(t + petal.phase) * 0.14) / Math.max(320, width);
-          petal.rot += petal.rotSpeed;
+            (petal.speedX * 0.3 + Math.sin(t * 1.4 + petal.phase) * 0.24) / Math.max(320, width);
+          petal.spin += petal.spinSpeed;
           if (petal.y > 1.06) petal.y = -0.05;
+          if (petal.x < -0.06) petal.x = 1.05;
           if (petal.x > 1.06) petal.x = -0.05;
         }
-        drawSakuraPetal(ctx, petal.x * width, petal.y * height, petal.size, petal.rot, petal.color);
+        const face = Math.abs(Math.cos(petal.spin));
+        drawSakuraPetal(
+          ctx,
+          petal.x * width,
+          petal.y * height,
+          petal.size,
+          petal.spin + Math.sin(t + petal.phase) * 0.35,
+          face,
+          petal.color,
+          petal.z > 0.72
+        );
       }
     }
 

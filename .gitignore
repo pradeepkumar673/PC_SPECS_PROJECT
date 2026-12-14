@@ -30,6 +30,8 @@ coverage/
 playwright-report/
 test-results/
 .vitest/
+.originkit/
+**/.originkit/
 
 # Database dumps & private datasets
 *.sql
