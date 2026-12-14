@@ -22,6 +22,12 @@ export function Footer() {
           <Link to="/games" className="text-[#cbbda2] hover:text-[#e0bc72]">
             Game Library
           </Link>
+          <Link to="/hardware" className="text-[#cbbda2] hover:text-[#e0bc72]">
+            Hardware Studio
+          </Link>
+          <Link to="/account" className="text-[#cbbda2] hover:text-[#e0bc72]">
+            Account
+          </Link>
           <Link to="/design-system" className="text-[#cbbda2] hover:text-[#e0bc72]">
             Design System
           </Link>

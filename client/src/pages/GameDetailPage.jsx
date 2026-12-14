@@ -328,13 +328,21 @@ export function GameDetailPage() {
             <RPGStatPanel
               title="Hardware Compatibility & FPS Intelligence"
               tamilLabel={TAMIL_LABELS.sections.compatibility}
-              badge={<Badge variant="stone">Hardware Pairing in Steps 07–08</Badge>}
+              badge={<Badge variant="stone">Evaluation Engine in Step 08</Badge>}
             >
               <p className="text-sm text-[#cbbda2]">
-                Select an exact laptop SKU or configure custom hardware in Step 07–08 to run a
-                component-by-component compatibility check and inspect benchmark-backed FPS ranges (
+                Identify your exact laptop SKU or configure custom hardware in the Hardware Studio
+                to prepare for deterministic compatibility checks and benchmark-backed FPS ranges (
                 {game.benchmarkCount} benchmark record(s) currently linked to this title).
               </p>
+              <div className="mt-4">
+                <Link
+                  to="/hardware"
+                  className="inline-flex items-center rounded-lg border border-[#c8a25a] bg-[#f2e8d2] px-4 py-2 text-xs font-bold tracking-wide text-[#171411] uppercase hover:bg-[#e0bc72]"
+                >
+                  Open Hardware Studio →
+                </Link>
+              </div>
             </RPGStatPanel>
           </div>
         )}

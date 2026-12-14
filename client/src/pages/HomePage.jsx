@@ -258,8 +258,15 @@ export function HomePage() {
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link
+                to="/hardware"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#c8a25a]/60 bg-[#231f1a] px-4 py-2 text-xs font-semibold tracking-wide text-[#f2e8d2] uppercase transition hover:border-[#e0bc72]"
+              >
+                <Laptop className="h-3.5 w-3.5 text-[#c8a25a]" aria-hidden="true" />
+                <span>Identify Laptop Hardware</span>
+              </Link>
+              <Link
                 to="/design-system"
-                className="inline-flex items-center rounded-lg border border-[#c8a25a]/45 bg-[#231f1a] px-4 py-2 text-xs font-semibold tracking-wide text-[#e0bc72] uppercase transition hover:border-[#e0bc72]"
+                className="inline-flex items-center rounded-lg border border-[#c8a25a]/45 bg-[#1b1814] px-4 py-2 text-xs font-semibold tracking-wide text-[#e0bc72] uppercase transition hover:border-[#e0bc72]"
               >
                 Component Gallery
               </Link>

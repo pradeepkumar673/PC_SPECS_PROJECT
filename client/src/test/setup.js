@@ -1,5 +1,18 @@
 import '@testing-library/jest-dom';
 
+if (typeof globalThis.Path2D === 'undefined') {
+  globalThis.Path2D = class Path2D {
+    arc() {}
+    moveTo() {}
+    lineTo() {}
+    bezierCurveTo() {}
+    quadraticCurveTo() {}
+    rect() {}
+    closePath() {}
+    addPath() {}
+  };
+}
+
 if (typeof HTMLCanvasElement !== 'undefined') {
   HTMLCanvasElement.prototype.getContext = function getContextMock() {
     return {

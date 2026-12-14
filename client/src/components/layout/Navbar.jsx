@@ -7,6 +7,18 @@ const NAV_ITEMS = [
   { to: '/', label: TAMIL_LABELS.nav.home.en, ta: TAMIL_LABELS.nav.home.ta, end: true },
   { to: '/games', label: TAMIL_LABELS.nav.games.en, ta: TAMIL_LABELS.nav.games.ta, end: false },
   {
+    to: '/hardware',
+    label: TAMIL_LABELS.nav.hardware.en,
+    ta: TAMIL_LABELS.nav.hardware.ta,
+    end: false,
+  },
+  {
+    to: '/account',
+    label: 'Account',
+    ta: 'கணக்கு',
+    end: false,
+  },
+  {
     to: '/design-system',
     label: TAMIL_LABELS.nav.designSystem.en,
     ta: TAMIL_LABELS.nav.designSystem.ta,

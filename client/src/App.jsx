@@ -3,6 +3,8 @@ import { ToastProvider } from './components/ui/Toast.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { GameLibraryPage } from './pages/GameLibraryPage.jsx';
 import { GameDetailPage } from './pages/GameDetailPage.jsx';
+import { HardwarePage } from './pages/HardwarePage.jsx';
+import { AccountPage } from './pages/AccountPage.jsx';
 import { DesignSystemPage } from './pages/DesignSystemPage.jsx';
 
 export function App() {
@@ -13,6 +15,8 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/games" element={<GameLibraryPage />} />
           <Route path="/games/:slug" element={<GameDetailPage />} />
+          <Route path="/hardware" element={<HardwarePage />} />
+          <Route path="/account" element={<AccountPage />} />
           <Route path="/design-system" element={<DesignSystemPage />} />
           <Route path="*" element={<HomePage />} />
         </Routes>

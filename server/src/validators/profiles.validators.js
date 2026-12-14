@@ -1,12 +1,14 @@
 import { z } from 'zod';
 
 const customSpecsSchema = z.object({
-  cpuId: z.string().trim().min(1).max(64).optional(),
-  gpuId: z.string().trim().min(1).max(64).optional(),
+  deviceClass: z.enum(['laptop', 'desktop', 'integrated']).optional(),
+  cpuId: z.string().trim().min(1).max(64).nullable().optional(),
+  gpuId: z.string().trim().min(1).max(64).nullable().optional(),
   cpuLabel: z.string().trim().min(1).max(120).optional(),
   gpuLabel: z.string().trim().min(1).max(120).optional(),
   ramGb: z.number().int().min(1).max(512),
-  storageGb: z.number().int().min(1).max(32768).optional(),
+  vramGb: z.number().min(0).max(128).nullable().optional(),
+  storageGb: z.number().int().min(1).max(32768).nullable().optional(),
   gpuTgpW: z.number().int().min(5).max(600).nullable().optional(),
   displayResolution: z
     .string()

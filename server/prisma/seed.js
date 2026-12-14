@@ -278,6 +278,39 @@ export async function runSeed(prisma) {
     },
   });
 
+  const legionConfigAlt = await prisma.laptopConfiguration.upsert({
+    where: { exactModelCode: 'SAMPLE-82Y90002US' },
+    update: {
+      familyId: legion5Family.id,
+      cpuId: cpuIntelI7.id,
+      gpuId: gpuRtx4060Laptop.id,
+      ramGb: 32,
+      ramType: 'DDR5-5200',
+      storageGb: 1024,
+      displayResolution: '1920x1080',
+      refreshRateHz: 144,
+      gpuTgpW: 115,
+      region: 'Sample-US',
+      verificationStatus: 'sample',
+      sourceId: sampleSource.id,
+    },
+    create: {
+      familyId: legion5Family.id,
+      exactModelCode: 'SAMPLE-82Y90002US',
+      cpuId: cpuIntelI7.id,
+      gpuId: gpuRtx4060Laptop.id,
+      ramGb: 32,
+      ramType: 'DDR5-5200',
+      storageGb: 1024,
+      displayResolution: '1920x1080',
+      refreshRateHz: 144,
+      gpuTgpW: 115,
+      region: 'Sample-US',
+      verificationStatus: 'sample',
+      sourceId: sampleSource.id,
+    },
+  });
+
   const zephyrusConfig = await prisma.laptopConfiguration.upsert({
     where: { exactModelCode: 'SAMPLE-GA402XV-G14' },
     update: {
@@ -419,6 +452,17 @@ export async function runSeed(prisma) {
     },
     {
       entityType: 'LaptopConfiguration',
+      entityId: legionConfigAlt.id,
+      externalId: 'SAMPLE-82Y90002US',
+      rawPayloadJson: {
+        exactModelCode: 'SAMPLE-82Y90002US',
+        gpu: 'GeForce RTX 4060 Laptop GPU [Sample]',
+        tgpW: 115,
+        developmentSample: true,
+      },
+    },
+    {
+      entityType: 'LaptopConfiguration',
       entityId: zephyrusConfig.id,
       externalId: 'SAMPLE-GA402XV-G14',
       rawPayloadJson: {
@@ -497,7 +541,7 @@ export async function runSeed(prisma) {
     laptopFamilies: 2,
     cpus: 2,
     gpus: 3,
-    laptopConfigurations: 2,
+    laptopConfigurations: 3,
     games: 1,
     gameBenchmarks: 0,
   };
