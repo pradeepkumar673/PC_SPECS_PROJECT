@@ -437,6 +437,149 @@ export async function runSeed(prisma) {
     },
   });
 
+  // 6b. Sample GameSettingProfiles & Rule Baselines (curated catalog keys; heuristic until verified benchmarks exist)
+  const sampleSettingsRuleVersion = '1.0.0-sample';
+  const sampleSettingProfiles = [
+    {
+      settingKey: 'texture_quality',
+      displayName: 'Texture Quality',
+      settingType: 'enum',
+      allowedValuesJson: { values: ['Low', 'Medium', 'High', 'Ultra'], minVramForHigh: 8 },
+      performanceImpact: 'medium',
+      visualImpact: 'high',
+    },
+    {
+      settingKey: 'shadow_quality',
+      displayName: 'Shadow Resolution',
+      settingType: 'enum',
+      allowedValuesJson: { values: ['Low', 'Medium', 'High', 'Ultra'], minVramForHigh: 8 },
+      performanceImpact: 'high',
+      visualImpact: 'medium',
+    },
+    {
+      settingKey: 'volumetric_fog',
+      displayName: 'Volumetric Fog & Lighting',
+      settingType: 'enum',
+      allowedValuesJson: { values: ['Low', 'Medium', 'High'] },
+      performanceImpact: 'high',
+      visualImpact: 'low',
+    },
+    {
+      settingKey: 'ray_traced_reflections',
+      displayName: 'Ray-Traced Reflections',
+      settingType: 'toggle',
+      allowedValuesJson: {
+        values: ['Off', 'On'],
+        requiredTechnology: 'ray_tracing',
+        minVramForHigh: 8,
+      },
+      performanceImpact: 'critical',
+      visualImpact: 'medium',
+    },
+    {
+      settingKey: 'upscaling_mode',
+      displayName: 'Upscaling Mode',
+      settingType: 'enum',
+      allowedValuesJson: {
+        values: ['Native', 'DLSS Quality', 'FSR Quality', 'XeSS Quality'],
+      },
+      performanceImpact: 'high',
+      visualImpact: 'low',
+    },
+    {
+      settingKey: 'frame_generation',
+      displayName: 'DLSS Frame Generation',
+      settingType: 'toggle',
+      allowedValuesJson: {
+        values: ['Off', 'On'],
+        requiredTechnology: 'frame_generation',
+      },
+      performanceImpact: 'high',
+      visualImpact: 'low',
+    },
+  ];
+
+  for (const sp of sampleSettingProfiles) {
+    await prisma.gameSettingProfile.upsert({
+      where: {
+        gameId_settingKey_ruleVersion: {
+          gameId: sampleGame.id,
+          settingKey: sp.settingKey,
+          ruleVersion: sampleSettingsRuleVersion,
+        },
+      },
+      update: {
+        gameVersion: '1.0-sample',
+        displayName: sp.displayName,
+        settingType: sp.settingType,
+        allowedValuesJson: sp.allowedValuesJson,
+        performanceImpact: sp.performanceImpact,
+        visualImpact: sp.visualImpact,
+      },
+      create: {
+        gameId: sampleGame.id,
+        gameVersion: '1.0-sample',
+        settingKey: sp.settingKey,
+        displayName: sp.displayName,
+        settingType: sp.settingType,
+        allowedValuesJson: sp.allowedValuesJson,
+        performanceImpact: sp.performanceImpact,
+        visualImpact: sp.visualImpact,
+        ruleVersion: sampleSettingsRuleVersion,
+      },
+    });
+  }
+
+  await prisma.settingRecommendationRule.deleteMany({
+    where: { gameId: sampleGame.id, ruleVersion: sampleSettingsRuleVersion },
+  });
+  await prisma.settingRecommendationRule.createMany({
+    data: [
+      {
+        gameId: sampleGame.id,
+        conditionsJson: {
+          settingKey: 'texture_quality',
+          minVramGb: 8,
+          preferences: ['quality', 'balanced'],
+        },
+        recommendedValue: 'High',
+        rationale:
+          'Sample 8 GB VRAM tier accommodates High textures cleanly without paging thrash.',
+        evidenceBenchmarkIds: [],
+        ruleVersion: sampleSettingsRuleVersion,
+      },
+      {
+        gameId: sampleGame.id,
+        conditionsJson: { settingKey: 'texture_quality', maxVramGb: 6 },
+        recommendedValue: 'Medium',
+        rationale: 'Conservative texture ceiling for <= 6 GB VRAM configurations.',
+        evidenceBenchmarkIds: [],
+        ruleVersion: sampleSettingsRuleVersion,
+      },
+      {
+        gameId: sampleGame.id,
+        conditionsJson: {
+          settingKey: 'upscaling_mode',
+          requiresDlss: true,
+          preferences: ['balanced', 'performance'],
+        },
+        recommendedValue: 'DLSS Quality',
+        rationale:
+          'NVIDIA RTX hardware supports DLSS Quality reconstruction with minimal visual loss.',
+        evidenceBenchmarkIds: [],
+        ruleVersion: sampleSettingsRuleVersion,
+      },
+      {
+        gameId: sampleGame.id,
+        conditionsJson: { settingKey: 'upscaling_mode', deviceClasses: ['integrated'] },
+        recommendedValue: 'FSR Quality',
+        rationale: 'Integrated GPUs benefit from FSR Quality where DLSS is unavailable.',
+        evidenceBenchmarkIds: [],
+        ruleVersion: sampleSettingsRuleVersion,
+      },
+    ],
+  });
+
   // 7. Provenance SourceRecords linking externalId + rawPayloadHash to normalized entityId
   const sourceRecordsToUpsert = [
     {
@@ -543,6 +686,7 @@ export async function runSeed(prisma) {
     gpus: 3,
     laptopConfigurations: 3,
     games: 1,
+    settingProfiles: sampleSettingProfiles.length,
     gameBenchmarks: 0,
   };
 }

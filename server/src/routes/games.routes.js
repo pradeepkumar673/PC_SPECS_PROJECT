@@ -22,6 +22,13 @@ export function createGamesRouter(gamesController, { evaluationsController } = {
       evaluationsController.getGameBenchmarks
     );
   }
+  if (evaluationsController?.getGameSettings) {
+    router.get(
+      '/:id/settings',
+      validateRequest({ params: gameIdParamsSchema }),
+      evaluationsController.getGameSettings
+    );
+  }
   router.get(
     '/:slug',
     validateRequest({ params: gameSlugParamsSchema }),

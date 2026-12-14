@@ -2,7 +2,7 @@
 
 A responsive gaming hardware intelligence platform for evaluating exact laptop configurations against PC games, producing transparent component-level compatibility assessments, benchmark-backed FPS ranges, and game-specific graphics recommendations.
 
-> **Current Stage**: Step 09 of 15 — Benchmark Quality Audit, Strict 4-Tier FPS Estimation Hierarchy (`POST /api/evaluations/fps`, `GET /api/games/:id/benchmarks`), and Recharts Visualization.
+> **Current Stage**: Step 10 of 15 — Game-Specific Graphics Settings Recommendation Engine (`POST /api/evaluations/settings`, `GET /api/games/:id/settings`) with Hardware Capability Guardrails.
 
 ## Documentation
 

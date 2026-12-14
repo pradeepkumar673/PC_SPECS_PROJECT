@@ -30,13 +30,15 @@ describe('Step 08 Evaluation OpenAPI & validation', () => {
     rateLimitOptions: { enabled: false },
   });
 
-  it('documents /evaluations/compatibility, /evaluations/fps, /games/{id}/benchmarks, and /evaluations/{id} in OpenAPI', async () => {
+  it('documents /evaluations/compatibility, /evaluations/fps, /evaluations/settings, /games/{id}/benchmarks, /games/{id}/settings, and /evaluations/{id} in OpenAPI', async () => {
     const res = await request(app).get('/api/docs/openapi.json');
     expect(res.status).toBe(200);
     expect(res.body.paths['/evaluations/compatibility']).toBeDefined();
     expect(res.body.paths['/evaluations/fps']).toBeDefined();
+    expect(res.body.paths['/evaluations/settings']).toBeDefined();
     expect(res.body.paths['/evaluations/{id}']).toBeDefined();
     expect(res.body.paths['/games/{id}/benchmarks']).toBeDefined();
+    expect(res.body.paths['/games/{id}/settings']).toBeDefined();
   });
 
   it('rejects invalid evaluation payloads (neither or both hardware inputs)', async () => {
@@ -275,6 +277,66 @@ describe.runIf(hasConfiguredDbUrl)(
       } finally {
         await prisma.gameBenchmark.deleteMany({ where: { id: { in: [b1080.id, b4k.id] } } });
       }
+    });
+
+    it('recommends game settings, disables unsupported features on integrated GPU, and updates on interactive overrides', async () => {
+      const gamesRes = await request(app).get('/api/games');
+      const igpuLaptopRes = await request(app).get(
+        '/api/hardware/laptops/search?q=SAMPLE-GA402XV-G14'
+      );
+      const rtxLaptopRes = await request(app).get(
+        '/api/hardware/laptops/search?q=SAMPLE-82Y90001US'
+      );
+      const gameId = gamesRes.body.data[0].id;
+      const igpuLaptop = igpuLaptopRes.body.data[0];
+      const rtxLaptop = rtxLaptopRes.body.data[0];
+
+      const catalogRes = await request(app).get(`/api/games/${gameId}/settings`);
+      expect(catalogRes.status).toBe(200);
+      expect(catalogRes.body.data.settingProfiles.length).toBeGreaterThanOrEqual(4);
+
+      // Integrated 2GB Radeon 780M: DLSS, Frame Generation, and Ray Tracing must be excluded
+      const igpuSettingsRes = await request(app)
+        .post('/api/evaluations/settings')
+        .send({
+          gameId,
+          laptopConfigurationId: igpuLaptop.id,
+          resolution: '1920x1080',
+          targetFps: 60,
+          preference: 'performance',
+          overrides: { ray_traced_reflections: 'On' },
+        });
+      expect(igpuSettingsRes.status).toBe(201);
+      createdEvaluationIds.push(igpuSettingsRes.body.data.id);
+      expect(igpuSettingsRes.body.data.isHeuristicBaseline).toBe(true);
+      const rtRec = igpuSettingsRes.body.data.recommendations.find(
+        (r) => r.settingKey === 'ray_traced_reflections'
+      );
+      expect(rtRec.recommendedValue).toBe('Off');
+      expect(
+        igpuSettingsRes.body.data.excludedUnsupportedTechnologies.length
+      ).toBeGreaterThanOrEqual(2);
+
+      // RTX 4060 Laptop with Frame Generation override notes rendered base FPS separately
+      const rtxSettingsRes = await request(app)
+        .post('/api/evaluations/settings')
+        .send({
+          gameId,
+          laptopConfigurationId: rtxLaptop.id,
+          resolution: '2560x1440',
+          targetFps: 90,
+          preference: 'balanced',
+          overrides: { frame_generation: 'On' },
+        });
+      expect(rtxSettingsRes.status).toBe(201);
+      createdEvaluationIds.push(rtxSettingsRes.body.data.id);
+      const fgRec = rtxSettingsRes.body.data.recommendations.find(
+        (r) => r.settingKey === 'frame_generation'
+      );
+      expect(fgRec.recommendedValue).toBe('On');
+      expect(rtxSettingsRes.body.data.expectedFps.renderedBaseFpsNote).toMatch(
+        /rendered base FPS/i
+      );
     });
   }
 );

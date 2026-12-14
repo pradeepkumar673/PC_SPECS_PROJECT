@@ -10,6 +10,11 @@ export async function runFpsEvaluation(payload) {
   return response.data.data;
 }
 
+export async function runSettingsEvaluation(payload) {
+  const response = await apiClient.post('/api/evaluations/settings', payload);
+  return response.data.data;
+}
+
 export async function fetchCompatibilityEvaluation(id) {
   const response = await apiClient.get(`/api/evaluations/${encodeURIComponent(id)}`);
   return response.data.data;

@@ -21,6 +21,7 @@ import { Loading } from '../components/ui/Loading.jsx';
 import { ErrorState } from '../components/ui/ErrorState.jsx';
 import { CompatibilityLauncher } from '../components/evaluations/CompatibilityLauncher.jsx';
 import { FpsIntelligencePanel } from '../components/evaluations/FpsIntelligencePanel.jsx';
+import { SettingsRecommendationPanel } from '../components/evaluations/SettingsRecommendationPanel.jsx';
 
 export function GameDetailPage() {
   const { slug } = useParams();
@@ -329,6 +330,7 @@ export function GameDetailPage() {
 
             <CompatibilityLauncher game={game} />
             <FpsIntelligencePanel game={game} />
+            <SettingsRecommendationPanel game={game} />
           </div>
         )}
       </div>

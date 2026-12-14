@@ -23,9 +23,30 @@ export function createEvaluationsController(evaluationsService) {
     }
   }
 
+  async function evaluateSettingsHandler(req, res, next) {
+    try {
+      const result = await evaluationsService.runSettingsEvaluation({
+        userId: req.user?.id || null,
+        payload: req.validated.body,
+      });
+      res.status(201).json({ data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async function getGameBenchmarksHandler(req, res, next) {
     try {
       const result = await evaluationsService.getGameBenchmarksSummary(req.validated.params.id);
+      res.status(200).json({ data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async function getGameSettingsHandler(req, res, next) {
+    try {
+      const result = await evaluationsService.getGameSettingsCatalog(req.validated.params.id);
       res.status(200).json({ data: result });
     } catch (err) {
       next(err);
@@ -47,7 +68,9 @@ export function createEvaluationsController(evaluationsService) {
   return {
     evaluateCompatibility: evaluateCompatibilityHandler,
     evaluateFps: evaluateFpsHandler,
+    evaluateSettings: evaluateSettingsHandler,
     getGameBenchmarks: getGameBenchmarksHandler,
+    getGameSettings: getGameSettingsHandler,
     getById: getByIdHandler,
   };
 }

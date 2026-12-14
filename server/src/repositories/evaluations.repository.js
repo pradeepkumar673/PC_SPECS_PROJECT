@@ -178,10 +178,47 @@ export function createEvaluationsRepository(prisma) {
     });
   }
 
+  async function findSettingProfilesByGameId(gameId) {
+    return prisma.gameSettingProfile.findMany({
+      where: { gameId },
+      orderBy: { settingKey: 'asc' },
+      select: {
+        id: true,
+        gameId: true,
+        gameVersion: true,
+        settingKey: true,
+        displayName: true,
+        settingType: true,
+        allowedValuesJson: true,
+        performanceImpact: true,
+        visualImpact: true,
+        ruleVersion: true,
+      },
+    });
+  }
+
+  async function findSettingRulesByGameId(gameId) {
+    return prisma.settingRecommendationRule.findMany({
+      where: { gameId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        gameId: true,
+        conditionsJson: true,
+        recommendedValue: true,
+        rationale: true,
+        evidenceBenchmarkIds: true,
+        ruleVersion: true,
+      },
+    });
+  }
+
   return {
     findGameWithRequirements,
     findBenchmarksByGameId,
     findCommunityReportsByGameId,
+    findSettingProfilesByGameId,
+    findSettingRulesByGameId,
     createEvaluation,
     findEvaluationById,
   };

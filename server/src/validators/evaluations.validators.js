@@ -52,6 +52,22 @@ export const evaluateFpsBodySchema = z
   .strict()
   .refine(enforceHardwareXor, HARDWARE_XOR_ERROR);
 
+export const evaluateSettingsBodySchema = z
+  .object({
+    ...hardwareChoiceBase,
+    preference: z.enum(['performance', 'balanced', 'quality']).default('balanced'),
+    preset: z.enum(['Low', 'Medium', 'High', 'Ultra']).default('High'),
+    overrides: z
+      .record(
+        z.string().trim().min(1).max(80),
+        z.union([z.string().trim().max(80), z.boolean(), z.number()])
+      )
+      .optional()
+      .default({}),
+  })
+  .strict()
+  .refine(enforceHardwareXor, HARDWARE_XOR_ERROR);
+
 export const evaluationParamsSchema = z.object({
   id: z.string().trim().min(1).max(64),
 });

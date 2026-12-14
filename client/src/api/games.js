@@ -32,3 +32,8 @@ export async function fetchGameBenchmarks(gameId) {
   const response = await apiClient.get(`/api/games/${encodeURIComponent(gameId)}/benchmarks`);
   return response.data?.data;
 }
+
+export async function fetchGameSettings(gameId) {
+  const response = await apiClient.get(`/api/games/${encodeURIComponent(gameId)}/settings`);
+  return response.data?.data;
+}

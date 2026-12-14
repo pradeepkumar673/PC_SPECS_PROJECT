@@ -3,6 +3,7 @@ import {
   normalizeHardwareForEvaluation,
 } from '../domain/compatibilityEngine.js';
 import { evaluateFpsEstimate } from '../domain/fpsEstimationEngine.js';
+import { evaluateSettingsRecommendations } from '../domain/settingsRecommendationEngine.js';
 import { analyzeBenchmarkQuality } from '../domain/benchmarkQuality.js';
 import { ForbiddenError, NotFoundError, UnauthorizedError } from '../utils/errors.js';
 
@@ -295,10 +296,96 @@ export function createEvaluationsService({ evaluationsRepository, hardwareReposi
     return formatEvaluationDto(record);
   }
 
+  async function runSettingsEvaluation({ userId = null, payload }) {
+    const { gameRecord, hardwareInput } = await resolveGameAndHardware(payload);
+    const [benchmarks, communityReports, settingProfiles, rules] = await Promise.all([
+      evaluationsRepository.findBenchmarksByGameId(gameRecord.id),
+      evaluationsRepository.findCommunityReportsByGameId(gameRecord.id),
+      evaluationsRepository.findSettingProfilesByGameId(gameRecord.id),
+      evaluationsRepository.findSettingRulesByGameId(gameRecord.id),
+    ]);
+
+    const combinedPool = [
+      ...benchmarks,
+      ...communityReports.map((r) => ({ ...r, observedAt: r.createdAt })),
+    ];
+
+    const fpsEstimate = evaluateFpsEstimate({
+      hardwareInput,
+      game: { id: gameRecord.id },
+      benchmarks: combinedPool,
+      context: {
+        resolution: payload.resolution,
+        preset: payload.preset,
+      },
+    });
+
+    const settingsResult = evaluateSettingsRecommendations({
+      hardwareInput,
+      game: gameRecord,
+      settingProfiles,
+      rules,
+      benchmarks,
+      fpsEstimate,
+      context: {
+        resolution: payload.resolution,
+        targetFps: payload.targetFps,
+        preference: payload.preference,
+        overrides: payload.overrides || {},
+      },
+    });
+
+    const evaluatedAt = new Date().toISOString();
+    const normalizedHw = normalizeHardwareForEvaluation(hardwareInput);
+    const resultJson = {
+      evaluationType: 'settings_recommendation_v1',
+      preference: payload.preference,
+      ...settingsResult,
+      evaluatedAt,
+    };
+
+    const created = await evaluationsRepository.createEvaluation({
+      userId,
+      laptopConfigurationId: payload.laptopConfigurationId || null,
+      customSpecsJson: payload.customSpecs ? normalizedHw : null,
+      gameId: gameRecord.id,
+      resolution: payload.resolution,
+      targetFps: payload.targetFps,
+      method: fpsEstimate.method,
+      confidence: fpsEstimate.confidence,
+      resultJson,
+    });
+
+    return formatEvaluationDto(created);
+  }
+
+  async function getGameSettingsCatalog(gameId) {
+    const gameRecord = await evaluationsRepository.findGameWithRequirements(gameId);
+    if (!gameRecord) {
+      throw new NotFoundError(`Game "${gameId}" was not found.`);
+    }
+    const settingProfiles = await evaluationsRepository.findSettingProfilesByGameId(gameId);
+
+    return {
+      game: {
+        id: gameRecord.id,
+        title: gameRecord.title,
+        slug: gameRecord.slug,
+      },
+      settingProfiles,
+      notice:
+        settingProfiles.length === 0
+          ? 'No curated per-game graphics settings profile exists yet for this title.'
+          : 'Game-specific settings profile with performance/visual impacts and hardware capability dependencies.',
+    };
+  }
+
   return {
     runCompatibilityEvaluation,
     runFpsEvaluation,
+    runSettingsEvaluation,
     getGameBenchmarksSummary,
+    getGameSettingsCatalog,
     getEvaluationById,
   };
 }

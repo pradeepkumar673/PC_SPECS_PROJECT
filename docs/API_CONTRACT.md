@@ -78,9 +78,11 @@ Returns the live OpenAPI 3.1 JSON specification matching mounted server routes.
   - **Output (`200 OK`)**: Quality-audited public benchmark rows for the game (`verificationStatus`, GPU `deviceClass`, TGP, source attribution) plus `qualityAudit` counts (`totalInspected`, `acceptedCount`, `flaggedCount`, `flagsByType`).
 - `GET /api/evaluations/:id` (Step 08–09)
   - **Output (`200 OK`)**: Retrieves the persisted evaluation with its stored input snapshot, rule/engine version, warnings, and provenance references (`401`/`403` enforced if owned by a different user).
-- `POST /api/evaluations/settings` (Planned Step 10)
-  - **Body**: Same hardware/game/resolution/targetFps context plus `preference` (`performance` | `balanced` | `quality`).
-  - **Output**: Game-specific setting recommendations, rationale, rule/benchmark evidence IDs, and excluded unsupported technologies.
+- `POST /api/evaluations/settings` (Step 10)
+  - **Body**: `{ laptopConfigurationId?, customSpecs?, gameId, resolution, targetFps, preference?, preset?, overrides? }`.
+  - **Output (`201 Created`)**: Full per-game settings profile with confidence per setting, rationale, evidence benchmark IDs, rule version, excluded unsupported technologies (e.g., DLSS/FrameGen/RayTracing on incompatible GPUs), rendered vs frame-generated FPS notes, and heuristic-baseline labels when evidence is absent.
+- `GET /api/games/:id/settings` (Step 10)
+  - **Output (`200 OK`)**: Game-specific settings catalog (`settingKey`, `displayName`, `settingType`, `allowedValuesJson`, `performanceImpact`, `visualImpact`, `ruleVersion`).
 - `GET /api/evaluations/laptop/:configurationId/overview?catalog=&resolution=&targetFps=` (Planned Step 11)
   - **Output**: Playable game percentage across disclosed catalog (`playableCount`, `evaluatedCount`, `unknownCount`, `catalogScope`, `threshold`, `evaluatedAt`, per-game breakdown).
 

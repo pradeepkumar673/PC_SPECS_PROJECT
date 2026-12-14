@@ -82,6 +82,11 @@ describe('Prisma schema & seed invariants (static)', () => {
       laptopConfiguration: { upsert: makeUpsertMock('cfg') },
       game: { upsert: makeUpsertMock('game') },
       gameRequirement: { upsert: makeUpsertMock('req') },
+      gameSettingProfile: { upsert: makeUpsertMock('gsp') },
+      settingRecommendationRule: {
+        deleteMany: vi.fn(async () => ({ count: 0 })),
+        createMany: vi.fn(async () => ({ count: 4 })),
+      },
       sourceRecord: { upsert: makeUpsertMock('src') },
       importAuditLog: { create: vi.fn(async ({ data }) => ({ id: 'audit-id', ...data })) },
       gameBenchmark: {

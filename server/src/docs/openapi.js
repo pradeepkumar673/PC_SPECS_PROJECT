@@ -163,6 +163,17 @@ export const openApiSpec = {
         },
       },
     },
+    '/games/{id}/settings': {
+      get: {
+        summary: 'Get curated graphics settings catalog for a game',
+        tags: ['Games'],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Curated settings catalog entries and dependencies' },
+          404: { description: 'Game not found' },
+        },
+      },
+    },
     '/hardware/laptops/search': {
       get: {
         summary: 'Search exact laptop configurations',
@@ -379,6 +390,18 @@ export const openApiSpec = {
         tags: ['Evaluations'],
         responses: {
           201: { description: 'FPS evaluation and resolution/preset matrix stored' },
+          400: { description: 'Validation error' },
+          404: { description: 'Game or hardware configuration not found' },
+        },
+      },
+    },
+    '/evaluations/settings': {
+      post: {
+        summary:
+          'Generate evidence-backed or conservative heuristic graphics settings recommendations',
+        tags: ['Evaluations'],
+        responses: {
+          201: { description: 'Settings recommendation profile stored' },
           400: { description: 'Validation error' },
           404: { description: 'Game or hardware configuration not found' },
         },
