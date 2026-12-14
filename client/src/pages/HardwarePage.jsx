@@ -252,13 +252,13 @@ export function HardwarePage() {
       {!searching && !searchError && searchExecuted && laptopResults.length === 0 && (
         <div
           role="status"
-          className="rounded-xl border border-dashed border-[#c8a25a]/40 bg-[#171411] p-6 text-center"
+          className="rounded-xl border border-dashed border-[#AA8950]/40 bg-[#14231B] p-6 text-center"
         >
-          <Laptop className="mx-auto h-8 w-8 text-[#c8a25a]" aria-hidden="true" />
-          <h3 className="font-display mt-2 text-base font-semibold text-[#f2e8d2]">
+          <Laptop className="mx-auto h-8 w-8 text-[#AA8950]" aria-hidden="true" />
+          <h3 className="font-display mt-2 text-base font-semibold text-[#FAF6EC]">
             No Exact Laptop SKU Found
           </h3>
-          <p className="mx-auto mt-1 max-w-lg text-xs text-[#cbbda2]">
+          <p className="mx-auto mt-1 max-w-lg text-xs text-[#C9D2C4]">
             We never silently pick a nearest laptop model or guess GPU TGP/RAM from a family name.
             Enter your exact hardware manually instead.
           </p>
@@ -274,16 +274,16 @@ export function HardwarePage() {
         <div
           role="region"
           aria-label="Multiple matching variants require confirmation"
-          className="rounded-xl border border-[#e0bc72]/50 bg-[#1f1a13] p-4"
+          className="rounded-xl border border-[#F4C8D2]/50 bg-[#203B2B] p-4"
         >
-          <div className="flex items-start gap-2.5 text-xs text-[#f2e8d2]">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#e0bc72]" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 text-xs text-[#FAF6EC]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F4C8D2]" aria-hidden="true" />
             <div>
               <p className="font-semibold">
                 Multiple variants matched ({laptopResults.length} exact configurations) —
                 confirmation required
               </p>
-              <p className="mt-0.5 text-[#cbbda2]">
+              <p className="mt-0.5 text-[#C9D2C4]">
                 Laptop families share a chassis across very different CPUs, GPUs, and TGP limits.
                 Compare the exact SKUs below and confirm yours.
               </p>
@@ -300,12 +300,12 @@ export function HardwarePage() {
               <div
                 key={cfg.id}
                 className={`flex flex-col justify-between rounded-xl border p-4 transition ${
-                  isConfirmed ? 'border-[#e0bc72] bg-[#231f1a]' : 'border-[#c8a25a]/30 bg-[#1b1814]'
+                  isConfirmed ? 'border-[#F4C8D2] bg-[#203B2B]' : 'border-[#AA8950]/30 bg-[#1A2E23]'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-spec text-sm font-bold text-[#e0bc72]">
+                    <span className="font-mono-spec text-sm font-bold text-[#F4C8D2]">
                       {cfg.exactModelCode}
                     </span>
                     <Badge variant={cfg.verificationStatus === 'verified' ? 'jade' : 'stone'}>
@@ -313,28 +313,28 @@ export function HardwarePage() {
                     </Badge>
                   </div>
 
-                  <p className="mt-1 text-xs font-medium text-[#f2e8d2]">
+                  <p className="mt-1 text-xs font-medium text-[#FAF6EC]">
                     {cfg.family?.manufacturer?.name} • {cfg.family?.series}{' '}
                     {cfg.family?.modelFamily}
                   </p>
 
-                  <dl className="mt-3 space-y-1 text-xs text-[#cbbda2]">
+                  <dl className="mt-3 space-y-1 text-xs text-[#C9D2C4]">
                     <div className="flex justify-between gap-2">
-                      <dt className="text-[#8f8574]">CPU:</dt>
+                      <dt className="text-[#8F9B8A]">CPU:</dt>
                       <dd className="text-right">{cfg.cpu?.model}</dd>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <dt className="text-[#8f8574]">GPU:</dt>
+                      <dt className="text-[#8F9B8A]">GPU:</dt>
                       <dd className="text-right">
                         {cfg.gpu?.model} ({cfg.gpu?.deviceClass})
                       </dd>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <dt className="text-[#8f8574]">GPU TGP:</dt>
+                      <dt className="text-[#8F9B8A]">GPU TGP:</dt>
                       <dd className="text-right">{cfg.gpuTgpW ? `${cfg.gpuTgpW} W` : 'Unknown'}</dd>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <dt className="text-[#8f8574]">RAM / Display:</dt>
+                      <dt className="text-[#8F9B8A]">RAM / Display:</dt>
                       <dd className="text-right">
                         {cfg.ramGb} GB • {cfg.displayResolution}
                       </dd>
@@ -351,7 +351,7 @@ export function HardwarePage() {
                   </SakugaButton>
                   <Link
                     to={`/laptops/${cfg.id}`}
-                    className="block text-center text-xs font-semibold text-[#e0bc72] underline hover:text-[#f2e8d2]"
+                    className="block text-center text-xs font-semibold text-[#F4C8D2] underline hover:text-[#FAF6EC]"
                   >
                     Gaming Overview &amp; Compare →
                   </Link>
@@ -398,7 +398,7 @@ export function HardwarePage() {
           )}
 
           {!profilesLoading && profiles.length === 0 && (
-            <p className="text-sm text-[#cbbda2]">
+            <p className="text-sm text-[#C9D2C4]">
               No hardware profiles saved yet. Confirm an exact laptop SKU or fill out the Guided
               Manual Configuration tab to save your first rig.
             </p>
@@ -414,8 +414,8 @@ export function HardwarePage() {
                     key={profile.id}
                     className={`rounded-xl border p-4 ${
                       isActive
-                        ? 'border-[#e0bc72] bg-[#231f1a]'
-                        : 'border-[#c8a25a]/25 bg-[#171411]'
+                        ? 'border-[#F4C8D2] bg-[#203B2B]'
+                        : 'border-[#AA8950]/25 bg-[#14231B]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -445,7 +445,7 @@ export function HardwarePage() {
                         </form>
                       ) : (
                         <div>
-                          <h3 className="font-display text-sm font-semibold text-[#f2e8d2]">
+                          <h3 className="font-display text-sm font-semibold text-[#FAF6EC]">
                             {profile.name}
                           </h3>
                           <div className="mt-1 flex flex-wrap gap-1.5">
@@ -480,7 +480,7 @@ export function HardwarePage() {
                       </div>
                     </div>
 
-                    <p className="mt-2 text-xs text-[#8f8574]">
+                    <p className="mt-2 text-xs text-[#8F9B8A]">
                       {profile.laptopConfiguration
                         ? `${profile.laptopConfiguration.cpu?.model} • ${profile.laptopConfiguration.gpu?.model} • ${profile.laptopConfiguration.ramGb} GB RAM`
                         : `${profile.customSpecsJson?.cpuLabel || 'Custom CPU'} • ${profile.customSpecsJson?.gpuLabel || 'Custom GPU'} • ${profile.customSpecsJson?.ramGb || '?'} GB RAM`}

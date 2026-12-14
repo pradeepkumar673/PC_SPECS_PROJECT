@@ -155,7 +155,7 @@ export function CompatibilityResultPage() {
             {evaluation?.game?.slug ? (
               <Link
                 to={`/games/${evaluation.game.slug}`}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#e0bc72] uppercase hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#F4C8D2] uppercase hover:underline"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span>Back to {evaluation.game.title}</span>
@@ -163,7 +163,7 @@ export function CompatibilityResultPage() {
             ) : (
               <Link
                 to="/games"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#e0bc72] uppercase hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#F4C8D2] uppercase hover:underline"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span>Back to Game Library</span>
@@ -173,7 +173,7 @@ export function CompatibilityResultPage() {
 
           <Link
             to="/hardware"
-            className="text-xs font-semibold tracking-wide text-[#cbbda2] uppercase hover:text-[#e0bc72]"
+            className="text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase hover:text-[#F4C8D2]"
           >
             Hardware Studio →
           </Link>
@@ -209,34 +209,34 @@ export function CompatibilityResultPage() {
                 </div>
               }
             >
-              <div className="grid gap-4 text-xs text-[#cbbda2] sm:grid-cols-4">
-                <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3">
-                  <span className="block text-[11px] text-[#8f8574] uppercase">Hardware Rig</span>
-                  <span className="mt-1 block font-semibold text-[#f2e8d2]">
+              <div className="grid gap-4 text-xs text-[#C9D2C4] sm:grid-cols-4">
+                <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3">
+                  <span className="block text-[11px] text-[#8F9B8A] uppercase">Hardware Rig</span>
+                  <span className="mt-1 block font-semibold text-[#FAF6EC]">
                     {evaluation.inputSnapshot?.hardware?.exactModelCode ||
                       evaluation.inputSnapshot?.hardware?.gpu?.label ||
                       'Manual Configuration'}
                   </span>
                 </div>
-                <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3">
-                  <span className="block text-[11px] text-[#8f8574] uppercase">
+                <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3">
+                  <span className="block text-[11px] text-[#8F9B8A] uppercase">
                     Evaluation Context
                   </span>
-                  <span className="font-mono-spec mt-1 block font-semibold text-[#f2e8d2]">
+                  <span className="font-mono-spec mt-1 block font-semibold text-[#FAF6EC]">
                     {evaluation.resolution} • Target {evaluation.targetFps} FPS
                   </span>
                 </div>
-                <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3">
-                  <span className="block text-[11px] text-[#8f8574] uppercase">
+                <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3">
+                  <span className="block text-[11px] text-[#8F9B8A] uppercase">
                     Expected FPS Status
                   </span>
-                  <span className="mt-1 block font-semibold text-[#e0bc72]">
+                  <span className="mt-1 block font-semibold text-[#F4C8D2]">
                     Unavailable (Req Check Only)
                   </span>
                 </div>
-                <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3">
-                  <span className="block text-[11px] text-[#8f8574] uppercase">Rule Version</span>
-                  <span className="font-mono-spec mt-1 block font-semibold text-[#f2e8d2]">
+                <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3">
+                  <span className="block text-[11px] text-[#8F9B8A] uppercase">Rule Version</span>
+                  <span className="font-mono-spec mt-1 block font-semibold text-[#FAF6EC]">
                     {evaluation.ruleVersion}
                   </span>
                 </div>
@@ -244,20 +244,20 @@ export function CompatibilityResultPage() {
 
               <div
                 role="note"
-                className="mt-4 flex items-start gap-2.5 rounded-lg border border-[#e0bc72]/40 bg-[#1f1a13] p-3.5 text-xs text-[#f2e8d2]"
+                className="mt-4 flex items-start gap-2.5 rounded-lg border border-[#F4C8D2]/40 bg-[#203B2B] p-3.5 text-xs text-[#FAF6EC]"
               >
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#e0bc72]" aria-hidden="true" />
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#F4C8D2]" aria-hidden="true" />
                 <div>
                   <p className="font-semibold">
                     {evaluation.fpsEstimate?.caveat ||
                       'Official minimum/recommended requirements do not establish expected FPS.'}
                   </p>
-                  <p className="mt-1 text-[#cbbda2]">{evaluation.context?.resolutionLoadNote}</p>
+                  <p className="mt-1 text-[#C9D2C4]">{evaluation.context?.resolutionLoadNote}</p>
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#c8a25a]/20 pt-4">
-                <p className="text-[11px] text-[#8f8574]">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#AA8950]/20 pt-4">
+                <p className="text-[11px] text-[#8F9B8A]">
                   Evaluated at:{' '}
                   {evaluation.evaluatedAt || evaluation.createdAt
                     ? new Date(evaluation.evaluatedAt || evaluation.createdAt).toISOString()
@@ -284,11 +284,11 @@ export function CompatibilityResultPage() {
               <div className="mb-3 flex items-center justify-between gap-2">
                 <h2
                   id="component-verdicts-heading"
-                  className="font-display text-lg font-semibold text-[#f2e8d2]"
+                  className="font-display text-lg font-semibold text-[#FAF6EC]"
                 >
                   Component-by-Component Verdicts
                 </h2>
-                <span className="text-xs font-semibold tracking-wider text-[#c8a25a] uppercase">
+                <span className="text-xs font-semibold tracking-wider text-[#AA8950] uppercase">
                   Component Breakdown
                 </span>
               </div>
@@ -303,12 +303,12 @@ export function CompatibilityResultPage() {
                   return (
                     <div
                       key={key}
-                      className="rounded-xl border border-[#c8a25a]/30 bg-[#1b1814] p-4"
+                      className="rounded-xl border border-[#AA8950]/30 bg-[#1A2E23] p-4"
                     >
-                      <div className="flex items-start justify-between gap-2 border-b border-[#c8a25a]/20 pb-2.5">
+                      <div className="flex items-start justify-between gap-2 border-b border-[#AA8950]/20 pb-2.5">
                         <div className="flex items-center gap-2">
-                          <StatusIcon className="h-4 w-4 text-[#c8a25a]" aria-hidden="true" />
-                          <h3 className="font-display text-sm font-semibold text-[#f2e8d2]">
+                          <StatusIcon className="h-4 w-4 text-[#AA8950]" aria-hidden="true" />
+                          <h3 className="font-display text-sm font-semibold text-[#FAF6EC]">
                             {label}
                           </h3>
                         </div>
@@ -317,28 +317,28 @@ export function CompatibilityResultPage() {
 
                       <dl className="mt-3 space-y-1.5 text-xs">
                         <div className="flex justify-between gap-2">
-                          <dt className="text-[#8f8574]">Your Hardware:</dt>
-                          <dd className="text-right font-medium text-[#f2e8d2]">
+                          <dt className="text-[#8F9B8A]">Your Hardware:</dt>
+                          <dd className="text-right font-medium text-[#FAF6EC]">
                             {check.actual || 'Not provided / Unknown'}
                           </dd>
                         </div>
                         <div className="flex justify-between gap-2">
-                          <dt className="text-[#8f8574]">Required Minimum:</dt>
-                          <dd className="text-right text-[#cbbda2]">
+                          <dt className="text-[#8F9B8A]">Required Minimum:</dt>
+                          <dd className="text-right text-[#C9D2C4]">
                             {check.requiredMinimum || 'Not disclosed'}
                           </dd>
                         </div>
                         <div className="flex justify-between gap-2">
-                          <dt className="text-[#8f8574]">Required Recommended:</dt>
-                          <dd className="text-right text-[#cbbda2]">
+                          <dt className="text-[#8F9B8A]">Required Recommended:</dt>
+                          <dd className="text-right text-[#C9D2C4]">
                             {check.requiredRecommended || 'Not disclosed'}
                           </dd>
                         </div>
                       </dl>
 
-                      <p className="mt-3 text-xs leading-relaxed text-[#cbbda2]">{check.reason}</p>
+                      <p className="mt-3 text-xs leading-relaxed text-[#C9D2C4]">{check.reason}</p>
                       {check.deviceClassNote && (
-                        <p className="mt-1.5 text-[11px] text-[#8f8574]">{check.deviceClassNote}</p>
+                        <p className="mt-1.5 text-[11px] text-[#8F9B8A]">{check.deviceClassNote}</p>
                       )}
                     </div>
                   );
@@ -357,11 +357,11 @@ export function CompatibilityResultPage() {
                 }
               >
                 {evaluation.missingDataWarnings?.length > 0 ? (
-                  <ul className="space-y-2 text-xs text-[#cbbda2]">
+                  <ul className="space-y-2 text-xs text-[#C9D2C4]">
                     {evaluation.missingDataWarnings.map((warn, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <AlertTriangle
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#e0bc72]"
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F4C8D2]"
                           aria-hidden="true"
                         />
                         <span>{warn}</span>
@@ -373,11 +373,11 @@ export function CompatibilityResultPage() {
                 )}
 
                 {evaluation.limitations?.length > 0 && (
-                  <div className="mt-4 border-t border-[#c8a25a]/20 pt-3">
-                    <h3 className="text-xs font-semibold tracking-wide text-[#f2e8d2] uppercase">
+                  <div className="mt-4 border-t border-[#AA8950]/20 pt-3">
+                    <h3 className="text-xs font-semibold tracking-wide text-[#FAF6EC] uppercase">
                       Rule Limitations
                     </h3>
-                    <ul className="mt-2 space-y-1.5 text-[11px] text-[#8f8574]">
+                    <ul className="mt-2 space-y-1.5 text-[11px] text-[#8F9B8A]">
                       {evaluation.limitations.map((lim, idx) => (
                         <li key={idx} className="flex items-start gap-2">
                           <ShieldAlert className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
@@ -403,31 +403,31 @@ export function CompatibilityResultPage() {
                     {evaluation.evidenceReferences.map((refItem) => (
                       <div
                         key={refItem.requirementId}
-                        className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3 text-xs"
+                        className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3 text-xs"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[#f2e8d2] capitalize">
+                          <span className="font-semibold text-[#FAF6EC] capitalize">
                             {refItem.requirementType} Requirement
                           </span>
-                          <span className="text-[11px] text-[#8f8574]">
+                          <span className="text-[11px] text-[#8F9B8A]">
                             Retrieved{' '}
                             {refItem.retrievedAt
                               ? new Date(refItem.retrievedAt).toISOString().slice(0, 10)
                               : 'Unknown'}
                           </span>
                         </div>
-                        <p className="mt-1 text-[#cbbda2]">
+                        <p className="mt-1 text-[#C9D2C4]">
                           CPU: {refItem.cpuText} • GPU: {refItem.gpuText}
                         </p>
                         {refItem.source && (
-                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#c8a25a]/15 pt-2 text-[11px] text-[#8f8574]">
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#AA8950]/15 pt-2 text-[11px] text-[#8F9B8A]">
                             <span>Source: {refItem.source.name}</span>
                             {refItem.source.url && (
                               <a
                                 href={refItem.source.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[#e0bc72] underline"
+                                className="inline-flex items-center gap-1 text-[#F4C8D2] underline"
                               >
                                 <span>Inspect Source</span>
                                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -439,7 +439,7 @@ export function CompatibilityResultPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-[#cbbda2]">
+                  <p className="text-xs text-[#C9D2C4]">
                     No requirement rows exist in the catalog yet for this title.
                   </p>
                 )}
@@ -455,13 +455,13 @@ export function CompatibilityResultPage() {
             aria-labelledby="report-dialog-title"
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
           >
-            <div className="w-full max-w-lg rounded-xl border border-[#c8a25a]/50 bg-[#1b1814] p-6 text-[#f2e8d2] shadow-2xl">
-              <div className="flex items-start justify-between gap-3 border-b border-[#c8a25a]/25 pb-3">
+            <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#AA8950]/55 bg-[#14231B] p-5 text-[#FAF6EC] shadow-2xl sm:p-6">
+              <div className="flex items-start justify-between gap-3 border-b border-[#AA8950]/25 pb-3">
                 <div>
                   <h2 id="report-dialog-title" className="font-display text-lg font-semibold">
                     Report Data Issue / Suggest Correction
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#cbbda2]">
+                  <p className="mt-0.5 text-xs text-[#C9D2C4]">
                     Generate a reproducible provenance correction bundle or adjust your manual rig.
                   </p>
                 </div>
@@ -518,7 +518,7 @@ export function CompatibilityResultPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
                   <Link
                     to="/hardware"
-                    className="text-xs font-semibold text-[#e0bc72] underline hover:text-[#f2e8d2]"
+                    className="text-xs font-semibold text-[#F4C8D2] underline hover:text-[#FAF6EC]"
                   >
                     Edit Hardware Specs Manually →
                   </Link>

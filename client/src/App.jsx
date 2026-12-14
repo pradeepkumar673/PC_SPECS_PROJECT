@@ -36,7 +36,7 @@ const DesignSystemPage = lazy(() =>
 
 function RouteLoadingFallback() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#12100e] px-4">
+    <div className="flex min-h-screen items-center justify-center bg-[#14231B] px-4">
       <Loading label="Loading page..." />
     </div>
   );

@@ -62,7 +62,7 @@ export function CatalogDetailPanels() {
         <div className="relative">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#c8a25a]"
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#AA8950]"
           />
           <input
             type="search"
@@ -70,7 +70,7 @@ export function CatalogDetailPanels() {
             value={cpuQuery}
             onChange={(e) => setCpuQuery(e.target.value)}
             placeholder="Search CPUs (e.g. Ryzen 7, Core i7)…"
-            className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] py-2 pr-3 pl-9 text-sm text-[#f2e8d2]"
+            className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] py-2 pr-3 pl-9 text-sm text-[#FAF6EC]"
           />
         </div>
 
@@ -86,8 +86,8 @@ export function CatalogDetailPanels() {
                 onClick={() => setSelectedCpu(cpu)}
                 className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition ${
                   active
-                    ? 'border-[#c8a25a] bg-[#231f1a] text-[#f2e8d2]'
-                    : 'border-[#c8a25a]/20 bg-[#171411] text-[#cbbda2] hover:border-[#c8a25a]/50'
+                    ? 'border-[#AA8950] bg-[#203B2B] text-[#FAF6EC]'
+                    : 'border-[#AA8950]/20 bg-[#14231B] text-[#C9D2C4] hover:border-[#AA8950]/50'
                 }`}
               >
                 <span className="font-medium">
@@ -149,7 +149,7 @@ export function CatalogDetailPanels() {
             </div>
           </RPGStatPanel>
         ) : (
-          <p className="text-sm text-[#8f8574]">Select a CPU to view normalized specifications.</p>
+          <p className="text-sm text-[#8F9B8A]">Select a CPU to view normalized specifications.</p>
         )}
       </div>
     </div>
@@ -162,7 +162,7 @@ export function CatalogDetailPanels() {
           <div className="relative sm:col-span-2">
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#c8a25a]"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#AA8950]"
             />
             <input
               type="search"
@@ -170,7 +170,7 @@ export function CatalogDetailPanels() {
               value={gpuQuery}
               onChange={(e) => setGpuQuery(e.target.value)}
               placeholder="Search GPUs (e.g. RTX 4060, Radeon 780M)…"
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] py-2 pr-3 pl-9 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] py-2 pr-3 pl-9 text-sm text-[#FAF6EC]"
             />
           </div>
           <div className="sm:col-span-2">
@@ -200,8 +200,8 @@ export function CatalogDetailPanels() {
                 onClick={() => setSelectedGpu(gpu)}
                 className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition ${
                   active
-                    ? 'border-[#c8a25a] bg-[#231f1a] text-[#f2e8d2]'
-                    : 'border-[#c8a25a]/20 bg-[#171411] text-[#cbbda2] hover:border-[#c8a25a]/50'
+                    ? 'border-[#AA8950] bg-[#203B2B] text-[#FAF6EC]'
+                    : 'border-[#AA8950]/20 bg-[#14231B] text-[#C9D2C4] hover:border-[#AA8950]/50'
                 }`}
               >
                 <span className="font-medium">
@@ -272,7 +272,7 @@ export function CatalogDetailPanels() {
             </div>
           </RPGStatPanel>
         ) : (
-          <p className="text-sm text-[#8f8574]">Select a GPU to view normalized specifications.</p>
+          <p className="text-sm text-[#8F9B8A]">Select a GPU to view normalized specifications.</p>
         )}
       </div>
     </div>

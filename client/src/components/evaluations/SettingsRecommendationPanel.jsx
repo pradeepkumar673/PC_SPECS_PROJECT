@@ -132,7 +132,7 @@ export function SettingsRecommendationPanel({ game }) {
         )
       }
     >
-      <p className="text-sm text-[#cbbda2]">
+      <p className="text-sm text-[#C9D2C4]">
         Computes game-specific graphics profiles on the backend using hardware capabilities (VRAM,
         GPU class, TGP, RT/DLSS support) and linked benchmark evidence. Per-setting FPS gains are
         never fabricated.
@@ -149,7 +149,7 @@ export function SettingsRecommendationPanel({ game }) {
           <div>
             <label
               htmlFor="settings-quick-laptop"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               Target Hardware SKU
             </label>
@@ -157,7 +157,7 @@ export function SettingsRecommendationPanel({ game }) {
               id="settings-quick-laptop"
               value={selectedQuickLaptopId}
               onChange={(e) => setSelectedQuickLaptopId(e.target.value)}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             >
               {quickLaptops.map((cfg) => (
                 <option key={cfg.id} value={cfg.id}>
@@ -174,7 +174,7 @@ export function SettingsRecommendationPanel({ game }) {
           <div>
             <label
               htmlFor="settings-resolution"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               Resolution
             </label>
@@ -186,7 +186,7 @@ export function SettingsRecommendationPanel({ game }) {
                 setResolutionOverride(val);
                 if (result) recalculate({ nextResolution: val });
               }}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             >
               <option value="1920x1080">1920x1080</option>
               <option value="1920x1200">1920x1200</option>
@@ -199,7 +199,7 @@ export function SettingsRecommendationPanel({ game }) {
           <div>
             <label
               htmlFor="settings-preference"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               Quality vs FPS Priority
             </label>
@@ -211,7 +211,7 @@ export function SettingsRecommendationPanel({ game }) {
                 setPreference(val);
                 if (result) recalculate({ nextPreference: val });
               }}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             >
               <option value="performance">Performance Priority</option>
               <option value="balanced">Balanced</option>
@@ -222,7 +222,7 @@ export function SettingsRecommendationPanel({ game }) {
           <div>
             <label
               htmlFor="settings-target-fps"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               Target FPS ({targetFps} FPS)
             </label>
@@ -246,7 +246,7 @@ export function SettingsRecommendationPanel({ game }) {
                 max={240}
                 value={targetFps}
                 onChange={(e) => setTargetFps(Number(e.target.value) || 60)}
-                className="w-20 rounded border border-[#c8a25a]/35 bg-[#171411] px-2 py-1.5 text-xs text-[#f2e8d2]"
+                className="w-20 rounded border border-[#AA8950]/35 bg-[#14231B] px-2 py-1.5 text-xs text-[#FAF6EC]"
               />
             </div>
           </div>
@@ -257,12 +257,12 @@ export function SettingsRecommendationPanel({ game }) {
             <button
               type="button"
               onClick={handleResetOverrides}
-              className="text-xs font-semibold text-[#e0bc72] underline"
+              className="text-xs font-semibold text-[#F4C8D2] underline"
             >
               Reset Manual Tweaks
             </button>
           ) : (
-            <span className="text-xs text-[#8f8574]">
+            <span className="text-xs text-[#8F9B8A]">
               Recalculates live on backend whenever priority or controls change.
             </span>
           )}
@@ -286,18 +286,18 @@ export function SettingsRecommendationPanel({ game }) {
       )}
 
       {result && (
-        <div className="mt-6 space-y-5 border-t border-[#c8a25a]/25 pt-5">
+        <div className="mt-6 space-y-5 border-t border-[#AA8950]/25 pt-5">
           {result.isHeuristicBaseline && (
             <div
               role="note"
-              className="flex items-start gap-2.5 rounded-lg border border-[#e0bc72]/45 bg-[#1f1a13] p-3.5 text-xs text-[#f2e8d2]"
+              className="flex items-start gap-2.5 rounded-lg border border-[#F4C8D2]/45 bg-[#203B2B] p-3.5 text-xs text-[#FAF6EC]"
             >
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#e0bc72]" aria-hidden="true" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#F4C8D2]" aria-hidden="true" />
               <div>
                 <p className="font-semibold">
                   General Heuristic Baseline — Not a Benchmark-Proven Optimum
                 </p>
-                <p className="mt-0.5 text-[#cbbda2]">
+                <p className="mt-0.5 text-[#C9D2C4]">
                   {result.profileAvailable
                     ? 'Curated per-game setting definitions are active, but no verified benchmark IDs currently link to these rules.'
                     : 'This title does not have a curated settings catalog yet; showing safe general hardware baselines only.'}
@@ -307,23 +307,23 @@ export function SettingsRecommendationPanel({ game }) {
           )}
 
           <div className="grid gap-3 text-xs sm:grid-cols-3">
-            <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3">
-              <span className="block text-[11px] text-[#8f8574] uppercase">Expected FPS</span>
-              <span className="font-mono-spec mt-1 block font-semibold text-[#f2e8d2]">
+            <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3">
+              <span className="block text-[11px] text-[#8F9B8A] uppercase">Expected FPS</span>
+              <span className="font-mono-spec mt-1 block font-semibold text-[#FAF6EC]">
                 {result.expectedFps?.range
                   ? `${result.expectedFps.range.min}–${result.expectedFps.range.max} FPS (${result.expectedFps.status})`
                   : 'Unavailable (No Benchmark Evidence)'}
               </span>
             </div>
-            <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3">
-              <span className="block text-[11px] text-[#8f8574] uppercase">Rule Version</span>
-              <span className="font-mono-spec mt-1 block font-semibold text-[#e0bc72]">
+            <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3">
+              <span className="block text-[11px] text-[#8F9B8A] uppercase">Rule Version</span>
+              <span className="font-mono-spec mt-1 block font-semibold text-[#F4C8D2]">
                 {result.ruleVersion}
               </span>
             </div>
-            <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3">
-              <span className="block text-[11px] text-[#8f8574] uppercase">Profile Scope</span>
-              <span className="mt-1 block font-semibold text-[#f2e8d2]">
+            <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3">
+              <span className="block text-[11px] text-[#8F9B8A] uppercase">Profile Scope</span>
+              <span className="mt-1 block font-semibold text-[#FAF6EC]">
                 {result.recommendations?.length || 0} Curated Setting(s)
               </span>
             </div>
@@ -349,15 +349,15 @@ export function SettingsRecommendationPanel({ game }) {
               return (
                 <div
                   key={rec.settingKey}
-                  className="flex flex-col justify-between rounded-xl border border-[#c8a25a]/30 bg-[#171411] p-4"
+                  className="flex flex-col justify-between rounded-xl border border-[#AA8950]/30 bg-[#14231B] p-4"
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-2 border-b border-[#c8a25a]/15 pb-2.5">
+                    <div className="flex items-start justify-between gap-2 border-b border-[#AA8950]/15 pb-2.5">
                       <div>
-                        <h3 className="font-display text-sm font-semibold text-[#f2e8d2]">
+                        <h3 className="font-display text-sm font-semibold text-[#FAF6EC]">
                           {rec.displayName}
                         </h3>
-                        <p className="mt-0.5 text-[11px] text-[#8f8574]">
+                        <p className="mt-0.5 text-[11px] text-[#8F9B8A]">
                           Perf Impact: {rec.performanceImpact} • Visual Impact: {rec.visualImpact}
                         </p>
                       </div>
@@ -381,7 +381,7 @@ export function SettingsRecommendationPanel({ game }) {
                         <div>
                           <label
                             htmlFor={`setting-control-${rec.settingKey}`}
-                            className="mb-1 block text-[11px] font-semibold text-[#cbbda2] uppercase"
+                            className="mb-1 block text-[11px] font-semibold text-[#C9D2C4] uppercase"
                           >
                             Active Value
                           </label>
@@ -390,7 +390,7 @@ export function SettingsRecommendationPanel({ game }) {
                             value={rec.recommendedValue}
                             disabled={rec.supportedOnHardware === false || loading}
                             onChange={(e) => handleSettingChange(rec.settingKey, e.target.value)}
-                            className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#12100e] px-2.5 py-1.5 text-xs font-medium text-[#f2e8d2] disabled:opacity-50"
+                            className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-2.5 py-1.5 text-xs font-medium text-[#FAF6EC] disabled:opacity-50"
                           >
                             {(rec.allowedValues || []).map((opt) => (
                               <option key={opt} value={opt}>
@@ -402,10 +402,10 @@ export function SettingsRecommendationPanel({ game }) {
                       )}
                     </div>
 
-                    <p className="mt-2.5 text-xs leading-relaxed text-[#cbbda2]">{rec.rationale}</p>
+                    <p className="mt-2.5 text-xs leading-relaxed text-[#C9D2C4]">{rec.rationale}</p>
                   </div>
 
-                  <p className="mt-3 border-t border-[#c8a25a]/15 pt-2 text-[11px] text-[#8f8574]">
+                  <p className="mt-3 border-t border-[#AA8950]/15 pt-2 text-[11px] text-[#8F9B8A]">
                     Confidence: {rec.confidence} • Rule: {rec.ruleVersion}
                     {rec.evidenceBenchmarkIds?.length > 0
                       ? ` • Evidence: ${rec.evidenceBenchmarkIds.join(', ')}`
@@ -446,12 +446,12 @@ export function SettingsRecommendationPanel({ game }) {
           </div>
 
           {result.excludedUnsupportedTechnologies?.length > 0 && (
-            <div className="rounded-lg border border-[#b83a2d]/35 bg-[#171411] p-3.5 text-xs">
+            <div className="rounded-lg border border-[#b83a2d]/35 bg-[#14231B] p-3.5 text-xs">
               <h4 className="flex items-center gap-1.5 font-semibold text-[#ee8b7e]">
                 <Ban className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Excluded Unsupported Hardware Features</span>
               </h4>
-              <ul className="mt-2 space-y-1 text-[#cbbda2]">
+              <ul className="mt-2 space-y-1 text-[#C9D2C4]">
                 {result.excludedUnsupportedTechnologies.map((item, idx) => (
                   <li key={idx}>
                     <strong>{item.feature}:</strong> {item.reason}
@@ -462,18 +462,18 @@ export function SettingsRecommendationPanel({ game }) {
           )}
 
           {result.warnings?.length > 0 && (
-            <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3.5 text-xs">
+            <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3.5 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="font-semibold text-[#f2e8d2]">Tuning Warnings & Caveats</h4>
-                <Link to="/hardware" className="text-[11px] text-[#e0bc72] underline">
+                <h4 className="font-semibold text-[#FAF6EC]">Tuning Warnings & Caveats</h4>
+                <Link to="/hardware" className="text-[11px] text-[#F4C8D2] underline">
                   Update Hardware Profile →
                 </Link>
               </div>
-              <ul className="mt-2 space-y-1 text-[#cbbda2]">
+              <ul className="mt-2 space-y-1 text-[#C9D2C4]">
                 {result.warnings.map((w, idx) => (
                   <li key={idx} className="flex items-start gap-2">
                     <AlertTriangle
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#e0bc72]"
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F4C8D2]"
                       aria-hidden="true"
                     />
                     <span>{w}</span>

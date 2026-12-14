@@ -49,21 +49,21 @@ function renderChartTooltip({ active, payload }) {
   const meta = METHOD_META[row.method] || METHOD_META.unavailable;
 
   return (
-    <div className="rounded-lg border border-[#c8a25a]/60 bg-[#171411] p-3 text-xs text-[#f2e8d2] shadow-lg">
-      <p className="font-semibold text-[#e0bc72]">
+    <div className="rounded-lg border border-[#AA8950]/60 bg-[#14231B] p-3 text-xs text-[#FAF6EC] shadow-lg">
+      <p className="font-semibold text-[#F4C8D2]">
         {row.label} ({row.preset})
       </p>
-      <p className="mt-1 text-[#cbbda2]">{meta.label}</p>
+      <p className="mt-1 text-[#C9D2C4]">{meta.label}</p>
       {row.averageFps !== null ? (
         <>
           <p className="font-mono-spec mt-1 font-semibold">
             Average: {row.averageFps} FPS ({row.fpsRange?.min}–{row.fpsRange?.max} FPS)
           </p>
-          <p className="text-[11px] text-[#8f8574]">
+          <p className="text-[11px] text-[#8F9B8A]">
             1% Low:{' '}
             {row.low1PercentFps !== null ? `${row.low1PercentFps} FPS (measured)` : 'Omitted'}
           </p>
-          <p className="text-[11px] text-[#8f8574]">
+          <p className="text-[11px] text-[#8F9B8A]">
             Confidence: {row.confidence} • Samples: {row.sampleCount}
           </p>
         </>
@@ -175,11 +175,11 @@ export function FpsIntelligencePanel({ game }) {
         )
       }
     >
-      <p className="text-sm text-[#cbbda2]">
+      <p className="text-sm text-[#C9D2C4]">
         Evaluates measured benchmarks first (
-        <code className="text-[#e0bc72]">direct_benchmark</code>
-        ), then transparent same-GPU <code className="text-[#e0bc72]">interpolation</code>, then
-        empirically calibrated estimates, or <code className="text-[#e0bc72]">unavailable</code>.
+        <code className="text-[#F4C8D2]">direct_benchmark</code>
+        ), then transparent same-GPU <code className="text-[#F4C8D2]">interpolation</code>, then
+        empirically calibrated estimates, or <code className="text-[#F4C8D2]">unavailable</code>.
         Desktop and laptop GPUs are strictly isolated and synthetic GPU scores are never linearly
         scaled without validation metrics.
       </p>
@@ -189,7 +189,7 @@ export function FpsIntelligencePanel({ game }) {
           <div>
             <label
               htmlFor="fps-quick-laptop"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               Benchmark Target Hardware SKU
             </label>
@@ -197,7 +197,7 @@ export function FpsIntelligencePanel({ game }) {
               id="fps-quick-laptop"
               value={selectedQuickLaptopId}
               onChange={(e) => setSelectedQuickLaptopId(e.target.value)}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             >
               {quickLaptops.map((cfg) => (
                 <option key={cfg.id} value={cfg.id}>
@@ -213,7 +213,7 @@ export function FpsIntelligencePanel({ game }) {
           <div>
             <label
               htmlFor="fps-resolution"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               Resolution
             </label>
@@ -221,7 +221,7 @@ export function FpsIntelligencePanel({ game }) {
               id="fps-resolution"
               value={resolution}
               onChange={(e) => setResolutionOverride(e.target.value)}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             >
               <option value="1920x1080">1920x1080</option>
               <option value="1920x1200">1920x1200</option>
@@ -234,7 +234,7 @@ export function FpsIntelligencePanel({ game }) {
           <div>
             <label
               htmlFor="fps-preset"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               Quality Preset
             </label>
@@ -242,7 +242,7 @@ export function FpsIntelligencePanel({ game }) {
               id="fps-preset"
               value={preset}
               onChange={(e) => setPreset(e.target.value)}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             >
               <option value="Low">Low</option>
               <option value="Medium">Medium</option>
@@ -254,7 +254,7 @@ export function FpsIntelligencePanel({ game }) {
           <div>
             <label
               htmlFor="fps-upscaling"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               Upscaling
             </label>
@@ -262,7 +262,7 @@ export function FpsIntelligencePanel({ game }) {
               id="fps-upscaling"
               value={upscaling}
               onChange={(e) => setUpscaling(e.target.value)}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             >
               <option value="none">Native (No Upscaling)</option>
               <option value="dlss_quality">DLSS Quality</option>
@@ -276,7 +276,7 @@ export function FpsIntelligencePanel({ game }) {
           <div>
             <label
               htmlFor="fps-target-fps"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               Target FPS Line
             </label>
@@ -284,7 +284,7 @@ export function FpsIntelligencePanel({ game }) {
               id="fps-target-fps"
               value={String(targetFps)}
               onChange={(e) => setTargetFps(Number(e.target.value))}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             >
               <option value="30">30 FPS</option>
               <option value="60">60 FPS</option>
@@ -295,12 +295,12 @@ export function FpsIntelligencePanel({ game }) {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#cbbda2]">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#C9D2C4]">
             <input
               type="checkbox"
               checked={frameGeneration}
               onChange={(e) => setFrameGeneration(e.target.checked)}
-              className="h-4 w-4 rounded border-[#c8a25a]/50 bg-[#171411]"
+              className="h-4 w-4 rounded border-[#AA8950]/50 bg-[#14231B]"
             />
             <span>Include Frame Generation Runs Only When Verified</span>
           </label>
@@ -324,37 +324,37 @@ export function FpsIntelligencePanel({ game }) {
       )}
 
       {result && (
-        <div className="mt-6 space-y-5 border-t border-[#c8a25a]/25 pt-5">
+        <div className="mt-6 space-y-5 border-t border-[#AA8950]/25 pt-5">
           <div className="grid gap-3 text-xs sm:grid-cols-2 lg:grid-cols-5">
-            <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3">
-              <span className="block text-[11px] text-[#8f8574] uppercase">Method</span>
-              <span className="mt-1 block font-semibold text-[#f2e8d2]">{result.method}</span>
+            <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3">
+              <span className="block text-[11px] text-[#8F9B8A] uppercase">Method</span>
+              <span className="mt-1 block font-semibold text-[#FAF6EC]">{result.method}</span>
             </div>
-            <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3">
-              <span className="block text-[11px] text-[#8f8574] uppercase">Confidence</span>
-              <span className="mt-1 block font-semibold text-[#e0bc72] capitalize">
+            <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3">
+              <span className="block text-[11px] text-[#8F9B8A] uppercase">Confidence</span>
+              <span className="mt-1 block font-semibold text-[#F4C8D2] capitalize">
                 {result.confidence}
               </span>
             </div>
-            <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3">
-              <span className="block text-[11px] text-[#8f8574] uppercase">FPS Range</span>
-              <span className="font-mono-spec mt-1 block font-semibold text-[#f2e8d2]">
+            <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3">
+              <span className="block text-[11px] text-[#8F9B8A] uppercase">FPS Range</span>
+              <span className="font-mono-spec mt-1 block font-semibold text-[#FAF6EC]">
                 {result.fpsRange
                   ? `${result.fpsRange.min}–${result.fpsRange.max} FPS`
                   : 'Unavailable'}
               </span>
             </div>
-            <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3">
-              <span className="block text-[11px] text-[#8f8574] uppercase">1% Low FPS</span>
-              <span className="font-mono-spec mt-1 block font-semibold text-[#f2e8d2]">
+            <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3">
+              <span className="block text-[11px] text-[#8F9B8A] uppercase">1% Low FPS</span>
+              <span className="font-mono-spec mt-1 block font-semibold text-[#FAF6EC]">
                 {result.low1PercentFps !== null && result.low1PercentFps !== undefined
                   ? `${result.low1PercentFps} FPS (measured)`
                   : 'Omitted (Not Measured)'}
               </span>
             </div>
-            <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3">
-              <span className="block text-[11px] text-[#8f8574] uppercase">Sample Count</span>
-              <span className="font-mono-spec mt-1 block font-semibold text-[#f2e8d2]">
+            <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3">
+              <span className="block text-[11px] text-[#8F9B8A] uppercase">Sample Count</span>
+              <span className="font-mono-spec mt-1 block font-semibold text-[#FAF6EC]">
                 {result.sampleCount}
               </span>
             </div>
@@ -362,13 +362,13 @@ export function FpsIntelligencePanel({ game }) {
 
           <div
             role="note"
-            className="flex items-start gap-2.5 rounded-lg border border-[#c8a25a]/30 bg-[#171411] p-3.5 text-xs text-[#cbbda2]"
+            className="flex items-start gap-2.5 rounded-lg border border-[#AA8950]/30 bg-[#14231B] p-3.5 text-xs text-[#C9D2C4]"
           >
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#c8a25a]" aria-hidden="true" />
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#AA8950]" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-[#f2e8d2]">{result.matchExplanation}</p>
+              <p className="font-semibold text-[#FAF6EC]">{result.matchExplanation}</p>
               {result.dataFreshness && (
-                <p className="mt-1 text-[11px] text-[#8f8574]">
+                <p className="mt-1 text-[11px] text-[#8F9B8A]">
                   Latest Observation Date: {result.dataFreshness.slice(0, 10)} •{' '}
                   {result.isMeasured ? 'Measured Result' : 'Non-Measured / Unavailable'}
                 </p>
@@ -377,11 +377,11 @@ export function FpsIntelligencePanel({ game }) {
           </div>
 
           {hasAnyNumericPoint ? (
-            <div className="rounded-xl border border-[#c8a25a]/25 bg-[#171411] p-4">
+            <div className="rounded-xl border border-[#AA8950]/25 bg-[#14231B] p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-[#c8a25a]" aria-hidden="true" />
-                  <h3 className="font-display text-sm font-semibold text-[#f2e8d2]">
+                  <Activity className="h-4 w-4 text-[#AA8950]" aria-hidden="true" />
+                  <h3 className="font-display text-sm font-semibold text-[#FAF6EC]">
                     FPS Comparison Across Settings
                   </h3>
                 </div>
@@ -391,8 +391,8 @@ export function FpsIntelligencePanel({ game }) {
                     onClick={() => setChartDimension('byResolution')}
                     className={`rounded border px-2.5 py-1 ${
                       chartDimension === 'byResolution'
-                        ? 'border-[#c8a25a] bg-[#f2e8d2] font-semibold text-[#171411]'
-                        : 'border-[#c8a25a]/30 text-[#cbbda2]'
+                        ? 'border-[#AA8950] bg-[#FAF6EC] font-semibold text-[#14231B]'
+                        : 'border-[#AA8950]/30 text-[#C9D2C4]'
                     }`}
                   >
                     By Resolution ({preset})
@@ -402,8 +402,8 @@ export function FpsIntelligencePanel({ game }) {
                     onClick={() => setChartDimension('byPreset')}
                     className={`rounded border px-2.5 py-1 ${
                       chartDimension === 'byPreset'
-                        ? 'border-[#c8a25a] bg-[#f2e8d2] font-semibold text-[#171411]'
-                        : 'border-[#c8a25a]/30 text-[#cbbda2]'
+                        ? 'border-[#AA8950] bg-[#FAF6EC] font-semibold text-[#14231B]'
+                        : 'border-[#AA8950]/30 text-[#C9D2C4]'
                     }`}
                   >
                     By Preset ({resolution})
@@ -472,21 +472,21 @@ export function FpsIntelligencePanel({ game }) {
           ) : (
             <div
               role="status"
-              className="rounded-xl border border-dashed border-[#c8a25a]/35 bg-[#171411] p-5 text-center text-xs text-[#cbbda2]"
+              className="rounded-xl border border-dashed border-[#AA8950]/35 bg-[#14231B] p-5 text-center text-xs text-[#C9D2C4]"
             >
-              <p className="font-semibold text-[#f2e8d2]">
+              <p className="font-semibold text-[#FAF6EC]">
                 No Measured or Calibrated FPS Chart Available
               </p>
-              <p className="mt-1 text-[#8f8574]">
+              <p className="mt-1 text-[#8F9B8A]">
                 We never plot fabricated or linearly PassMark-scaled FPS bars when verified data is
                 absent.
               </p>
             </div>
           )}
 
-          <div className="overflow-x-auto rounded-xl border border-[#c8a25a]/25 bg-[#171411]">
-            <table className="w-full text-left text-xs text-[#cbbda2]">
-              <thead className="border-b border-[#c8a25a]/20 bg-[#231f1a] text-[11px] text-[#e0bc72] uppercase">
+          <div className="overflow-x-auto rounded-xl border border-[#AA8950]/25 bg-[#14231B]">
+            <table className="w-full text-left text-xs text-[#C9D2C4]">
+              <thead className="border-b border-[#AA8950]/20 bg-[#203B2B] text-[11px] text-[#F4C8D2] uppercase">
                 <tr>
                   <th className="px-3 py-2">Condition</th>
                   <th className="px-3 py-2">Type</th>
@@ -496,10 +496,10 @@ export function FpsIntelligencePanel({ game }) {
                   <th className="px-3 py-2">Samples</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#c8a25a]/15">
+              <tbody className="divide-y divide-[#AA8950]/15">
                 {chartRows.map((row) => (
                   <tr key={row.label}>
-                    <td className="font-mono-spec px-3 py-2 font-medium text-[#f2e8d2]">
+                    <td className="font-mono-spec px-3 py-2 font-medium text-[#FAF6EC]">
                       {row.label} ({row.preset})
                     </td>
                     <td className="px-3 py-2">
@@ -528,14 +528,14 @@ export function FpsIntelligencePanel({ game }) {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3.5 text-xs">
-              <h4 className="font-semibold text-[#f2e8d2]">Test-Condition Differences & Caveats</h4>
-              <ul className="mt-2 space-y-1.5 text-[#cbbda2]">
+            <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3.5 text-xs">
+              <h4 className="font-semibold text-[#FAF6EC]">Test-Condition Differences & Caveats</h4>
+              <ul className="mt-2 space-y-1.5 text-[#C9D2C4]">
                 {[...(result.testConditionDifferences || []), ...(result.caveats || [])].map(
                   (msg, idx) => (
                     <li key={idx} className="flex items-start gap-2">
                       <AlertTriangle
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#e0bc72]"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F4C8D2]"
                         aria-hidden="true"
                       />
                       <span>{msg}</span>
@@ -545,15 +545,15 @@ export function FpsIntelligencePanel({ game }) {
               </ul>
             </div>
 
-            <div className="rounded-lg border border-[#c8a25a]/25 bg-[#171411] p-3.5 text-xs">
+            <div className="rounded-lg border border-[#AA8950]/25 bg-[#14231B] p-3.5 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="font-semibold text-[#f2e8d2]">Benchmark Sources</h4>
-                <Link to="/hardware" className="text-[11px] text-[#e0bc72] underline">
+                <h4 className="font-semibold text-[#FAF6EC]">Benchmark Sources</h4>
+                <Link to="/hardware" className="text-[11px] text-[#F4C8D2] underline">
                   Adjust Hardware →
                 </Link>
               </div>
               {result.sourceReferences?.length > 0 ? (
-                <ul className="mt-2 space-y-2 text-[#cbbda2]">
+                <ul className="mt-2 space-y-2 text-[#C9D2C4]">
                   {result.sourceReferences.map((ref, idx) => (
                     <li key={idx} className="flex items-center justify-between gap-2">
                       <span>
@@ -565,7 +565,7 @@ export function FpsIntelligencePanel({ game }) {
                           href={ref.source.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[#e0bc72] underline"
+                          className="inline-flex items-center gap-1 text-[#F4C8D2] underline"
                         >
                           <span>Source</span>
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -575,7 +575,7 @@ export function FpsIntelligencePanel({ game }) {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-[#8f8574]">
+                <p className="mt-2 text-[#8F9B8A]">
                   No benchmark evidence records matched these query conditions.
                 </p>
               )}

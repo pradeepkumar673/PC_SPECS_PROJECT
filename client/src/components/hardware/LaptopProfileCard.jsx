@@ -50,14 +50,14 @@ export function LaptopProfileCard({ hardware, actions = null }) {
       }
     >
       {cfg && (
-        <div className="mb-3 rounded-lg border border-[#c8a25a]/20 bg-[#171411] px-3.5 py-2 text-xs text-[#cbbda2]">
-          <span className="text-[#8f8574]">Family: </span>
+        <div className="mb-3 rounded-lg border border-[#AA8950]/20 bg-[#14231B] px-3.5 py-2 text-xs text-[#C9D2C4]">
+          <span className="text-[#8F9B8A]">Family: </span>
           <span>
             {cfg.family?.manufacturer?.name} {cfg.family?.series} {cfg.family?.modelFamily}
           </span>
-          <span className="mx-2 text-[#8f8574]">•</span>
-          <span className="text-[#8f8574]">Exact SKU: </span>
-          <span className="font-mono-spec font-semibold text-[#e0bc72]">{cfg.exactModelCode}</span>
+          <span className="mx-2 text-[#8F9B8A]">•</span>
+          <span className="text-[#8F9B8A]">Exact SKU: </span>
+          <span className="font-mono-spec font-semibold text-[#F4C8D2]">{cfg.exactModelCode}</span>
         </div>
       )}
 
@@ -117,7 +117,7 @@ export function LaptopProfileCard({ hardware, actions = null }) {
         />
       </div>
 
-      <p className="mt-3 text-[11px] text-[#8f8574]">
+      <p className="mt-3 text-[11px] text-[#8F9B8A]">
         No synthetic overall hardware score is displayed; TGP, RAM channel, and thermal headroom are
         never silently inferred from a laptop family name.
       </p>

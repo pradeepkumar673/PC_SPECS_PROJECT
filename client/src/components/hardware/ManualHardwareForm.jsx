@@ -154,8 +154,8 @@ export function ManualHardwareForm({
       tamilLabel="Manual Hardware Config"
       badge={<Badge variant="vermilion">User-Entered • Unverified</Badge>}
     >
-      <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-[#c8a25a]/30 bg-[#171411] p-3 text-xs text-[#cbbda2]">
-        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#c8a25a]" aria-hidden="true" />
+      <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-[#AA8950]/30 bg-[#14231B] p-3 text-xs text-[#C9D2C4]">
+        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#AA8950]" aria-hidden="true" />
         <p>
           Manual entries are visibly flagged as <strong>unverified</strong>. Laptop, desktop, and
           integrated GPU classes remain strictly separated. Leave GPU TGP or VRAM blank if
@@ -168,7 +168,7 @@ export function ManualHardwareForm({
           <div>
             <label
               htmlFor="manual-profile-name"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               Profile Name
             </label>
@@ -176,7 +176,7 @@ export function ManualHardwareForm({
               id="manual-profile-name"
               type="text"
               {...register('profileName')}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             />
             {errors.profileName && (
               <p role="alert" className="mt-1 text-xs text-[#ee8b7e]">
@@ -188,7 +188,7 @@ export function ManualHardwareForm({
           <div>
             <label
               htmlFor="manual-device-class"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               GPU / System Class
             </label>
@@ -199,7 +199,7 @@ export function ManualHardwareForm({
                   setValue('gpuId', '');
                 },
               })}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             >
               <option value="laptop">Laptop Discrete GPU</option>
               <option value="desktop">Desktop GPU</option>
@@ -212,7 +212,7 @@ export function ManualHardwareForm({
           <div>
             <label
               htmlFor="manual-cpu-catalog"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               Pick Catalog CPU (Optional)
             </label>
@@ -220,7 +220,7 @@ export function ManualHardwareForm({
               id="manual-cpu-catalog"
               value={useWatch({ control, name: 'cpuId' }) || ''}
               onChange={(e) => handleSelectCatalogCpu(e.target.value)}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             >
               <option value="">-- Enter custom CPU below --</option>
               {cpus.map((c) => (
@@ -234,7 +234,7 @@ export function ManualHardwareForm({
           <div>
             <label
               htmlFor="manual-cpu-label"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               CPU Model Name *
             </label>
@@ -243,7 +243,7 @@ export function ManualHardwareForm({
               type="text"
               placeholder="e.g. AMD Ryzen 7 7840HS"
               {...register('cpuLabel')}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             />
             {errors.cpuLabel && (
               <p role="alert" className="mt-1 text-xs text-[#ee8b7e]">
@@ -257,7 +257,7 @@ export function ManualHardwareForm({
           <div>
             <label
               htmlFor="manual-gpu-catalog"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               Pick Catalog {selectedDeviceClass} GPU (Optional)
             </label>
@@ -265,7 +265,7 @@ export function ManualHardwareForm({
               id="manual-gpu-catalog"
               value={useWatch({ control, name: 'gpuId' }) || ''}
               onChange={(e) => handleSelectCatalogGpu(e.target.value)}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             >
               <option value="">-- Enter custom GPU below --</option>
               {gpus.map((g) => (
@@ -279,7 +279,7 @@ export function ManualHardwareForm({
           <div>
             <label
               htmlFor="manual-gpu-label"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               GPU Model Name *
             </label>
@@ -288,7 +288,7 @@ export function ManualHardwareForm({
               type="text"
               placeholder="e.g. NVIDIA GeForce RTX 4060 Laptop GPU"
               {...register('gpuLabel')}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             />
             {errors.gpuLabel && (
               <p role="alert" className="mt-1 text-xs text-[#ee8b7e]">
@@ -302,7 +302,7 @@ export function ManualHardwareForm({
           <div>
             <label
               htmlFor="manual-ram-gb"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               RAM (GB) *
             </label>
@@ -310,7 +310,7 @@ export function ManualHardwareForm({
               id="manual-ram-gb"
               type="number"
               {...register('ramGb')}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             />
             {errors.ramGb && (
               <p role="alert" className="mt-1 text-xs text-[#ee8b7e]">
@@ -322,7 +322,7 @@ export function ManualHardwareForm({
           <div>
             <label
               htmlFor="manual-vram-gb"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               VRAM (GB)
             </label>
@@ -332,7 +332,7 @@ export function ManualHardwareForm({
               step="0.5"
               placeholder="Unknown"
               {...register('vramGb')}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             />
             {errors.vramGb && (
               <p role="alert" className="mt-1 text-xs text-[#ee8b7e]">
@@ -344,7 +344,7 @@ export function ManualHardwareForm({
           <div>
             <label
               htmlFor="manual-gpu-tgp"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               GPU TGP (W)
             </label>
@@ -353,7 +353,7 @@ export function ManualHardwareForm({
               type="number"
               placeholder="Unknown"
               {...register('gpuTgpW')}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             />
             {errors.gpuTgpW && (
               <p role="alert" className="mt-1 text-xs text-[#ee8b7e]">
@@ -365,14 +365,14 @@ export function ManualHardwareForm({
           <div>
             <label
               htmlFor="manual-resolution"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               Resolution *
             </label>
             <select
               id="manual-resolution"
               {...register('displayResolution')}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             >
               <option value="1920x1080">1920x1080 (FHD)</option>
               <option value="1920x1200">1920x1200 (WUXGA)</option>
@@ -385,7 +385,7 @@ export function ManualHardwareForm({
           <div>
             <label
               htmlFor="manual-storage-gb"
-              className="mb-1 block text-xs font-semibold tracking-wide text-[#cbbda2] uppercase"
+              className="mb-1 block text-xs font-semibold tracking-wide text-[#C9D2C4] uppercase"
             >
               Storage (GB)
             </label>
@@ -394,7 +394,7 @@ export function ManualHardwareForm({
               type="number"
               placeholder="Optional"
               {...register('storageGb')}
-              className="w-full rounded-lg border border-[#c8a25a]/35 bg-[#171411] px-3 py-2 text-sm text-[#f2e8d2]"
+              className="w-full rounded-lg border border-[#AA8950]/35 bg-[#14231B] px-3 py-2 text-sm text-[#FAF6EC]"
             />
           </div>
         </div>

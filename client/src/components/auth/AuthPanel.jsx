@@ -86,12 +86,14 @@ export function AuthPanel({ onSuccess }) {
           <Input
             id="auth-login-email"
             type="email"
+            autoComplete="email"
             label="Email"
             error={loginForm.formState.errors.email?.message}
             {...loginForm.register('email')}
           />
           <PasswordInput
             id="auth-login-password"
+            autoComplete="current-password"
             label="Password"
             error={loginForm.formState.errors.password?.message}
             {...loginForm.register('password')}
@@ -109,6 +111,7 @@ export function AuthPanel({ onSuccess }) {
           <Input
             id="auth-reg-name"
             type="text"
+            autoComplete="name"
             label="Display Name"
             error={registerForm.formState.errors.displayName?.message}
             {...registerForm.register('displayName')}
@@ -116,12 +119,14 @@ export function AuthPanel({ onSuccess }) {
           <Input
             id="auth-reg-email"
             type="email"
+            autoComplete="email"
             label="Email"
             error={registerForm.formState.errors.email?.message}
             {...registerForm.register('email')}
           />
           <PasswordInput
             id="auth-reg-password"
+            autoComplete="new-password"
             label="Password (min 8 chars)"
             error={registerForm.formState.errors.password?.message}
             {...registerForm.register('password')}
