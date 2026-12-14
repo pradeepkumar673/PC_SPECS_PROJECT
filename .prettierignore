@@ -6,3 +6,5 @@ playwright-report/
 test-results/
 package-lock.json
 client/src/vendor/
+client/src/components/evil-buttons/
+client/src/components/21st/

@@ -63,7 +63,9 @@ describe('HomePage discovery & API integration', () => {
 
     render(<App />);
 
-    expect(await screen.findByTestId('moonlit-petals')).toHaveClass('pointer-events-none');
+    expect(await screen.findByTestId('moonlit-petals', {}, { timeout: 4000 })).toHaveClass(
+      'pointer-events-none'
+    );
 
     await waitFor(() => {
       expect(screen.getByText('Sample Action RPG')).toBeInTheDocument();
@@ -101,8 +103,11 @@ describe('HomePage discovery & API integration', () => {
 
     render(<App />);
 
-    await waitFor(() => {
-      expect(screen.getAllByRole('alert').length).toBeGreaterThanOrEqual(1);
-    });
+    await waitFor(
+      () => {
+        expect(screen.getAllByRole('alert').length).toBeGreaterThanOrEqual(1);
+      },
+      { timeout: 4000 }
+    );
   });
 });

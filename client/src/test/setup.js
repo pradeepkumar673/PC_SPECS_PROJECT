@@ -37,7 +37,10 @@ if (typeof globalThis.Path2D === 'undefined') {
 }
 
 if (typeof HTMLCanvasElement !== 'undefined') {
-  HTMLCanvasElement.prototype.getContext = function getContextMock() {
+  HTMLCanvasElement.prototype.getContext = function getContextMock(contextId) {
+    if (contextId && contextId !== '2d') {
+      return null;
+    }
     return {
       clearRect: () => {},
       fillRect: () => {},

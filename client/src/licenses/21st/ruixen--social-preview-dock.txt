@@ -1,0 +1,6 @@
+Social Preview Dock
+Author: Ruixen UI
+Source: https://ruixen.com/r/social-preview-dock.json
+Discovery: https://ruixen.com/r/social-preview-dock.json
+
+Distributed under the separate redistribution permission confirmed by the PODIE operator on 2026-10-01. Original files and comments are retained in originals/. Import paths are scoped for independent installation; the authored demo is included. Third-party assets retain their authors' rights.

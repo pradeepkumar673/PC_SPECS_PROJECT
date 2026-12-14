@@ -12,6 +12,8 @@ export default [
       '**/build/**',
       '**/coverage/**',
       'client/src/vendor/**',
+      'client/src/components/evil-buttons/**',
+      'client/src/components/21st/**',
       'playwright-report/**',
       'test-results/**',
     ],

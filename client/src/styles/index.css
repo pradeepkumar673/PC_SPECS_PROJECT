@@ -1,7 +1,54 @@
 @import 'tailwindcss';
 
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
 :root {
   color-scheme: dark;
+
+  /* Shadcn Semantic Registry Token Bindings (Harmonized Dark Forest + Sakura) */
+  --background: #14231b;
+  --foreground: #faf6ec;
+  --card: #1a2e23;
+  --card-foreground: #faf6ec;
+  --popover: #1a2e23;
+  --popover-foreground: #faf6ec;
+  --primary: #aa8950;
+  --primary-foreground: #14231b;
+  --secondary: #203b2b;
+  --secondary-foreground: #faf6ec;
+  --muted: #294c36;
+  --muted-foreground: #c9d2c4;
+  --accent: #294c36;
+  --accent-foreground: #faf6ec;
+  --border: rgba(170, 137, 80, 0.35);
+  --ring: #e9a6b7;
+  --chart-1: #aa8950;
+  --chart-2: #e9a6b7;
+  --chart-3: #718a5d;
+  --chart-4: #f4c8d2;
+  --chart-5: #294c36;
 
   /* Core Fantasy Forest & Parchment Colour Tokens */
   --color-dark-forest: #14231b;

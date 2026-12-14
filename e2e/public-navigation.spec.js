@@ -180,6 +180,23 @@ test.describe('Public navigation: Home -> Game Library -> Game Detail & Design S
       await expect(page.getByRole('heading', { name: 'Game Library' })).toBeVisible();
     }
 
+    // Prompt 8 Final Footer: SlideToDetonate & SocialPreviewDock live verification
+    const contentInfo = page.getByRole('contentinfo');
+    await contentInfo.scrollIntoViewIfNeeded();
+    const fuseSlider = contentInfo.getByRole('slider', { name: /Slide to detonate/i });
+    await expect(fuseSlider).toBeVisible();
+    await fuseSlider.focus();
+    await fuseSlider.press('End');
+    await expect(
+      contentInfo.getByText(/Blossom canopy surge #1 released safely — zero data modified\./i)
+    ).toBeVisible();
+    await expect(page.getByTestId('footer-petal-surge')).toBeVisible();
+
+    const githubDockLink = contentInfo.getByRole('link', { name: 'GitHub', exact: true });
+    await expect(githubDockLink).toBeVisible();
+    await githubDockLink.hover();
+    await expect(contentInfo.locator('[data-card="github"]')).toBeVisible();
+
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1
     );
