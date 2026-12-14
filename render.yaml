@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: gaming-intelligence-api
+    runtime: node
+    plan: starter
+    autoDeploy: true
+    buildCommand: npm ci && npm --workspace=server run db:generate && npm --workspace=server run build
+    preDeployCommand: npm run release:migrate
+    startCommand: npm --workspace=server run start
+    healthCheckPath: /api/health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: COOKIE_SAME_SITE
+        value: 'none'
+      - key: ENABLE_STEAM_ADAPTER
+        value: 'true'
+      - key: STEAM_RATE_LIMIT_MS
+        value: '1600'
+      - key: IMPORT_USER_AGENT
+        value: GamingIntelligencePlatform/1.0 (production; lawful-metadata-sync)
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false

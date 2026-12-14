@@ -149,7 +149,7 @@ export function createApp({
 
   // Routes
   app.use('/api', generalApiLimiter);
-  app.use('/api/health', createHealthRouter({ envSource }));
+  app.use('/api/health', createHealthRouter({ envSource, prisma: db }));
   app.use('/api/coverage', createCoverageRouter(coverageController));
   app.use('/api/games', createGamesRouter(gamesController, { evaluationsController }));
   app.use('/api/hardware', createHardwareRouter(hardwareController));

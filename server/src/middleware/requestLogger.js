@@ -7,6 +7,7 @@ export function createRequestLogger(logger) {
       typeof rawId === 'string' && rawId.trim()
         ? rawId.replace(/[\r\n]/g, '').slice(0, 64)
         : crypto.randomUUID();
+    req.requestId = requestId;
     const startedAt = Date.now();
     res.setHeader('X-Request-Id', requestId);
 

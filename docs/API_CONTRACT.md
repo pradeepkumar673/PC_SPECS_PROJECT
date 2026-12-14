@@ -41,6 +41,10 @@ Returns service availability and non-secret runtime readiness.
 
 > Note: Secret values are never included in `/api/health` or startup logs.
 
+### `GET /api/health/ready`
+
+Checks live PostgreSQL connectivity (`SELECT 1`) alongside non-secret environment readiness for load-balancer/uptime monitoring (`200 OK` when ready, `503 Service Unavailable` when degraded).
+
 ### `GET /api/coverage` (Step 04)
 
 Returns disclosed database counts (`games`, `verifiedGames`, `laptopConfigurations`, `cpus`, `gpus`, `benchmarks`), `lastUpdatedAt`, and source provenance summaries.

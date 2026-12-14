@@ -86,6 +86,20 @@ export const openApiSpec = {
         },
       },
     },
+    '/health/ready': {
+      get: {
+        summary: 'Live database connectivity and production readiness check',
+        tags: ['System'],
+        responses: {
+          200: {
+            description: 'Environment and PostgreSQL connection ready',
+          },
+          503: {
+            description: 'Database unavailable or required configuration missing',
+          },
+        },
+      },
+    },
     '/coverage': {
       get: {
         summary: 'Disclosed database counts and data source freshness',

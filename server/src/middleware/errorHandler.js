@@ -59,6 +59,7 @@ export function createErrorHandler(logger) {
     const status = err?.status || 500;
     if (status >= 500 && logger) {
       logger.error('unhandled_server_error', {
+        requestId: req.requestId || null,
         path: req.path,
         method: req.method,
         errorMessage: err?.message || 'Unknown error',
@@ -69,6 +70,7 @@ export function createErrorHandler(logger) {
       error: {
         code: err?.code || 'INTERNAL_SERVER_ERROR',
         message: status >= 500 ? 'An unexpected server error occurred.' : err.message,
+        requestId: req.requestId || undefined,
         details: [],
       },
     });

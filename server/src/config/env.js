@@ -15,6 +15,7 @@ const runtimeSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(5000),
   CLIENT_ORIGIN: z.string().trim().min(1).default('http://localhost:5173'),
   COOKIE_SECURE: z.enum(['auto', 'true', 'false']).default('auto'),
+  COOKIE_SAME_SITE: z.enum(['auto', 'lax', 'strict', 'none']).default('auto'),
 });
 
 function isConfiguredValue(rawValue) {
@@ -29,7 +30,7 @@ export function parseAllowedOrigins(rawOrigin) {
   return String(rawOrigin || 'http://localhost:5173')
     .split(',')
     .map((origin) => origin.trim())
-    .filter(Boolean);
+    .filter((origin) => Boolean(origin) && origin !== '*');
 }
 
 /**
@@ -85,19 +86,35 @@ export function getCookieConfig(envSource = process.env) {
   const parsedMode = runtimeSchema.shape.COOKIE_SECURE.safeParse(
     envSource.COOKIE_SECURE || undefined
   );
+  const parsedSameSite = runtimeSchema.shape.COOKIE_SAME_SITE.safeParse(
+    envSource.COOKIE_SAME_SITE || undefined
+  );
   const cookieSecureMode = parsedMode.success ? parsedMode.data : 'auto';
-  const secure =
+  const sameSiteMode = parsedSameSite.success ? parsedSameSite.data : 'auto';
+
+  let secure =
     cookieSecureMode === 'true'
       ? true
       : cookieSecureMode === 'false'
         ? false
         : runtime.nodeEnv === 'production';
 
+  const hasNonLocalHttpsOrigin = parseAllowedOrigins(runtime.clientOrigin).some(
+    (origin) => origin.startsWith('https://') && !origin.includes('localhost')
+  );
+
+  const sameSite =
+    sameSiteMode === 'auto' ? (secure && hasNonLocalHttpsOrigin ? 'none' : 'lax') : sameSiteMode;
+
+  if (sameSite === 'none') {
+    secure = true;
+  }
+
   return {
     authCookieName: 'gip_token',
     csrfCookieName: 'gip_csrf',
     secure,
-    sameSite: 'lax',
+    sameSite,
     path: '/',
     maxAgeMs: 7 * 24 * 60 * 60 * 1000,
   };
