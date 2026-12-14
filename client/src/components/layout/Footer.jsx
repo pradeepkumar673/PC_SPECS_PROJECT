@@ -25,6 +25,9 @@ export function Footer() {
           <Link to="/hardware" className="text-[#cbbda2] hover:text-[#e0bc72]">
             Hardware Studio
           </Link>
+          <Link to="/overview" className="text-[#cbbda2] hover:text-[#e0bc72]">
+            Laptop Overview
+          </Link>
           <Link to="/account" className="text-[#cbbda2] hover:text-[#e0bc72]">
             Account
           </Link>

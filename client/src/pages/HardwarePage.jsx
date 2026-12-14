@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, BookmarkPlus, Check, Edit3, Laptop, Search, Trash2 } from 'lucide-react';
 import { fetchLaptopById, searchLaptops } from '../api/hardware.js';
 import { useAuthStore } from '../store/useAuthStore.js';
@@ -348,13 +348,19 @@ export function HardwarePage() {
                   </dl>
                 </div>
 
-                <div className="mt-4 pt-3">
+                <div className="mt-4 space-y-2 pt-3">
                   <SakugaButton
                     variant={isConfirmed ? 'secondary' : 'primary'}
                     onClick={() => handleConfirmExactLaptop(cfg)}
                   >
                     {isConfirmed ? 'Confirmed Active SKU' : 'Confirm Exact SKU'}
                   </SakugaButton>
+                  <Link
+                    to={`/laptops/${cfg.id}`}
+                    className="block text-center text-xs font-semibold text-[#e0bc72] underline hover:text-[#f2e8d2]"
+                  >
+                    Gaming Overview &amp; Compare →
+                  </Link>
                 </div>
               </div>
             );
@@ -556,6 +562,12 @@ export function HardwarePage() {
                         </span>
                       </span>
                     </SakugaButton>
+                    <Link
+                      to={`/laptops/${activeHardware.laptopConfiguration.id}`}
+                      className="rounded-lg border border-[#c8a25a]/45 px-3 py-2 text-xs font-semibold text-[#e0bc72] hover:bg-[#171411]"
+                    >
+                      Open Gaming Overview →
+                    </Link>
                   </div>
                 )
               }

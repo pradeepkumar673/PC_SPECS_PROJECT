@@ -407,6 +407,40 @@ export const openApiSpec = {
         },
       },
     },
+    '/evaluations/laptop/{configurationId}/overview': {
+      get: {
+        summary:
+          'Get catalog-scoped laptop gaming overview and X of Y evaluated games playability stats',
+        tags: ['Evaluations'],
+        parameters: [
+          { name: 'configurationId', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'genre', in: 'query', schema: { type: 'string' } },
+          { name: 'resolution', in: 'query', schema: { type: 'string' } },
+          { name: 'targetFps', in: 'query', schema: { type: 'integer', default: 60 } },
+          {
+            name: 'policy',
+            in: 'query',
+            schema: { type: 'string', enum: ['strict_target', 'include_compromises'] },
+          },
+        ],
+        responses: {
+          200: { description: 'Disclosed laptop gaming overview' },
+          404: { description: 'Laptop configuration not found' },
+        },
+      },
+    },
+    '/evaluations/laptops/compare': {
+      get: {
+        summary: 'Side-by-side comparison of 2-4 exact laptop configurations',
+        tags: ['Evaluations'],
+        parameters: [{ name: 'ids', in: 'query', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Side-by-side hardware and per-game evidence comparison' },
+          400: { description: 'Invalid comparison IDs' },
+          404: { description: 'One or more laptop configurations not found' },
+        },
+      },
+    },
     '/evaluations/{id}': {
       get: {
         summary: 'Retrieve stored compatibility evaluation result by ID',

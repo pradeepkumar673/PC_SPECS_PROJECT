@@ -2,7 +2,7 @@
 
 A responsive gaming hardware intelligence platform for evaluating exact laptop configurations against PC games, producing transparent component-level compatibility assessments, benchmark-backed FPS ranges, and game-specific graphics recommendations.
 
-> **Current Stage**: Step 10 of 15 — Game-Specific Graphics Settings Recommendation Engine (`POST /api/evaluations/settings`, `GET /api/games/:id/settings`) with Hardware Capability Guardrails.
+> **Current Stage**: Step 11 of 15 — Laptop Gaming Overview (`/overview`, `/laptops/:configurationId`), Disclosed Catalog Playability (`X of Y evaluated games`), and Variant Comparison.
 
 ## Documentation
 

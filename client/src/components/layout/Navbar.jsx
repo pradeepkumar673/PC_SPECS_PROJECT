@@ -13,6 +13,12 @@ const NAV_ITEMS = [
     end: false,
   },
   {
+    to: '/overview',
+    label: 'Overview',
+    ta: 'ஒப்பீடு',
+    end: false,
+  },
+  {
     to: '/account',
     label: 'Account',
     ta: 'கணக்கு',

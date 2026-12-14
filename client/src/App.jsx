@@ -4,6 +4,7 @@ import { HomePage } from './pages/HomePage.jsx';
 import { GameLibraryPage } from './pages/GameLibraryPage.jsx';
 import { GameDetailPage } from './pages/GameDetailPage.jsx';
 import { HardwarePage } from './pages/HardwarePage.jsx';
+import { LaptopOverviewPage } from './pages/LaptopOverviewPage.jsx';
 import { AccountPage } from './pages/AccountPage.jsx';
 import { CompatibilityResultPage } from './pages/CompatibilityResultPage.jsx';
 import { DesignSystemPage } from './pages/DesignSystemPage.jsx';
@@ -17,6 +18,8 @@ export function App() {
           <Route path="/games" element={<GameLibraryPage />} />
           <Route path="/games/:slug" element={<GameDetailPage />} />
           <Route path="/hardware" element={<HardwarePage />} />
+          <Route path="/overview" element={<LaptopOverviewPage />} />
+          <Route path="/laptops/:configurationId" element={<LaptopOverviewPage />} />
           <Route path="/evaluations/:id" element={<CompatibilityResultPage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/design-system" element={<DesignSystemPage />} />

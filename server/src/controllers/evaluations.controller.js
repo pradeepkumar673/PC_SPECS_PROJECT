@@ -53,6 +53,31 @@ export function createEvaluationsController(evaluationsService) {
     }
   }
 
+  async function getLaptopOverviewHandler(req, res, next) {
+    try {
+      const result = await evaluationsService.getLaptopOverview({
+        configurationId: req.validated.params.configurationId,
+        query: req.validated.query,
+      });
+      res.status(200).json({ data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async function compareLaptopsHandler(req, res, next) {
+    try {
+      const { ids, ...restQuery } = req.validated.query;
+      const result = await evaluationsService.compareLaptops({
+        ids,
+        query: restQuery,
+      });
+      res.status(200).json({ data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async function getByIdHandler(req, res, next) {
     try {
       const result = await evaluationsService.getEvaluationById({
@@ -71,6 +96,8 @@ export function createEvaluationsController(evaluationsService) {
     evaluateSettings: evaluateSettingsHandler,
     getGameBenchmarks: getGameBenchmarksHandler,
     getGameSettings: getGameSettingsHandler,
+    getLaptopOverview: getLaptopOverviewHandler,
+    compareLaptops: compareLaptopsHandler,
     getById: getByIdHandler,
   };
 }

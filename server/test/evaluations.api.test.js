@@ -30,12 +30,14 @@ describe('Step 08 Evaluation OpenAPI & validation', () => {
     rateLimitOptions: { enabled: false },
   });
 
-  it('documents /evaluations/compatibility, /evaluations/fps, /evaluations/settings, /games/{id}/benchmarks, /games/{id}/settings, and /evaluations/{id} in OpenAPI', async () => {
+  it('documents /evaluations/compatibility, /evaluations/fps, /evaluations/settings, laptop overview/compare, and /evaluations/{id} in OpenAPI', async () => {
     const res = await request(app).get('/api/docs/openapi.json');
     expect(res.status).toBe(200);
     expect(res.body.paths['/evaluations/compatibility']).toBeDefined();
     expect(res.body.paths['/evaluations/fps']).toBeDefined();
     expect(res.body.paths['/evaluations/settings']).toBeDefined();
+    expect(res.body.paths['/evaluations/laptop/{configurationId}/overview']).toBeDefined();
+    expect(res.body.paths['/evaluations/laptops/compare']).toBeDefined();
     expect(res.body.paths['/evaluations/{id}']).toBeDefined();
     expect(res.body.paths['/games/{id}/benchmarks']).toBeDefined();
     expect(res.body.paths['/games/{id}/settings']).toBeDefined();
@@ -337,6 +339,38 @@ describe.runIf(hasConfiguredDbUrl)(
       expect(rtxSettingsRes.body.data.expectedFps.renderedBaseFpsNote).toMatch(
         /rendered base FPS/i
       );
+    });
+
+    it('returns catalog-scoped laptop overview and side-by-side comparison exposing TGP differences', async () => {
+      const legion1Res = await request(app).get('/api/hardware/laptops/search?q=SAMPLE-82Y90001US');
+      const legion2Res = await request(app).get('/api/hardware/laptops/search?q=SAMPLE-82Y90002US');
+      const zephyrusRes = await request(app).get(
+        '/api/hardware/laptops/search?q=SAMPLE-GA402XV-G14'
+      );
+
+      const legion1 = legion1Res.body.data[0];
+      const legion2 = legion2Res.body.data[0];
+      const zephyrus = zephyrusRes.body.data[0];
+
+      const ovRes = await request(app).get(
+        `/api/evaluations/laptop/${legion1.id}/overview?targetFps=60`
+      );
+      expect(ovRes.status).toBe(200);
+      expect(ovRes.body.data.laptop.exactModelCode).toBe('SAMPLE-82Y90001US');
+      expect(ovRes.body.data.summary.evaluatedCount).toBe(0); // 0 benchmarks -> excluded cleanly
+      expect(ovRes.body.data.summary.unknownCount).toBeGreaterThanOrEqual(1);
+      expect(ovRes.body.data.summary.playablePercentage).toBeNull();
+      expect(ovRes.body.data.summary.displayRatio).toBe('0 of 0 evaluated games');
+
+      const cmpRes = await request(app).get(
+        `/api/evaluations/laptops/compare?ids=${legion1.id},${legion2.id},${zephyrus.id}&targetFps=60`
+      );
+      expect(cmpRes.status).toBe(200);
+      expect(cmpRes.body.data.comparedCount).toBe(3);
+      expect(cmpRes.body.data.hardwareMatrix[0].gpuTgpW).toBe(140);
+      expect(cmpRes.body.data.hardwareMatrix[1].gpuTgpW).toBe(115);
+      expect(cmpRes.body.data.hardwareMatrix[2].gpuTgpW).toBeNull();
+      expect(cmpRes.body.data.noMagicScoreDisclosure).toMatch(/No synthetic overall/i);
     });
   }
 );

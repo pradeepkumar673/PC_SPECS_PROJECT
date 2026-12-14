@@ -83,8 +83,10 @@ Returns the live OpenAPI 3.1 JSON specification matching mounted server routes.
   - **Output (`201 Created`)**: Full per-game settings profile with confidence per setting, rationale, evidence benchmark IDs, rule version, excluded unsupported technologies (e.g., DLSS/FrameGen/RayTracing on incompatible GPUs), rendered vs frame-generated FPS notes, and heuristic-baseline labels when evidence is absent.
 - `GET /api/games/:id/settings` (Step 10)
   - **Output (`200 OK`)**: Game-specific settings catalog (`settingKey`, `displayName`, `settingType`, `allowedValuesJson`, `performanceImpact`, `visualImpact`, `ruleVersion`).
-- `GET /api/evaluations/laptop/:configurationId/overview?catalog=&resolution=&targetFps=` (Planned Step 11)
-  - **Output**: Playable game percentage across disclosed catalog (`playableCount`, `evaluatedCount`, `unknownCount`, `catalogScope`, `threshold`, `evaluatedAt`, per-game breakdown).
+- `GET /api/evaluations/laptop/:configurationId/overview?catalog=&genre=&resolution=&targetFps=&preset=&policy=` (Step 11)
+  - **Output (`200 OK`)**: Complete laptop hardware identity & missing fields, catalog/genre scope disclosure, user-configurable threshold policy (`strict_target` | `include_compromises`), `X of Y evaluated games` percentage (`unknownCount` excluded from both numerator & denominator), grouped lists (`meets_target`, `playable_with_compromises`, `below_target`, `insufficient_data`), sources, and evaluation timestamp.
+- `GET /api/evaluations/laptops/compare?ids=id1,id2&resolution=&targetFps=&preset=&genre=&policy=` (Step 11)
+  - **Output (`200 OK`)**: Side-by-side comparison across 2–4 laptop SKUs (`hardwareMatrix`, `gameDifferences`, missing-data diffs, and no synthetic single score).
 
 ### Authentication (Implemented in Step 04)
 

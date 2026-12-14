@@ -12,7 +12,7 @@
 | **08** | Compatibility       | Component-level compatibility evaluation engine & missing-data warnings             | Done    |
 | **09** | FPS Intelligence    | Benchmark ingestion, FPS estimation ranges, confidence & provenance UI              | Done    |
 | **10** | Settings Engine     | Game-specific graphics settings recommendation engine & hardware-aware exclusions   | Done    |
-| **11** | Overview & Compare  | Laptop gaming overview (`X of Y evaluated games`) and side-by-side comparisons      | Pending |
+| **11** | Overview & Compare  | Laptop gaming overview (`X of Y evaluated games`) and side-by-side comparisons      | Done    |
 | **12** | Community & Admin   | Structured benchmark submissions, moderation queue & admin curation                 | Pending |
 | **13** | Quality & Security  | Security hardening, performance, accessibility audit, Playwright E2E suite          | Pending |
 | **14** | Production          | Vercel/Render/Neon deployment setup, observability, operational docs                | Pending |

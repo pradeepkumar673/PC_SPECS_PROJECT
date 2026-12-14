@@ -71,3 +71,39 @@ export const evaluateSettingsBodySchema = z
 export const evaluationParamsSchema = z.object({
   id: z.string().trim().min(1).max(64),
 });
+
+export const laptopOverviewParamsSchema = z.object({
+  configurationId: z.string().trim().min(1).max(64),
+});
+
+const overviewPolicyQueryFields = {
+  genre: z.string().trim().max(50).optional().default(''),
+  catalog: z.string().trim().max(50).optional().default('default'),
+  resolution: z
+    .string()
+    .trim()
+    .regex(/^\d{3,4}x\d{3,4}$/, 'Resolution must be WxH format (e.g. 1920x1080)')
+    .optional(),
+  targetFps: z.coerce.number().int().min(24).max(240).default(60),
+  preset: z.enum(['Low', 'Medium', 'High', 'Ultra']).default('High'),
+  policy: z.enum(['strict_target', 'include_compromises']).default('strict_target'),
+};
+
+export const laptopOverviewQuerySchema = z.object(overviewPolicyQueryFields);
+
+export const compareLaptopsQuerySchema = z.object({
+  ids: z
+    .string()
+    .trim()
+    .min(1)
+    .transform((raw) =>
+      raw
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean)
+    )
+    .refine((arr) => arr.length >= 2 && arr.length <= 4, {
+      message: 'Provide between 2 and 4 comma-separated laptop configuration IDs.',
+    }),
+  ...overviewPolicyQueryFields,
+});

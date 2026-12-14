@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
 import './sakugaRegistry.js';
 
 /**
@@ -15,13 +15,6 @@ export const SakugaButton = forwardRef(function SakugaButton(
     impact: () => elRef.current?.impact?.(),
   }));
 
-  useEffect(() => {
-    const el = elRef.current;
-    if (!el || !onClick) return undefined;
-    el.addEventListener('click', onClick);
-    return () => el.removeEventListener('click', onClick);
-  }, [onClick]);
-
   return (
     <sakuga-button
       ref={elRef}
@@ -29,6 +22,13 @@ export const SakugaButton = forwardRef(function SakugaButton(
       type={type}
       disabled={disabled ? true : undefined}
       class={className}
+      onClick={(e) => {
+        if (disabled) {
+          e.preventDefault();
+          return;
+        }
+        onClick?.(e);
+      }}
     >
       {children}
     </sakuga-button>

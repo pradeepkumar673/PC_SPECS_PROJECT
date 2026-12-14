@@ -4,6 +4,7 @@ import {
 } from '../domain/compatibilityEngine.js';
 import { evaluateFpsEstimate } from '../domain/fpsEstimationEngine.js';
 import { evaluateSettingsRecommendations } from '../domain/settingsRecommendationEngine.js';
+import { compareLaptopOverviews, evaluateLaptopOverview } from '../domain/laptopOverviewEngine.js';
 import { analyzeBenchmarkQuality } from '../domain/benchmarkQuality.js';
 import { ForbiddenError, NotFoundError, UnauthorizedError } from '../utils/errors.js';
 
@@ -380,12 +381,55 @@ export function createEvaluationsService({ evaluationsRepository, hardwareReposi
     };
   }
 
+  async function getLaptopOverview({ configurationId, query = {} }) {
+    const laptopConfiguration = await hardwareRepository.findLaptopById(configurationId);
+    if (!laptopConfiguration) {
+      throw new NotFoundError('Laptop configuration not found.');
+    }
+
+    const [allGames, rawBenchmarks] = await Promise.all([
+      evaluationsRepository.findAllGamesWithRequirements(),
+      evaluationsRepository.findAllApprovedOrPublicBenchmarks(),
+    ]);
+
+    const quality = analyzeBenchmarkQuality(rawBenchmarks);
+    const genreSet = new Set();
+    for (const g of allGames) {
+      for (const genre of g.genres || []) {
+        if (genre) genreSet.add(genre);
+      }
+    }
+
+    return evaluateLaptopOverview({
+      laptopConfiguration,
+      allGames,
+      availableGenres: [...genreSet].sort(),
+      benchmarks: quality.acceptedRecords,
+      context: {
+        genre: query.genre || '',
+        resolution: query.resolution || laptopConfiguration.displayResolution,
+        targetFps: query.targetFps || 60,
+        preset: query.preset || 'High',
+        policy: query.policy || 'strict_target',
+      },
+    });
+  }
+
+  async function compareLaptops({ ids, query = {} }) {
+    const overviews = await Promise.all(
+      ids.map((configurationId) => getLaptopOverview({ configurationId, query }))
+    );
+    return compareLaptopOverviews(overviews);
+  }
+
   return {
     runCompatibilityEvaluation,
     runFpsEvaluation,
     runSettingsEvaluation,
     getGameBenchmarksSummary,
     getGameSettingsCatalog,
+    getLaptopOverview,
+    compareLaptops,
     getEvaluationById,
   };
 }

@@ -213,8 +213,115 @@ export function createEvaluationsRepository(prisma) {
     });
   }
 
+  async function findAllGamesWithRequirements() {
+    return prisma.game.findMany({
+      take: 200,
+      orderBy: { title: 'asc' },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        genres: true,
+        verificationStatus: true,
+        source: {
+          select: {
+            id: true,
+            name: true,
+            url: true,
+            retrievedAt: true,
+          },
+        },
+        requirements: {
+          orderBy: { requirementType: 'asc' },
+          select: {
+            id: true,
+            requirementType: true,
+            cpuText: true,
+            gpuText: true,
+            ramGb: true,
+            storageGb: true,
+            notes: true,
+            retrievedAt: true,
+            source: {
+              select: {
+                id: true,
+                name: true,
+                url: true,
+                licenseNotes: true,
+                retrievedAt: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  async function findAllApprovedOrPublicBenchmarks() {
+    return prisma.gameBenchmark.findMany({
+      where: { verificationStatus: { not: 'rejected' } },
+      orderBy: { observedAt: 'desc' },
+      select: {
+        id: true,
+        gameId: true,
+        gpuId: true,
+        cpuId: true,
+        laptopConfigurationId: true,
+        gameVersion: true,
+        resolution: true,
+        preset: true,
+        upscaling: true,
+        frameGeneration: true,
+        averageFps: true,
+        low1PercentFps: true,
+        sampleCount: true,
+        observedAt: true,
+        verificationStatus: true,
+        gpu: {
+          select: {
+            id: true,
+            vendor: true,
+            model: true,
+            deviceClass: true,
+            vramGb: true,
+            benchmarkScore: true,
+            benchmarkSource: true,
+          },
+        },
+        cpu: {
+          select: {
+            id: true,
+            vendor: true,
+            model: true,
+            cores: true,
+            threads: true,
+          },
+        },
+        laptopConfiguration: {
+          select: {
+            id: true,
+            exactModelCode: true,
+            gpuTgpW: true,
+            ramGb: true,
+          },
+        },
+        source: {
+          select: {
+            id: true,
+            name: true,
+            url: true,
+            licenseNotes: true,
+            retrievedAt: true,
+          },
+        },
+      },
+    });
+  }
+
   return {
     findGameWithRequirements,
+    findAllGamesWithRequirements,
+    findAllApprovedOrPublicBenchmarks,
     findBenchmarksByGameId,
     findCommunityReportsByGameId,
     findSettingProfilesByGameId,
