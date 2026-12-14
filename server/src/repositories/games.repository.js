@@ -2,22 +2,54 @@ const SORT_MAP = {
   title_asc: { title: 'asc' },
   title_desc: { title: 'desc' },
   release_desc: [{ releaseDate: 'desc' }, { title: 'asc' }],
+  release_asc: [{ releaseDate: 'asc' }, { title: 'asc' }],
   updated_desc: { updatedAt: 'desc' },
 };
 
 export function createGamesRepository(prisma) {
-  async function findMany({ search, genre, page, limit, sort }) {
-    const where = {};
+  async function findMany({
+    search,
+    genre,
+    releaseYear,
+    maxRamGb,
+    hasRequirements,
+    page,
+    limit,
+    sort,
+  }) {
+    const andConditions = [];
     if (search) {
-      where.OR = [
-        { title: { contains: search, mode: 'insensitive' } },
-        { developer: { contains: search, mode: 'insensitive' } },
-        { publisher: { contains: search, mode: 'insensitive' } },
-      ];
+      andConditions.push({
+        OR: [
+          { title: { contains: search, mode: 'insensitive' } },
+          { developer: { contains: search, mode: 'insensitive' } },
+          { publisher: { contains: search, mode: 'insensitive' } },
+        ],
+      });
     }
     if (genre) {
-      where.genres = { has: genre };
+      andConditions.push({ genres: { has: genre } });
     }
+    if (Number.isFinite(releaseYear)) {
+      const start = new Date(Date.UTC(releaseYear, 0, 1));
+      const end = new Date(Date.UTC(releaseYear + 1, 0, 1));
+      andConditions.push({ releaseDate: { gte: start, lt: end } });
+    }
+    if (Number.isFinite(maxRamGb)) {
+      andConditions.push({
+        requirements: {
+          some: {
+            ramGb: { lte: maxRamGb },
+          },
+        },
+      });
+    }
+    if (hasRequirements === 'true') {
+      andConditions.push({ requirements: { some: {} } });
+    } else if (hasRequirements === 'false') {
+      andConditions.push({ requirements: { none: {} } });
+    }
+    const where = andConditions.length > 0 ? { AND: andConditions } : {};
 
     const skip = (page - 1) * limit;
     const orderBy = SORT_MAP[sort] || SORT_MAP.title_asc;
@@ -38,14 +70,30 @@ export function createGamesRepository(prisma) {
           releaseDate: true,
           genres: true,
           coverUrl: true,
+          sourceMetadata: true,
           verificationStatus: true,
           updatedAt: true,
           requirements: {
+            orderBy: { requirementType: 'asc' },
             select: {
               requirementType: true,
               cpuText: true,
               gpuText: true,
               ramGb: true,
+              storageGb: true,
+              notes: true,
+            },
+          },
+          benchmarks: {
+            where: { verificationStatus: 'verified' },
+            take: 3,
+            orderBy: { observedAt: 'desc' },
+            select: {
+              resolution: true,
+              preset: true,
+              averageFps: true,
+              low1PercentFps: true,
+              gpu: { select: { model: true } },
             },
           },
           _count: {

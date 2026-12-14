@@ -350,7 +350,7 @@ export function HomePage() {
       <section
         id="game-collection"
         aria-labelledby="game-collection-heading"
-        className="parchment-surface py-14 text-[#211F1B]"
+        className="parchment-surface overflow-x-clip py-14 text-[#211F1B]"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#AA8950]/35 pb-5">
@@ -418,16 +418,17 @@ export function HomePage() {
                 <GameCard
                   key={game.id}
                   surface="light"
-                  confidentialSlot
-                  showHardwareSpecs
                   title={game.title}
                   slug={game.slug}
                   coverUrl={game.coverUrl}
                   developer={game.developer}
+                  publisher={game.publisher}
                   releaseDate={game.releaseDate}
+                  description={game.description}
                   genres={game.genres}
                   hasRequirements={game.hasRequirements}
                   requirementsSummary={game.requirementsSummary}
+                  verifiedBenchmarks={game.verifiedBenchmarks}
                   benchmarkCount={game.benchmarkCount}
                   verificationStatus={game.verificationStatus}
                 />

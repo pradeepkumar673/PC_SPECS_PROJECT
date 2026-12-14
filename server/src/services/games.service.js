@@ -1,10 +1,22 @@
 import { NotFoundError } from '../utils/errors.js';
 
 export function createGamesService(gamesRepository) {
-  async function listGames({ search, genre, page, limit, sort }) {
+  async function listGames({
+    search,
+    genre,
+    releaseYear,
+    maxRamGb,
+    hasRequirements,
+    page,
+    limit,
+    sort,
+  }) {
     const { items, total } = await gamesRepository.findMany({
       search,
       genre,
+      releaseYear,
+      maxRamGb,
+      hasRequirements,
       page,
       limit,
       sort,
@@ -21,14 +33,25 @@ export function createGamesService(gamesRepository) {
         releaseDate: game.releaseDate,
         genres: game.genres,
         coverUrl: game.coverUrl,
+        description:
+          game.sourceMetadata?.shortDescription || game.sourceMetadata?.description || null,
         verificationStatus: game.verificationStatus,
         hasRequirements: game._count.requirements > 0,
         benchmarkCount: game._count.benchmarks,
+        verifiedBenchmarks: (game.benchmarks || []).map((b) => ({
+          resolution: b.resolution,
+          preset: b.preset,
+          averageFps: b.averageFps,
+          low1PercentFps: b.low1PercentFps,
+          gpuModel: b.gpu?.model || null,
+        })),
         requirementsSummary: (game.requirements || []).map((req) => ({
           requirementType: req.requirementType,
           cpuText: req.cpuText,
           gpuText: req.gpuText,
           ramGb: req.ramGb,
+          storageGb: req.storageGb ?? null,
+          notes: req.notes || null,
         })),
         updatedAt: game.updatedAt,
       })),

@@ -3,6 +3,9 @@ import { apiClient } from './client.js';
 export async function fetchGames({
   search = '',
   genre = '',
+  releaseYear = '',
+  maxRamGb = '',
+  hasRequirements = '',
   page = 1,
   limit = 12,
   sort = 'title_asc',
@@ -10,6 +13,11 @@ export async function fetchGames({
   const params = new URLSearchParams();
   if (search) params.set('search', search);
   if (genre) params.set('genre', genre);
+  if (releaseYear) params.set('releaseYear', String(releaseYear));
+  if (maxRamGb) params.set('maxRamGb', String(maxRamGb));
+  if (hasRequirements && hasRequirements !== 'all') {
+    params.set('hasRequirements', hasRequirements);
+  }
   params.set('page', String(page));
   params.set('limit', String(limit));
   if (sort) params.set('sort', sort);

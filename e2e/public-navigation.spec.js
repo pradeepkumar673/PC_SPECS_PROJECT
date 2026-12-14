@@ -42,11 +42,29 @@ test.describe('Public navigation: Home -> Game Library -> Game Detail & Design S
     );
     expect(libraryOverflow).toBe(false);
 
-    // Search via URL query params
+    // Search via URL query params + Hardware filter
     await page.getByPlaceholder('Filter games…').fill('Sample');
     await page.locator('sakuga-button', { hasText: 'Search' }).click();
     await expect(page).toHaveURL(/search=Sample/);
     await expect(page.getByText('Sample Action RPG (Dev Fixture)')).toBeVisible();
+
+    await page.getByLabel(/Hardware RAM Requirement/i).selectOption('16');
+    await expect(page).toHaveURL(/maxRamGb=16/);
+    await expect(page.getByText('Sample Action RPG (Dev Fixture)')).toBeVisible();
+
+    // Prompt 5 ConfidentialFolder CLICK FOR MORE DETAILS interaction (open -> dossier -> close)
+    const moreDetailsBtn = page.getByRole('button', { name: 'CLICK FOR MORE DETAILS' }).first();
+    await expect(moreDetailsBtn).toBeVisible();
+    await moreDetailsBtn.click();
+    await expect(page.getByRole('button', { name: 'CLOSE DETAILS' }).first()).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    await expect(page.getByText(/Sample 8-core x86_64 CPU/i).first()).toBeVisible();
+    await page.getByRole('button', { name: 'CLOSE DETAILS' }).first().click();
+    await expect(
+      page.getByRole('button', { name: 'CLICK FOR MORE DETAILS' }).first()
+    ).toHaveAttribute('aria-expanded', 'false');
 
     // 3. Navigate to Game Detail (/games/:slug)
     await page

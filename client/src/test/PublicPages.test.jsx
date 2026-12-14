@@ -23,6 +23,69 @@ describe('GameCard broken image resilience', () => {
     fireEvent.error(img);
     expect(screen.getByText('Artwork Unavailable')).toBeInTheDocument();
   });
+
+  it('toggles ConfidentialFolder open state via CLICK FOR MORE DETAILS button and shows full dossier', () => {
+    render(
+      <MemoryRouter>
+        <GameCard
+          title="Forest Chronicle"
+          slug="forest-chronicle"
+          developer="Briarworks Studio"
+          publisher="Woodland Publishing"
+          releaseDate="2025-05-14T00:00:00.000Z"
+          description="Atmospheric fantasy action RPG set in ancient woodlands."
+          genres={['RPG', 'Action']}
+          hasRequirements
+          requirementsSummary={[
+            {
+              requirementType: 'minimum',
+              cpuText: 'Ryzen 5 5600H',
+              gpuText: 'RTX 3050 Laptop',
+              ramGb: 8,
+              storageGb: 55,
+            },
+            {
+              requirementType: 'recommended',
+              cpuText: 'Ryzen 7 7840HS',
+              gpuText: 'RTX 4060 Laptop',
+              ramGb: 16,
+              storageGb: 70,
+            },
+          ]}
+          verifiedBenchmarks={[
+            {
+              resolution: '1920x1080',
+              preset: 'High',
+              averageFps: 84,
+              low1PercentFps: 63,
+              gpuModel: 'RTX 4060 Laptop',
+            },
+          ]}
+          benchmarkCount={1}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Forest Chronicle')).toBeInTheDocument();
+    expect(screen.getAllByText('2025').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Ryzen 7 7840HS')).toBeInTheDocument();
+    expect(screen.getByText('RTX 4060 Laptop')).toBeInTheDocument();
+    expect(screen.getByText(/84 FPS \(1920x1080\)/)).toBeInTheDocument();
+
+    const detailsBtn = screen.getByRole('button', { name: /CLICK FOR MORE DETAILS/i });
+    expect(detailsBtn).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(detailsBtn);
+
+    const closeBtn = screen.getByRole('button', { name: /CLOSE DETAILS/i });
+    expect(closeBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Briarworks Studio')).toBeInTheDocument();
+    expect(screen.getByText('Woodland Publishing')).toBeInTheDocument();
+    expect(screen.getByText('2025-05-14')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Atmospheric fantasy action RPG set in ancient woodlands/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Ryzen 5 5600H/)).toBeInTheDocument();
+  });
 });
 
 describe('GameLibraryPage search, filter, sort, pagination & error handling', () => {
@@ -73,6 +136,22 @@ describe('GameLibraryPage search, filter, sort, pagination & error handling', ()
     expect(fetchSpy).toHaveBeenLastCalledWith(
       expect.objectContaining({ genre: 'Strategy', page: 1 })
     );
+
+    fireEvent.change(screen.getByLabelText(/Release Year/i), { target: { value: '2025' } });
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ releaseYear: '2025', page: 1 })
+      );
+    });
+
+    fireEvent.change(screen.getByLabelText(/Hardware RAM Requirement/i), {
+      target: { value: '16' },
+    });
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ maxRamGb: '16', page: 1 })
+      );
+    });
   });
 
   it('renders ErrorState and retries when API request fails', async () => {
