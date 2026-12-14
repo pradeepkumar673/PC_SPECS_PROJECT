@@ -2,36 +2,126 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Menu, Search, ShieldCheck, User, X } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore.js';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
+import { fireSakugaTooltipPop } from '../ui/sakugaFXBridge.js';
 import { TAMIL_LABELS } from '../../theme/tamilCopy.js';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Home', sublabel: 'Overview', end: true },
-  { to: '/games', label: 'Games', sublabel: 'Collection', end: false },
+  {
+    to: '/',
+    label: 'Home',
+    sublabel: 'Overview',
+    hint: 'Woodland overview, featured worlds & live telemetry.',
+    end: true,
+  },
+  {
+    to: '/games',
+    label: 'Games',
+    sublabel: 'Collection',
+    hint: 'Browse curated PC titles & confidential spec folders.',
+    end: false,
+  },
   {
     to: '/hardware',
     label: 'Laptop Compatibility',
     sublabel: 'Hardware',
+    hint: 'Match exact CPU, GPU TGP watts, VRAM & RAM configs.',
     end: false,
   },
   {
     to: '/contribute',
     label: 'Performance',
     sublabel: 'Benchmarks',
+    hint: 'Inspect FPS evidence & submit measured runs.',
     end: false,
   },
   {
     to: '/overview',
     label: 'Compare',
     sublabel: 'Variants',
+    hint: 'Compare laptop SKUs and playable catalog ratios.',
     end: false,
   },
   {
     to: '/design-system',
     label: 'About',
     sublabel: 'Codex',
+    hint: 'Explore design tokens, UI kit & Sakuga VFX showcase.',
     end: false,
   },
 ];
+
+/**
+ * Wraps any header trigger with the same SakugaTooltip manga speech-bubble & spring/puff FX
+ * seen on the "?" policy tooltip, anchored cleanly below the header item.
+ */
+function HeaderSakugaItem({ hint, align = 'center', disabled = false, children }) {
+  const [open, setOpen] = useState(false);
+  const triggerWrapRef = useRef(null);
+  const bubbleRef = useRef(null);
+  const cleanupFxRef = useRef(null);
+  const reducedMotion = usePrefersReducedMotion();
+
+  useEffect(() => {
+    if (!open || reducedMotion) return undefined;
+    cleanupFxRef.current = fireSakugaTooltipPop(bubbleRef.current, triggerWrapRef.current);
+    return () => {
+      cleanupFxRef.current?.();
+      cleanupFxRef.current = null;
+    };
+  }, [open, reducedMotion]);
+
+  const posClass =
+    align === 'left' ? 'left-0' : align === 'right' ? 'right-0' : 'left-1/2 -translate-x-1/2';
+
+  const arrowPosClass =
+    align === 'left' ? 'left-6' : align === 'right' ? 'right-6' : 'left-1/2 -translate-x-1/2';
+
+  return (
+    <div
+      ref={triggerWrapRef}
+      className="relative flex items-center"
+      onMouseEnter={() => {
+        if (!disabled) setOpen(true);
+      }}
+      onMouseLeave={() => setOpen(false)}
+      onFocusCapture={() => {
+        if (!disabled) setOpen(true);
+      }}
+      onBlurCapture={(event) => {
+        if (!triggerWrapRef.current?.contains(event.relatedTarget)) {
+          setOpen(false);
+        }
+      }}
+      onKeyDownCapture={(event) => {
+        if (event.key === 'Escape') {
+          setOpen(false);
+        }
+      }}
+    >
+      {children}
+
+      {open && !disabled && hint && (
+        <div
+          ref={bubbleRef}
+          role="tooltip"
+          className={`sakuga-header-tip pointer-events-none absolute top-[calc(100%+12px)] z-50 w-max max-w-[220px] min-w-[140px] rounded-[13px] border-2 border-[#211F1B] bg-[#FAF6EC] px-3.5 py-2.5 text-center text-xs leading-snug font-extrabold text-[#211F1B] ${posClass}`}
+        >
+          {/* Upward ink speech-bubble tail pointing back to header item */}
+          <span
+            aria-hidden="true"
+            className={`absolute -top-[18px] border-[9px] border-transparent border-b-[#211F1B] ${arrowPosClass}`}
+          />
+          <span
+            aria-hidden="true"
+            className={`absolute -top-[13px] z-10 border-[7px] border-transparent border-b-[#FAF6EC] ${arrowPosClass}`}
+          />
+          {hint}
+        </div>
+      )}
+    </div>
+  );
+}
 
 /**
  * Natural organic torn-parchment edge generated via fractal noise fiber displacement
@@ -210,43 +300,50 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
 
       <div className="relative z-10 mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
         {/* Left: Forest crest & brand */}
-        <Link
-          to="/"
-          className="group flex shrink-0 items-center gap-2.5 rounded py-0.5 pr-1 text-left transition sm:gap-3"
-        >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#AA8950] bg-[#14231B] text-[#F4C8D2] shadow-sm transition group-hover:border-[#A94C36] group-hover:bg-[#203B2B]">
-            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="min-w-0">
-            <span className="font-display block truncate text-base font-bold tracking-wide text-[#14231B] sm:text-lg">
-              Gaming Intelligence
+        <HeaderSakugaItem align="left" hint="Return to Gaming Intelligence Platform woodland home.">
+          <Link
+            to="/"
+            className="group flex shrink-0 items-center gap-2.5 rounded py-0.5 pr-1 text-left transition sm:gap-3"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#AA8950] bg-[#14231B] text-[#F4C8D2] shadow-sm transition group-hover:border-[#A94C36] group-hover:bg-[#203B2B]">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span className="block truncate text-[9px] font-bold tracking-widest text-[#7A592D] uppercase sm:text-[10px]">
-              {TAMIL_LABELS.brandTitle}
+            <span className="min-w-0">
+              <span className="font-display block truncate text-base font-bold tracking-wide text-[#14231B] sm:text-lg">
+                Gaming Intelligence
+              </span>
+              <span className="block truncate text-[9px] font-bold tracking-widest text-[#7A592D] uppercase sm:text-[10px]">
+                {TAMIL_LABELS.brandTitle}
+              </span>
             </span>
-          </span>
-        </Link>
+          </Link>
+        </HeaderSakugaItem>
 
-        {/* Center: Clean editorial navigation links */}
+        {/* Center: Clean editorial navigation links with SakugaTooltip speech bubbles */}
         <nav
           aria-label="Primary navigation"
           className="hidden items-center gap-0.5 lg:flex xl:gap-1.5"
         >
           {items.map((item) => (
-            <NavLink
+            <HeaderSakugaItem
               key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                `nav-editorial-link rounded-md px-2.5 py-1.5 text-xs font-bold tracking-wide whitespace-nowrap transition xl:text-sm ${
-                  isActive
-                    ? 'border border-[#AA8950] bg-[#203B2B] text-[#FAF6EC] shadow-sm'
-                    : 'text-[#211F1B] hover:bg-[#DFCFAF]/75 hover:text-[#294C36]'
-                }`
-              }
+              align="center"
+              hint={item.hint || `${item.label} — ${item.sublabel || 'Explore section'}`}
             >
-              {item.label}
-            </NavLink>
+              <NavLink
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `nav-editorial-link rounded-md px-2.5 py-1.5 text-xs font-bold tracking-wide whitespace-nowrap transition xl:text-sm ${
+                    isActive
+                      ? 'border border-[#AA8950] bg-[#203B2B] text-[#FAF6EC] shadow-sm'
+                      : 'text-[#211F1B] hover:bg-[#DFCFAF]/75 hover:text-[#294C36]'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            </HeaderSakugaItem>
           ))}
         </nav>
 
@@ -277,23 +374,35 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
                 </button>
               </form>
             ) : (
-              <button
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                aria-label="Open catalog search"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#AA8950] bg-[#203B2B] text-[#FAF6EC] shadow-sm transition hover:border-[#E9A6B7] hover:bg-[#14231B] hover:text-[#F4C8D2]"
+              <HeaderSakugaItem
+                align="right"
+                hint="Quick search verified PC titles and publishers."
               >
-                <Search className="h-4 w-4" aria-hidden="true" />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(true)}
+                  aria-label="Open catalog search"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#AA8950] bg-[#203B2B] text-[#FAF6EC] shadow-sm transition hover:border-[#E9A6B7] hover:bg-[#14231B] hover:text-[#F4C8D2]"
+                >
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </HeaderSakugaItem>
             )}
 
-            <Link
-              to="/account"
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#AA8950] bg-[#14231B] px-3 py-1.5 text-xs font-bold tracking-wide text-[#FAF6EC] shadow-sm transition hover:border-[#E9A6B7] hover:bg-[#203B2B]"
+            <HeaderSakugaItem
+              align="right"
+              hint={
+                user ? 'Manage your saved laptops & account.' : 'Sign in to save laptop profiles.'
+              }
             >
-              <User className="h-3.5 w-3.5 text-[#E9A6B7]" aria-hidden="true" />
-              <span>{user ? user.displayName : 'Sign In'}</span>
-            </Link>
+              <Link
+                to="/account"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#AA8950] bg-[#14231B] px-3 py-1.5 text-xs font-bold tracking-wide text-[#FAF6EC] shadow-sm transition hover:border-[#E9A6B7] hover:bg-[#203B2B]"
+              >
+                <User className="h-3.5 w-3.5 text-[#E9A6B7]" aria-hidden="true" />
+                <span>{user ? user.displayName : 'Sign In'}</span>
+              </Link>
+            </HeaderSakugaItem>
           </div>
 
           <button

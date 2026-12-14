@@ -127,6 +127,11 @@ describe('Botanical Design Tokens, Branches & Reduced-Motion FX', () => {
     expect(nav).toHaveTextContent('Compare');
     expect(nav).toHaveTextContent('About');
 
+    fireEvent.mouseEnter(screen.getByRole('link', { name: 'Games' }));
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/Browse curated PC titles/i);
+    fireEvent.mouseLeave(screen.getByRole('link', { name: 'Games' }));
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: 'Open catalog search' }));
     expect(screen.getByLabelText('Search games catalog')).toBeInTheDocument();
 

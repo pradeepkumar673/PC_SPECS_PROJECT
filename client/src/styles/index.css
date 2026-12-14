@@ -294,3 +294,27 @@
 .ui-panel-enter {
   animation: uiPanelEnter 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+@keyframes sakugaHeaderTipPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.15) rotate(-10deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.06) rotate(2deg);
+  }
+  80% {
+    transform: scale(0.98) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.sakuga-header-tip {
+  transform-origin: 50% 0%;
+  animation: sakugaHeaderTipPop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-shadow: 4px 5px 0 #aa8950;
+}

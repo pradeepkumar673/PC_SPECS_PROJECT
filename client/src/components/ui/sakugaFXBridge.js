@@ -183,6 +183,70 @@ export function fireSakugaEffect(target, kind = 'primary') {
   }
 }
 
+/**
+ * Triggers the SakugaTooltip manga speech-bubble entrance FX (expanding ring + puffs + speed ticks + hollow sfx)
+ * synchronized with header navigation tooltips on hover or focus.
+ */
+export function fireSakugaTooltipPop(bubbleEl, triggerEl) {
+  if (
+    typeof window === 'undefined' ||
+    !triggerEl ||
+    typeof triggerEl.getBoundingClientRect !== 'function'
+  ) {
+    return () => {};
+  }
+  syncSakugaTheme();
+  const fx = window.SakugaFX;
+  if (!fx || fx.calm) return () => {};
+
+  try {
+    const q = triggerEl.getBoundingClientRect();
+    const sx = window.scrollX || 0;
+    const sy = window.scrollY || 0;
+    if (q.width > 0 || q.height > 0) {
+      fx.ring?.(q.left + sx + q.width / 2, q.bottom + sy + 2, {
+        rx: Math.min(34, Math.max(18, q.width * 0.35)),
+        ry: 5,
+        life: 0.45,
+        w: 2.5,
+      });
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!bubbleEl || typeof bubbleEl.getBoundingClientRect !== 'function') return;
+      const c = bubbleEl.getBoundingClientRect();
+      if (c.width === 0 && c.height === 0) return;
+      const csx = window.scrollX || 0;
+      const csy = window.scrollY || 0;
+      const cx = c.left + csx + c.width / 2;
+      const cy = c.top + csy + c.height / 2;
+
+      fx.puff?.(cx - c.width / 2 - 6, cy - 6, { size: 7, n: 4, vx: -14, vy: -8, life: 0.7 });
+      fx.puff?.(cx + c.width / 2 + 8, cy + 8, { size: 7, n: 4, vx: 14, vy: -5, life: 0.7 });
+      fx.ticks?.(cx + c.width / 2 - 2, cy - c.height / 2 - 4, {
+        dir: -1.0,
+        n: 3,
+        r: 4,
+        len: 14,
+        fan: 0.36,
+        life: 0.45,
+      });
+      if (typeof fx.hollow === 'function' && typeof fx.sfx === 'function') {
+        fx.sfx('kachi', cx + 4, cy + c.height / 2 + 18, {
+          size: 74,
+          rot: -0.06,
+          life: 0.65,
+          ...fx.hollow(),
+        });
+      }
+    }, 105);
+
+    return () => window.clearTimeout(timer);
+  } catch {
+    return () => {};
+  }
+}
+
 function classifyInteractiveElement(el) {
   if (!el || typeof el.matches !== 'function') return null;
 
