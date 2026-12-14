@@ -5,7 +5,15 @@ import { segmentTamilGraphemes } from '../theme/tamilCopy.js';
 import { DESIGN_TOKENS } from '../theme/tokens.js';
 import { MoonlitPetals } from '../components/fx/MoonlitPetals.jsx';
 import { TamilAsciiRain } from '../components/fx/TamilAsciiRain.jsx';
-import { BotanicalBranch, BotanicalDivider } from '../components/botanical/index.js';
+import {
+  BlossomCanopy,
+  BotanicalBranch,
+  BotanicalFooterBranches,
+  BotanicalHeroBranches,
+  BotanicalSectionDivider,
+  FallingPetals,
+} from '../components/botanical/index.js';
+import { Navbar } from '../components/layout/Navbar.jsx';
 import {
   Button,
   Checkbox,
@@ -65,21 +73,51 @@ describe('Botanical Design Tokens, Branches & Reduced-Motion FX', () => {
     );
   });
 
-  it('renders BotanicalBranch & BotanicalDivider with pink blossom SVG petals and non-blocking pointer events', () => {
+  it('renders BotanicalHeroBranches, BlossomCanopy, BotanicalSectionDivider, BotanicalFooterBranches & FallingPetals cleanly', () => {
     const { container } = render(
       <div>
         <BotanicalBranch placement="top-left" depth="foreground" />
-        <BotanicalDivider from="forest" to="parchment" />
+        <BotanicalHeroBranches />
+        <BlossomCanopy />
+        <BotanicalSectionDivider from="forest" to="parchment" withPetals />
+        <BotanicalFooterBranches />
+        <FallingPetals density="subtle" />
       </div>
     );
 
     expect(screen.getByTestId('botanical-branch-top-left-foreground')).toHaveClass(
       'pointer-events-none'
     );
+    expect(screen.getByTestId('botanical-hero-branches')).toHaveClass('pointer-events-none');
+    expect(screen.getByTestId('blossom-canopy')).toHaveClass('pointer-events-none');
     expect(screen.getByTestId('botanical-divider')).toHaveClass('pointer-events-none');
+    expect(screen.getByTestId('botanical-footer-branches')).toHaveClass('pointer-events-none');
+    expect(screen.getAllByTestId('falling-petals')[0]).toHaveClass('pointer-events-none');
     // Cherry blossom clusters must use pink petal fills (#E9A6B7 / #F4C8D2)
     expect(container.querySelectorAll('path[fill="#E9A6B7"]').length).toBeGreaterThan(0);
     expect(container.querySelectorAll('path[fill="#F4C8D2"]').length).toBeGreaterThan(0);
+  });
+
+  it('renders global editorial Navbar with required links, search action, and accessible mobile drawer', () => {
+    render(
+      <MemoryRouter>
+        <Navbar transparentOverHero />
+      </MemoryRouter>
+    );
+
+    const nav = screen.getByRole('navigation', { name: 'Primary navigation' });
+    expect(nav).toHaveTextContent('Home');
+    expect(nav).toHaveTextContent('Games');
+    expect(nav).toHaveTextContent('Laptop Compatibility');
+    expect(nav).toHaveTextContent('Performance');
+    expect(nav).toHaveTextContent('Compare');
+    expect(nav).toHaveTextContent('About');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open catalog search' }));
+    expect(screen.getByLabelText('Search games catalog')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    expect(screen.getByRole('navigation', { name: 'Mobile navigation' })).toBeInTheDocument();
   });
 
   it('respects prefers-reduced-motion on MoonlitPetals and TamilAsciiRain', () => {

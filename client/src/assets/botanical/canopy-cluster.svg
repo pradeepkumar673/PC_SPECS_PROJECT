@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 220" fill="none">
+  <defs>
+    <g id="sakura-c">
+      <path d="M0,0 C-4.8,-4.2 -7.4,-13 -3,-18 C-1.2,-19.8 -0.3,-17.5 0,-16 C0.3,-17.5 1.2,-19.8 3,-18 C7.4,-13 4.8,-4.2 0,0 Z" fill="#E9A6B7" stroke="#C87A90" stroke-width="0.4"/>
+      <path d="M0,0 C-4.8,-4.2 -7.4,-13 -3,-18 C-1.2,-19.8 -0.3,-17.5 0,-16 C0.3,-17.5 1.2,-19.8 3,-18 C7.4,-13 4.8,-4.2 0,0 Z" transform="rotate(72)" fill="#F4C8D2" stroke="#C87A90" stroke-width="0.4"/>
+      <path d="M0,0 C-4.8,-4.2 -7.4,-13 -3,-18 C-1.2,-19.8 -0.3,-17.5 0,-16 C0.3,-17.5 1.2,-19.8 3,-18 C7.4,-13 4.8,-4.2 0,0 Z" transform="rotate(144)" fill="#E9A6B7" stroke="#C87A90" stroke-width="0.4"/>
+      <path d="M0,0 C-4.8,-4.2 -7.4,-13 -3,-18 C-1.2,-19.8 -0.3,-17.5 0,-16 C0.3,-17.5 1.2,-19.8 3,-18 C7.4,-13 4.8,-4.2 0,0 Z" transform="rotate(216)" fill="#F4C8D2" stroke="#C87A90" stroke-width="0.4"/>
+      <path d="M0,0 C-4.8,-4.2 -7.4,-13 -3,-18 C-1.2,-19.8 -0.3,-17.5 0,-16 C0.3,-17.5 1.2,-19.8 3,-18 C7.4,-13 4.8,-4.2 0,0 Z" transform="rotate(288)" fill="#E9A6B7" stroke="#C87A90" stroke-width="0.4"/>
+      <path d="M-1.8,-1.2 Q0,-2.6 1.8,-1.2 Q2.4,1.2 0,2 Q-2.4,1.2 -1.8,-1.2 Z" fill="#A94C36"/>
+    </g>
+  </defs>
+
+  <!-- Organic canopy foliage silhouettes -->
+  <path d="M-20,0 C90,46 196,68 310,36 C410,8 486,60 600,32 C680,12 764,46 860,24 C956,4 1044,54 1150,28 C1248,4 1344,48 1460,20 L1460,-10 L-20,-10 Z" fill="#14231B" opacity="0.65"/>
+
+  <!-- Left overhanging sakura bough -->
+  <path d="M-30,18 C110,24 238,54 358,92 C416,110 470,98 524,122 L518,128 C456,108 402,122 338,100 C218,58 98,38 -30,34 Z" fill="#211F1B"/>
+  <path d="M236,64 C264,104 282,146 330,170" stroke="#211F1B" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Right overhanging sakura bough -->
+  <path d="M1470,14 C1330,22 1200,52 1082,92 C1024,112 970,100 916,124 L922,130 C984,110 1038,124 1102,100 C1222,58 1342,36 1470,30 Z" fill="#211F1B"/>
+  <path d="M1204,64 C1176,104 1158,146 1110,170" stroke="#211F1B" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Dense pink blossom clusters on left canopy -->
+  <g transform="translate(154,48)">
+    <use href="#sakura-c" x="-16" y="4" transform="scale(0.9) rotate(-18)"/>
+    <use href="#sakura-c" x="8" y="-4" transform="scale(1.1) rotate(12)"/>
+    <use href="#sakura-c" x="26" y="10" transform="scale(0.84) rotate(28)"/>
+  </g>
+  <g transform="translate(328,162)">
+    <use href="#sakura-c" x="-14" y="6" transform="scale(0.92) rotate(-12)"/>
+    <use href="#sakura-c" x="10" y="-4" transform="scale(1.06) rotate(22)"/>
+    <use href="#sakura-c" x="-2" y="-18" transform="scale(0.85) rotate(-32)"/>
+  </g>
+  <g transform="translate(508,118)">
+    <use href="#sakura-c" x="-16" y="4" transform="scale(0.95) rotate(-16)"/>
+    <use href="#sakura-c" x="10" y="-4" transform="scale(1.08) rotate(16)"/>
+  </g>
+
+  <!-- Dense pink blossom clusters on right canopy -->
+  <g transform="translate(932,120)">
+    <use href="#sakura-c" x="-14" y="4" transform="scale(0.95) rotate(16)"/>
+    <use href="#sakura-c" x="10" y="-4" transform="scale(1.08) rotate(-14)"/>
+  </g>
+  <g transform="translate(1112,162)">
+    <use href="#sakura-c" x="-12" y="6" transform="scale(0.92) rotate(12)"/>
+    <use href="#sakura-c" x="12" y="-4" transform="scale(1.06) rotate(-22)"/>
+    <use href="#sakura-c" x="0" y="-18" transform="scale(0.85) rotate(30)"/>
+  </g>
+  <g transform="translate(1286,48)">
+    <use href="#sakura-c" x="-18" y="4" transform="scale(0.9) rotate(18)"/>
+    <use href="#sakura-c" x="8" y="-4" transform="scale(1.1) rotate(-12)"/>
+    <use href="#sakura-c" x="26" y="10" transform="scale(0.84) rotate(-28)"/>
+  </g>
+</svg>

@@ -33,7 +33,11 @@ import {
   Tooltip,
 } from '../components/ui/index.js';
 import { useToast } from '../components/ui/toastContext.js';
-import { BotanicalBranch, BotanicalDivider } from '../components/botanical/index.js';
+import {
+  BlossomCanopy,
+  BotanicalHeroBranches,
+  BotanicalSectionDivider,
+} from '../components/botanical/index.js';
 import { MoonlitPetals } from '../components/fx/MoonlitPetals.jsx';
 
 const SAMPLE_BENCH_CHART = [
@@ -396,20 +400,12 @@ export function DesignSystemPage() {
   ];
 
   return (
-    <PageShell>
+    <PageShell transparentHeader>
       {/* Hero header framed by organic cherry-blossom branches & falling pink petals */}
-      <section className="relative overflow-hidden bg-[#14231B] pt-12 pb-8">
+      <section className="relative overflow-hidden bg-[#14231B] pt-24 pb-10 sm:pt-28">
         <MoonlitPetals petalCount={22} />
-        <BotanicalBranch
-          placement="top-left"
-          depth="background"
-          className="absolute top-0 left-0 h-44 w-72 sm:h-56 sm:w-96"
-        />
-        <BotanicalBranch
-          placement="top-right"
-          depth="foreground"
-          className="absolute top-0 right-0 h-44 w-72 sm:h-56 sm:w-96"
-        />
+        <BotanicalHeroBranches />
+        <BlossomCanopy intensity="subtle" />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Badge variant="blossom">
@@ -430,7 +426,7 @@ export function DesignSystemPage() {
         </div>
       </section>
 
-      <BotanicalDivider from="forest" to="parchment" />
+      <BotanicalSectionDivider from="forest" to="parchment" withPetals />
 
       {/* Parchment Editorial Section: Palette Tokens & Typography */}
       <section className="parchment-surface py-12 text-[#211F1B]">
@@ -506,7 +502,7 @@ export function DesignSystemPage() {
         </div>
       </section>
 
-      <BotanicalDivider from="parchment" to="forest" flip />
+      <BotanicalSectionDivider from="parchment" to="forest" flip />
 
       {/* Interactive Component Gallery on Dark Forest Canvas */}
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">

@@ -28,17 +28,19 @@ _(Legacy `--gip-*` CSS variables remain mapped as aliases so all existing pages 
 - **Hardware Specs & FPS Numerals**: `JetBrains Mono` with `font-variant-numeric: tabular-nums lining-nums` (`.font-numeric` / `.font-mono-spec`)
 - **Tamil Grapheme Shaping**: `segmentTamilGraphemes()` in [tamilCopy.js](../client/src/theme/tamilCopy.js) uses `Intl.Segmenter('ta', { granularity: 'grapheme' })` so vowel signs and pulli marks never detach in `TamilAsciiRain`. Zero decorative Japanese or Chinese characters appear anywhere in UI or VFX.
 
-## 3. Botanical Illustration System (`client/src/components/botanical/`)
+## 3. Botanical Illustration System (`client/src/components/botanical/` & `client/src/assets/botanical/`)
 
+- **Transparent Vector Assets**: `hero-branch-left.svg`, `hero-branch-right.svg`, and `canopy-cluster.svg` provide gnarled dark textured timber bark, organic woodland silhouettes, and anchored pink cherry-blossom clusters extending cleanly past viewport edges.
+- **Hero & Footer Canopy Layers**: [BotanicalHeroBranches.jsx](../client/src/components/botanical/BotanicalHeroBranches.jsx), [BlossomCanopy.jsx](../client/src/components/botanical/BlossomCanopy.jsx), and [BotanicalFooterBranches.jsx](../client/src/components/botanical/BotanicalFooterBranches.jsx) compose multi-depth background silhouettes + foreground sakura boughs (`pointer-events-none`, `overflow-hidden`).
 - **Gnarled Branches & Bark**: [BotanicalBranch.jsx](../client/src/components/botanical/BotanicalBranch.jsx) renders multi-layer timber limbs, dark textured bark furrows, and organic background canopy silhouettes (`depth="background" | "midground" | "foreground"`).
 - **Pink Cherry-Blossom Clusters**: [CherryBlossomCluster.jsx](../client/src/components/botanical/CherryBlossomCluster.jsx) anchors notched 5-petal sakura blossoms (`#E9A6B7`, `#F4C8D2`), gold stamens, forest calyxes, and folded buds directly to branch twig forks.
-- **Irregular Section Transitions**: [BotanicalDivider.jsx](../client/src/components/botanical/BotanicalDivider.jsx) transitions cleanly between Dark Forest and Parchment bands via overhanging silhouette boughs.
-- **Falling Pink Petals**: [MoonlitPetals.jsx](../client/src/components/fx/MoonlitPetals.jsx) paints notched drifting cherry-blossom petals over a moonlit woodland gradient (`pointer-events-none`, tab-visibility paused, and static under `prefers-reduced-motion`).
+- **Irregular Section Transitions**: [BotanicalSectionDivider.jsx](../client/src/components/botanical/BotanicalSectionDivider.jsx) (with legacy alias [BotanicalDivider.jsx](../client/src/components/botanical/BotanicalDivider.jsx)) transitions cleanly between Dark Forest and Parchment bands via overhanging silhouette boughs, pink blossom clusters, and optional subtle falling petals.
+- **Falling Pink Petals & Moonlit Petals**: [FallingPetals.jsx](../client/src/components/fx/FallingPetals.jsx) and [MoonlitPetals.jsx](../client/src/components/fx/MoonlitPetals.jsx) paint notched drifting cherry-blossom petals over a moonlit woodland gradient (`pointer-events-none`, tab-visibility paused, and static under `prefers-reduced-motion`).
 
 ## 4. Unified Component Inventory (`client/src/components/ui/` & `layout/`)
 
-- **Layout**: `Navbar`, `Footer`, `PageShell`
-- **Botanical**: `BotanicalBranch`, `BotanicalDivider`, `CherryBlossomCluster`, `CherryBlossomFlower`, `CherryBlossomBud`
+- **Layout & Editorial Navigation**: `Navbar` (transparent hero overlay + scrolled forest frosted bar, 6 top-level routes, inline header search, profile/sign-in action, keyboard-accessible mobile drawer), `Footer`, `PageShell`
+- **Botanical**: `BotanicalHeroBranches`, `BlossomCanopy`, `BotanicalFooterBranches`, `BotanicalSectionDivider`, `BotanicalDivider`, `BotanicalBranch`, `CherryBlossomCluster`, `CherryBlossomFlower`, `CherryBlossomBud`, `FallingPetals`
 - **Buttons & Inputs**: `Button`, `IconButton`, `SakugaButton`, `Input`, `SearchInput`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Toggle`, `SakugaSlider`
 - **Cards, Panels & Telemetry**: `GameCard`, `HardwareCard`, `HardwareStat`, `PerformancePanel`, `RPGStatPanel`, `DataTable`, `FantasyChart`, `Badge`, `StatusIndicator`
 - **Overlays & Feedback**: `Tabs`, `Pagination`, `Tooltip`, `Dialog`, `ToastProvider`/`useToast`, `Loading`, `Skeleton`, `EmptyState`, `ErrorState`, `ErrorBoundary`

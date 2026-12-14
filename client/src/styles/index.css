@@ -158,3 +158,26 @@
     scroll-behavior: auto !important;
   }
 }
+
+.nav-editorial-link {
+  position: relative;
+}
+
+.nav-editorial-link::after {
+  content: '';
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.15rem;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--color-antique-gold), var(--color-blossom-pink));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-editorial-link:hover::after,
+.nav-editorial-link:focus-visible::after,
+.nav-editorial-link[aria-current='page']::after {
+  transform: scaleX(1);
+}

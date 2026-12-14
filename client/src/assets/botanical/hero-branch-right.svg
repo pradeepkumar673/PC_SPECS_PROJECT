@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" fill="none">
+  <defs>
+    <linearGradient id="bark-main-r" x1="1" y1="0" x2="0" y2="0.45">
+      <stop offset="0%" stop-color="#14231B" />
+      <stop offset="50%" stop-color="#211F1B" />
+      <stop offset="100%" stop-color="#322A22" />
+    </linearGradient>
+    <linearGradient id="petal-grad-r" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#F4C8D2" />
+      <stop offset="100%" stop-color="#E9A6B7" />
+    </linearGradient>
+    <g id="sakura-r">
+      <path d="M0,0 C-5,-4.5 -8,-14 -3.2,-19.5 C-1.3,-21.4 -0.3,-19 0,-17.2 C0.3,-19 1.3,-21.4 3.2,-19.5 C8,-14 5,-4.5 0,0 Z" fill="url(#petal-grad-r)" stroke="#C87A90" stroke-width="0.45"/>
+      <path d="M0,0 C-5,-4.5 -8,-14 -3.2,-19.5 C-1.3,-21.4 -0.3,-19 0,-17.2 C0.3,-19 1.3,-21.4 3.2,-19.5 C8,-14 5,-4.5 0,0 Z" transform="rotate(72)" fill="url(#petal-grad-r)" stroke="#C87A90" stroke-width="0.45"/>
+      <path d="M0,0 C-5,-4.5 -8,-14 -3.2,-19.5 C-1.3,-21.4 -0.3,-19 0,-17.2 C0.3,-19 1.3,-21.4 3.2,-19.5 C8,-14 5,-4.5 0,0 Z" transform="rotate(144)" fill="url(#petal-grad-r)" stroke="#C87A90" stroke-width="0.45"/>
+      <path d="M0,0 C-5,-4.5 -8,-14 -3.2,-19.5 C-1.3,-21.4 -0.3,-19 0,-17.2 C0.3,-19 1.3,-21.4 3.2,-19.5 C8,-14 5,-4.5 0,0 Z" transform="rotate(216)" fill="url(#petal-grad-r)" stroke="#C87A90" stroke-width="0.45"/>
+      <path d="M0,0 C-5,-4.5 -8,-14 -3.2,-19.5 C-1.3,-21.4 -0.3,-19 0,-17.2 C0.3,-19 1.3,-21.4 3.2,-19.5 C8,-14 5,-4.5 0,0 Z" transform="rotate(288)" fill="url(#petal-grad-r)" stroke="#C87A90" stroke-width="0.45"/>
+      <path d="M-2,-1.5 Q0,-3 2,-1.5 Q2.8,1.5 0,2.5 Q-2.8,1.5 -2,-1.5 Z" fill="#A94C36"/>
+      <path d="M0,-2 L0,-7 M0,-2 L4.5,-5.5 M0,-2 L-4.5,-5.5" stroke="#FAF6EC" stroke-width="0.65" stroke-linecap="round"/>
+    </g>
+    <g id="bud-r">
+      <path d="M-2.8,3 C-3,-1 -1.2,-3 0,-4 C1.2,-3 3,-1 2.8,3 L0,5 Z" fill="#294C36"/>
+      <path d="M0,1 C-4,-1 -4.4,-8 0,-12.5 C4.4,-8 4,-1 0,1 Z" fill="#E9A6B7" stroke="#C87A90" stroke-width="0.45"/>
+    </g>
+  </defs>
+
+  <!-- Asymmetric woodland canopy foliage behind right limb -->
+  <path d="M850,-10 C754,32 664,58 574,38 C494,20 426,70 338,48 C274,32 222,68 172,50 C222,8 340,-18 494,-24 Z" fill="#14231B" opacity="0.58"/>
+  <path d="M835,28 C760,82 674,104 592,78 C524,56 462,110 382,92 C432,130 526,136 606,118 C692,146 764,122 835,82 Z" fill="#203B2B" opacity="0.42"/>
+
+  <!-- Sweeping right bough reaching naturally beyond right viewport edge -->
+  <path d="M860,36 C772,44 686,74 612,114 C538,154 452,144 374,178 C306,208 242,196 164,230 C114,252 74,236 40,218 L48,210 C98,224 144,220 206,194 C278,164 348,180 420,140 C504,92 590,98 672,54 C736,20 802,12 860,6 Z" fill="url(#bark-main-r)"/>
+
+  <!-- Descending fork & slender twigs -->
+  <path d="M642,102 C602,152 586,212 524,252 C476,284 422,282 378,312 L386,318 C436,292 492,296 538,262 C602,216 620,156 660,112 Z" fill="#211F1B"/>
+  <path d="M462,144 C408,108 344,102 288,68 C264,54 228,50 198,60 L206,66 C238,56 270,68 304,88 C354,118 402,126 450,156 Z" fill="#211F1B"/>
+  <path d="M306,198 C278,236 264,276 220,302 M576,136 C546,90 508,62 468,48 M724,72 C698,132 702,192 666,232" stroke="#211F1B" stroke-width="4.6" stroke-linecap="round"/>
+
+  <!-- Bark highlights -->
+  <path d="M812,30 C740,42 668,66 598,102 M568,116 C494,142 424,140 354,168" stroke="#AA8950" stroke-width="1.3" stroke-opacity="0.32" stroke-linecap="round"/>
+
+  <!-- Forest leaves -->
+  <path d="M674,94 C698,80 710,100 690,112 Z" fill="#294C36"/>
+  <path d="M432,134 C412,112 392,124 406,144 Z" fill="#294C36"/>
+  <path d="M226,208 C202,186 182,196 198,216 Z" fill="#203B2B"/>
+
+  <!-- Pink cherry blossoms along twigs -->
+  <g transform="translate(668,228) scale(1.08)">
+    <use href="#sakura-r" x="-16" y="4" transform="scale(0.84) rotate(-18)"/>
+    <use href="#sakura-r" x="6" y="-4" transform="scale(1.06) rotate(12)"/>
+    <use href="#sakura-r" x="24" y="10" transform="scale(0.78) rotate(32)"/>
+    <use href="#bud-r" x="-24" y="-8" transform="rotate(-42)"/>
+  </g>
+  <g transform="translate(476,52) scale(1.04)">
+    <use href="#sakura-r" x="-18" y="8" transform="scale(0.8) rotate(-22)"/>
+    <use href="#sakura-r" x="4" y="-6" transform="scale(1.04) rotate(8)"/>
+    <use href="#sakura-r" x="22" y="6" transform="scale(0.86) rotate(26)"/>
+    <use href="#bud-r" x="28" y="-14" transform="rotate(30)"/>
+  </g>
+  <g transform="translate(388,308) scale(1.12)">
+    <use href="#sakura-r" x="-18" y="6" transform="scale(0.88) rotate(-12)"/>
+    <use href="#sakura-r" x="6" y="-4" transform="scale(1.1) rotate(18)"/>
+    <use href="#sakura-r" x="24" y="12" transform="scale(0.82) rotate(40)"/>
+    <use href="#sakura-r" x="-6" y="-20" transform="scale(0.86) rotate(-32)"/>
+  </g>
+  <g transform="translate(212,64) scale(1.06)">
+    <use href="#sakura-r" x="-16" y="6" transform="scale(0.86) rotate(-18)"/>
+    <use href="#sakura-r" x="8" y="-4" transform="scale(1.06) rotate(14)"/>
+    <use href="#sakura-r" x="24" y="8" transform="scale(0.78) rotate(28)"/>
+  </g>
+  <g transform="translate(222,296) scale(1.04)">
+    <use href="#sakura-r" x="-14" y="8" transform="scale(0.84) rotate(-15)"/>
+    <use href="#sakura-r" x="8" y="-2" transform="scale(1.02) rotate(22)"/>
+    <use href="#sakura-r" x="-2" y="-18" transform="scale(0.8) rotate(-28)"/>
+  </g>
+  <g transform="translate(64,206) scale(1.15)">
+    <use href="#sakura-r" x="-18" y="6" transform="scale(0.92) rotate(-16)"/>
+    <use href="#sakura-r" x="8" y="-4" transform="scale(1.08) rotate(10)"/>
+    <use href="#sakura-r" x="24" y="10" transform="scale(0.8) rotate(36)"/>
+    <use href="#sakura-r" x="-6" y="-18" transform="scale(0.86) rotate(-30)"/>
+  </g>
+  <use href="#sakura-r" x="554" y="96" transform="scale(0.82) rotate(15)"/>
+  <use href="#sakura-r" x="328" y="168" transform="scale(0.86) rotate(-18)"/>
+  <use href="#bud-r" x="122" y="182" transform="rotate(-22)"/>
+</svg>

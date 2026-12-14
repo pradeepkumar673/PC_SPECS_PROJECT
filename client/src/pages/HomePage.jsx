@@ -19,6 +19,7 @@ import { useHealthStore } from '../store/useHealthStore.js';
 import { TAMIL_LABELS } from '../theme/tamilCopy.js';
 import { PageShell } from '../components/layout/PageShell.jsx';
 import { MoonlitPetals } from '../components/fx/MoonlitPetals.jsx';
+import { BotanicalHeroBranches, BotanicalSectionDivider } from '../components/botanical/index.js';
 import { Badge } from '../components/ui/Badge.jsx';
 import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
 import { GameCard } from '../components/ui/GameCard.jsx';
@@ -113,32 +114,33 @@ export function HomePage() {
   }
 
   return (
-    <PageShell>
-      {/* Hero Section with Moonlit Petals behind interactive controls */}
-      <section className="relative overflow-hidden border-b border-[#c8a25a]/25 bg-[#15120f] py-12 sm:py-16">
+    <PageShell transparentHeader>
+      {/* Dark Forest Hero with Botanical Branches & Moonlit Petals behind interactive controls */}
+      <section className="relative overflow-hidden bg-[#14231B] pt-24 pb-12 sm:pt-28 sm:pb-16">
         <MoonlitPetals />
+        <BotanicalHeroBranches />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <Badge variant="gold">
+            <Badge variant="blossom">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="font-tamil">{TAMIL_LABELS.sections.heroEyebrow}</span>
             </Badge>
 
-            <h1 className="font-display mt-4 text-3xl leading-tight font-bold text-[#f2e8d2] sm:text-5xl">
+            <h1 className="font-display mt-4 text-4xl leading-tight font-bold text-[#FAF6EC] sm:text-5xl">
               Gaming Hardware Intelligence
             </h1>
-            <p className="font-tamil-serif mt-2 text-lg text-[#e0bc72] sm:text-xl">
+            <p className="font-tamil-serif mt-2 text-lg text-[#F4C8D2] sm:text-xl">
               {TAMIL_LABELS.sections.heroHeading}
             </p>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#cbbda2] sm:text-base">
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#C9D2C4] sm:text-base">
               Match exact laptop hardware configurations against verified PC game requirements and
               evidence-backed FPS benchmarks—with transparent confidence levels and zero fabricated
               claims.
             </p>
 
             {/* Dual Game / Laptop Entry Search */}
-            <div className="mt-6 rounded-xl border border-[#c8a25a]/40 bg-[#12100e]/92 p-3 shadow-xl backdrop-blur-sm">
+            <div className="mt-6 rounded-xl border border-[#AA8950]/45 bg-[#14231B]/92 p-3.5 shadow-xl backdrop-blur-sm">
               <div className="mb-2.5 flex flex-wrap gap-2" role="group" aria-label="Search target">
                 <button
                   type="button"
@@ -275,82 +277,90 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Featured Games from API */}
+      <BotanicalSectionDivider from="forest" to="parchment" withPetals />
+
+      {/* Parchment Band: Featured Games from API */}
       <section
         aria-labelledby="featured-games-heading"
-        className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8"
+        className="parchment-surface py-12 text-[#211F1B]"
       >
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="font-tamil text-xs font-medium text-[#c8a25a]">
-              {TAMIL_LABELS.nav.games.ta}
-            </p>
-            <h2
-              id="featured-games-heading"
-              className="font-display text-2xl font-bold text-[#f2e8d2]"
-            >
-              Featured Catalog Titles
-            </h2>
-          </div>
-          <Link
-            to="/games"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[#e0bc72] hover:underline"
-          >
-            <span>View Full Library</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-
-        {gamesLoading && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3].map((n) => (
-              <div
-                key={n}
-                className="overflow-hidden rounded-xl border border-[#c8a25a]/20 bg-[#1b1814] p-4"
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#AA8950]/30 pb-4">
+            <div>
+              <p className="font-tamil text-xs font-semibold text-[#A94C36]">
+                {TAMIL_LABELS.nav.games.ta}
+              </p>
+              <h2
+                id="featured-games-heading"
+                className="font-display text-3xl font-bold text-[#14231B]"
               >
-                <Skeleton className="aspect-[16/9] w-full" />
-                <Skeleton className="mt-4 h-5 w-2/3" />
-                <Skeleton className="mt-2 h-4 w-1/2" />
-              </div>
-            ))}
+                Featured Catalog Titles
+              </h2>
+            </div>
+            <Link
+              to="/games"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[#203B2B] hover:underline"
+            >
+              <span>View Full Library</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
-        )}
 
-        {!gamesLoading && gamesError && (
-          <ErrorState
-            title="Could not load games"
-            message={gamesError}
-            onRetry={handleRetryHomeData}
-          />
-        )}
+          {gamesLoading && (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((n) => (
+                <div
+                  key={n}
+                  className="overflow-hidden rounded-xl border border-[#AA8950]/30 bg-[#FAF6EC] p-4"
+                >
+                  <Skeleton className="aspect-[16/9] w-full" />
+                  <Skeleton className="mt-4 h-5 w-2/3" />
+                  <Skeleton className="mt-2 h-4 w-1/2" />
+                </div>
+              ))}
+            </div>
+          )}
 
-        {!gamesLoading && !gamesError && featuredGames.length === 0 && (
-          <EmptyState
-            title="No games in catalog yet"
-            description="Import game records via the lawful Steam or manual import pipeline to populate the library."
-          />
-        )}
+          {!gamesLoading && gamesError && (
+            <ErrorState
+              title="Could not load games"
+              message={gamesError}
+              onRetry={handleRetryHomeData}
+            />
+          )}
 
-        {!gamesLoading && !gamesError && featuredGames.length > 0 && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredGames.map((game) => (
-              <GameCard
-                key={game.id}
-                title={game.title}
-                slug={game.slug}
-                coverUrl={game.coverUrl}
-                developer={game.developer}
-                genres={game.genres}
-                hasRequirements={game.hasRequirements}
-                verificationStatus={game.verificationStatus}
-              />
-            ))}
-          </div>
-        )}
+          {!gamesLoading && !gamesError && featuredGames.length === 0 && (
+            <EmptyState
+              surface="light"
+              title="No games in catalog yet"
+              description="Import game records via the lawful Steam or manual import pipeline to populate the library."
+            />
+          )}
+
+          {!gamesLoading && !gamesError && featuredGames.length > 0 && (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {featuredGames.map((game) => (
+                <GameCard
+                  key={game.id}
+                  surface="light"
+                  title={game.title}
+                  slug={game.slug}
+                  coverUrl={game.coverUrl}
+                  developer={game.developer}
+                  genres={game.genres}
+                  hasRequirements={game.hasRequirements}
+                  verificationStatus={game.verificationStatus}
+                />
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
-      {/* Capability Explanation + Disclosed Coverage */}
-      <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+      <BotanicalSectionDivider from="parchment" to="forest" flip />
+
+      {/* Dark Forest Band: Capability Explanation + Disclosed Coverage */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-3">
           <RPGStatPanel
             title="Transparent Compatibility"
