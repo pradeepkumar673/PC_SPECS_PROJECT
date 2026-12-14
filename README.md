@@ -75,6 +75,9 @@ npm run dev
 - `npm run format` — Format codebase with Prettier
 - `npm run format:check` — Verify Prettier formatting
 - `npm run test` — Run server and client Vitest test suites
+- `npm run test:e2e` — Run cross-viewport Playwright E2E and accessibility audit
+- `npm run security:scan` — Scan repository source for accidental secrets or unsafe patterns
+- `npm run security:audit` — Run production dependency vulnerability audit (`npm audit --omit=dev`)
 - `npm run db:generate` — Generate Prisma Client
 - `npm run db:migrate` — Run interactive `prisma migrate dev`
 - `npm run db:migrate:deploy` — Apply pending Prisma SQL migrations

@@ -871,11 +871,11 @@ export function CommunityBenchmarksPage() {
         tamilLabel={TAMIL_LABELS.sections.provenance}
         badge={<Badge variant="stone">{adminQueue.auditLogs?.length || 0} Entry</Badge>}
       >
-        {adminQueue.auditLogs?.length === 0 ? (
+        {(adminQueue.auditLogs?.length || 0) === 0 ? (
           <p className="text-xs text-[#8f8574]">No moderation actions recorded yet.</p>
         ) : (
           <ul className="space-y-2 text-xs text-[#cbbda2]">
-            {adminQueue.auditLogs.map((log) => (
+            {(adminQueue.auditLogs || []).map((log) => (
               <li
                 key={log.id}
                 className="flex items-start justify-between gap-2 rounded border border-[#c8a25a]/20 bg-[#171411] p-2.5"

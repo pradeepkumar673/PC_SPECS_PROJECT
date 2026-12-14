@@ -120,7 +120,7 @@ describe('Step 04 API validation, CORS, rate limit, OpenAPI & log redaction', ()
       nested: { cookie: 'gip_token=123' },
     });
 
-    expect(sanitized.email).toBe('user@example.com');
+    expect(sanitized.email).toBe('[REDACTED]');
     expect(sanitized.password).toBe('[REDACTED]');
     expect(sanitized.passwordHash).toBe('[REDACTED]');
     expect(sanitized.jwt_secret).toBe('[REDACTED]');

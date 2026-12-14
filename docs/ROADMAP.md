@@ -14,6 +14,6 @@
 | **10** | Settings Engine     | Game-specific graphics settings recommendation engine & hardware-aware exclusions   | Done    |
 | **11** | Overview & Compare  | Laptop gaming overview (`X of Y evaluated games`) and side-by-side comparisons      | Done    |
 | **12** | Community & Admin   | Structured benchmark submissions, moderation queue & admin curation                 | Done    |
-| **13** | Quality & Security  | Security hardening, performance, accessibility audit, Playwright E2E suite          | Pending |
+| **13** | Quality & Security  | Security hardening, performance, accessibility audit, Playwright E2E suite          | Done    |
 | **14** | Production          | Vercel/Render/Neon deployment setup, observability, operational docs                | Pending |
 | **15** | Release v1.0.0      | Final acceptance audit, data coverage verification, polish & `v1.0.0` tag           | Pending |

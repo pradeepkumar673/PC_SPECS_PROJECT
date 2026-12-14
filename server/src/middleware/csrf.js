@@ -31,6 +31,20 @@ export function createCsrfMiddleware({ envSource = process.env } = {}) {
     }
 
     const hasAuthCookie = Boolean(req.cookies?.[cookieConfig.authCookieName]);
+    if (!originHeader && hasAuthCookie) {
+      const refererHeader = req.get('referer');
+      if (refererHeader) {
+        try {
+          const refererOrigin = new URL(refererHeader).origin;
+          if (!allowedOrigins.includes(refererOrigin)) {
+            return next(new ForbiddenError('Request referer origin is not allowed.'));
+          }
+        } catch {
+          return next(new ForbiddenError('Request referer header is malformed.'));
+        }
+      }
+    }
+
     if (!hasAuthCookie) {
       return next();
     }

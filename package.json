@@ -17,6 +17,8 @@
     "format:check": "prettier --check .",
     "test": "npm --workspace=server run test && npm --workspace=client run test",
     "test:e2e": "playwright test",
+    "security:scan": "node server/src/scripts/securityScan.js",
+    "security:audit": "npm audit --omit=dev",
     "db:generate": "npm --workspace=server run db:generate",
     "db:migrate": "npm --workspace=server run db:migrate",
     "db:migrate:deploy": "npm --workspace=server run db:migrate:deploy",

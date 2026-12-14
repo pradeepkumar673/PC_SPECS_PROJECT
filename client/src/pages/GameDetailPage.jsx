@@ -138,6 +138,7 @@ export function GameDetailPage() {
                     src={game.coverUrl}
                     alt={`${game.title} cover artwork`}
                     loading="lazy"
+                    decoding="async"
                     onError={() => setBrokenCoverUrl(game.coverUrl)}
                     className="aspect-[16/9] h-full w-full object-cover"
                   />

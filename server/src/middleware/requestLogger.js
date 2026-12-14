@@ -2,9 +2,13 @@ import crypto from 'node:crypto';
 
 export function createRequestLogger(logger) {
   return function requestLogger(req, res, next) {
-    const requestId = req.headers['x-request-id'] || crypto.randomUUID();
+    const rawId = req.headers['x-request-id'];
+    const requestId =
+      typeof rawId === 'string' && rawId.trim()
+        ? rawId.replace(/[\r\n]/g, '').slice(0, 64)
+        : crypto.randomUUID();
     const startedAt = Date.now();
-    res.setHeader('X-Request-Id', String(requestId));
+    res.setHeader('X-Request-Id', requestId);
 
     res.on('finish', () => {
       logger.info('http_request', {

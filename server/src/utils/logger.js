@@ -1,27 +1,30 @@
-const REDACTED_KEYS = new Set([
-  'password',
-  'passwordhash',
-  'jwt',
-  'jwt_secret',
-  'token',
-  'secret',
-  'authorization',
-  'cookie',
-  'set-cookie',
-  'database_url',
-]);
+const REDACTED_KEY_PATTERN =
+  /^(password|passwordhash|password_hash|jwt|jwt_secret|token|csrftoken|x-csrf-token|secret|authorization|cookie|set-cookie|database_url|connectionstring|apikey|api_key|credential|credentials|email|useremail|rawemail)$/i;
+
+function sanitizeString(input) {
+  let clean = input.replace(/[\r\n]+/g, ' ');
+  clean = clean.replace(
+    /((?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?):\/\/[^:\s/]+:)[^@\s/]+@/gi,
+    '$1[REDACTED]@'
+  );
+  clean = clean.replace(/(Bearer\s+)[A-Za-z0-9\-._~+/]+=*/gi, '$1[REDACTED]');
+  return clean;
+}
 
 export function redactSensitive(value) {
   if (value === null || value === undefined) return value;
+  if (typeof value === 'string') return sanitizeString(value);
   if (Array.isArray(value)) return value.map(redactSensitive);
   if (typeof value !== 'object') return value;
 
   const clean = {};
   for (const [key, val] of Object.entries(value)) {
-    if (REDACTED_KEYS.has(key.toLowerCase())) {
+    if (REDACTED_KEY_PATTERN.test(key)) {
       clean[key] = '[REDACTED]';
     } else if (typeof val === 'object' && val !== null) {
       clean[key] = redactSensitive(val);
+    } else if (typeof val === 'string') {
+      clean[key] = sanitizeString(val);
     } else {
       clean[key] = val;
     }
@@ -38,7 +41,7 @@ export function createLogger({ level = 'info', silent = false } = {}) {
     const entry = {
       timestamp: new Date().toISOString(),
       level: logLevel,
-      message,
+      message: sanitizeString(String(message || '')),
       ...redactSensitive(meta),
     };
     const serialized = JSON.stringify(entry);

@@ -4,6 +4,7 @@ export function createAuthRateLimiter({
   windowMs = 15 * 60 * 1000,
   max = 10,
   enabled = true,
+  message = 'Too many authentication attempts. Please try again later.',
 } = {}) {
   if (!enabled) {
     return (_req, _res, next) => next();
@@ -18,7 +19,7 @@ export function createAuthRateLimiter({
       res.status(429).json({
         error: {
           code: 'RATE_LIMIT_EXCEEDED',
-          message: 'Too many authentication attempts. Please try again later.',
+          message,
           details: [],
         },
       });

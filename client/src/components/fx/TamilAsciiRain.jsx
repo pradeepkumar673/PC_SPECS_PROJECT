@@ -83,14 +83,35 @@ export function TamilAsciiRain({ corpus = TAMIL_RAIN_CORPUS, className = '', col
 
     if (!reducedMotion) {
       let lastFrame = 0;
+      let paused = document.hidden;
       const tick = (now) => {
-        if (now - lastFrame >= 40) {
-          lastFrame = now;
-          drawStaticOrStep(true);
+        if (!paused) {
+          if (now - lastFrame >= 40) {
+            lastFrame = now;
+            drawStaticOrStep(true);
+          }
+          animationId = window.requestAnimationFrame(tick);
         }
-        animationId = window.requestAnimationFrame(tick);
       };
-      animationId = window.requestAnimationFrame(tick);
+      const onVisibilityChange = () => {
+        paused = document.hidden;
+        if (!paused) {
+          animationId = window.requestAnimationFrame(tick);
+        } else if (animationId) {
+          window.cancelAnimationFrame(animationId);
+          animationId = 0;
+        }
+      };
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      if (!paused) {
+        animationId = window.requestAnimationFrame(tick);
+      }
+
+      return () => {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        window.removeEventListener('resize', onResize);
+        if (animationId) window.cancelAnimationFrame(animationId);
+      };
     }
 
     return () => {

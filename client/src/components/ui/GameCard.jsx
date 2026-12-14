@@ -32,6 +32,7 @@ export function GameCard({
             src={coverUrl}
             alt={`${title} cover artwork`}
             loading="lazy"
+            decoding="async"
             onError={() => setBrokenCoverUrl(coverUrl)}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
           />

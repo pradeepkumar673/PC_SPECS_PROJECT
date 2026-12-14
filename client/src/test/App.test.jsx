@@ -54,7 +54,7 @@ describe('HomePage discovery & API integration', () => {
 
     render(<App />);
 
-    expect(screen.getByTestId('moonlit-petals')).toHaveClass('pointer-events-none');
+    expect(await screen.findByTestId('moonlit-petals')).toHaveClass('pointer-events-none');
 
     await waitFor(() => {
       expect(screen.getByText('Sample Action RPG')).toBeInTheDocument();

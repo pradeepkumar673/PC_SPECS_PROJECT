@@ -116,11 +116,32 @@ export function MoonlitPetals({ className = '', petalCount = 26 }) {
     window.addEventListener('resize', onResize);
 
     if (!reducedMotion) {
+      let paused = document.hidden;
       const loop = (now) => {
-        renderFrame(now, true);
-        animationId = window.requestAnimationFrame(loop);
+        if (!paused) {
+          renderFrame(now, true);
+          animationId = window.requestAnimationFrame(loop);
+        }
       };
-      animationId = window.requestAnimationFrame(loop);
+      const onVisibilityChange = () => {
+        paused = document.hidden;
+        if (!paused) {
+          animationId = window.requestAnimationFrame(loop);
+        } else if (animationId) {
+          window.cancelAnimationFrame(animationId);
+          animationId = 0;
+        }
+      };
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      if (!paused) {
+        animationId = window.requestAnimationFrame(loop);
+      }
+
+      return () => {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        window.removeEventListener('resize', onResize);
+        if (animationId) window.cancelAnimationFrame(animationId);
+      };
     }
 
     return () => {

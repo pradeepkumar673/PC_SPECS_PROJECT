@@ -62,6 +62,7 @@ export const evaluateSettingsBodySchema = z
         z.string().trim().min(1).max(80),
         z.union([z.string().trim().max(80), z.boolean(), z.number()])
       )
+      .refine((obj) => Object.keys(obj).length <= 32, 'Maximum 32 setting overrides allowed')
       .optional()
       .default({}),
   })
