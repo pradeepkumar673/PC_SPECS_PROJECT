@@ -4,6 +4,30 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { cn } from "@/lib/utils";
 
 const VARIANTS = {
+  forest: {
+    // Deep forest recessed track: obsidian-moss surface, antique-gold hairline, crisp inner shadow.
+    track: cn(
+      "bg-linear-to-b from-[#0E1A13] to-[#132219] border border-[#AA8950]/55",
+      "shadow-[inset_0_2px_7px_rgba(0,0,0,0.68),inset_0_0_0_1px_rgba(170,137,80,0.12),0_1px_0_rgba(250,246,236,0.08)]",
+      "transition-[border-color,box-shadow] duration-200",
+      "data-[state=sliding]:border-[#AA8950]/85",
+      "data-[armed=true]:border-[#E9A6B7]/85 data-[armed=true]:shadow-[inset_0_2px_7px_rgba(0,0,0,0.55),0_0_14px_-2px_rgba(233,166,183,0.32)]",
+      "data-[state=success]:border-[#E9A6B7] data-[state=success]:shadow-[0_0_20px_-3px_rgba(233,166,183,0.48)]",
+    ),
+    trail:
+      "from-[#AA8950]/20 via-[#AA8950]/55 to-[#E9A6B7]/75 group-data-armed/slide:to-[#F4C8D2]/90 group-data-[state=success]/slide:from-[#294C36]/80 group-data-[state=success]/slide:via-[#AA8950]/65 group-data-[state=success]/slide:to-[#E9A6B7]/85",
+    handle: cn(
+      "text-[#FAF6EC]",
+      // Raised brass-rimmed forest medallion with crisp top specular lip.
+      "bg-linear-to-b from-[#2E573E] to-[#1A3123] shadow-[0_0_0_1.5px_rgba(170,137,80,0.88),inset_0_1px_0_rgba(250,246,236,0.28),0_3px_8px_rgba(0,0,0,0.55)]",
+      // Armed: blooms into bright sakura-blossom glow.
+      "data-armed:bg-linear-to-b data-armed:from-[#F4C8D2] data-armed:to-[#E9A6B7] data-armed:text-[#14231B] data-armed:shadow-[0_0_0_1.5px_#FAF6EC,0_0_18px_2px_rgba(233,166,183,0.58)]",
+      // Success: luminous sakura check seal.
+      "data-[state=success]:bg-linear-to-b data-[state=success]:from-[#E9A6B7] data-[state=success]:to-[#D88299] data-[state=success]:text-[#14231B] data-[state=success]:shadow-[0_0_0_1.5px_#FAF6EC,0_0_20px_rgba(233,166,183,0.65)]",
+      "focus-visible:ring-[#E9A6B7]/85 focus-visible:ring-offset-[#0E1A13]",
+    ),
+    shimmer: "244 232 206",
+  },
   dark: {
     // Recessed track: dark hairline, faint inner ring, soft inner shadow from the top.
     track:
@@ -301,7 +325,7 @@ export const SlideToDetonate = React.forwardRef((
       data-state={state}
       data-armed={armed || undefined}
       className={cn(
-        "group/slide relative inline-flex h-12 min-w-72 items-center overflow-hidden rounded-full select-none",
+        "group/slide relative flex h-12 w-full min-w-0 items-center overflow-hidden rounded-full select-none",
         styles.track,
         disabled && "cursor-not-allowed opacity-50",
         className,
@@ -317,22 +341,46 @@ export const SlideToDetonate = React.forwardRef((
         style={{ width: trailWidth, opacity: trailOpacity }}
       />
 
-      {/* Label centered in the free part of the track, right of the handle. Once detonated only the handle's check remains. */}
-      <span className="pointer-events-none absolute inset-0 flex items-center justify-center pl-11 text-sm font-medium">
-        {isSuccess ? null : (
+      {/* Right-end target notch so the fuse destination reads intuitively at rest. */}
+      {!isSuccess && variant === "forest" && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-4 flex items-center gap-1.5 text-[10px] font-semibold tracking-widest text-[#E9A6B7]/75 uppercase transition-opacity duration-200 group-data-[state=sliding]/slide:opacity-40"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[#E9A6B7]/80 shadow-[0_0_6px_rgba(233,166,183,0.75)]" />
+        </span>
+      )}
+
+      {/* Label centered cleanly across the track with silky full-phrase readability. */}
+      <span
+        className={cn(
+          "pointer-events-none absolute inset-0 flex items-center justify-center text-xs sm:text-sm font-semibold tracking-wide",
+          isSuccess ? "pr-12 pl-4" : "pr-8 pl-12",
+        )}
+      >
+        {isSuccess ? (
+          <motion.span
+            initial={reduceMotion ? false : { opacity: 0, y: 3 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22 }}
+            className="text-[#FAF6EC] drop-shadow-[0_1px_2px_rgba(14,26,19,0.85)]"
+          >
+            Blossom Surge Released
+          </motion.span>
+        ) : (
           <motion.span
             style={{
               opacity: labelOpacity,
-              backgroundImage: `linear-gradient(90deg, rgb(${styles.shimmer} / 0.4) 0%, rgb(${styles.shimmer} / 0.4) 40%, rgb(${styles.shimmer} / 0.95) 50%, rgb(${styles.shimmer} / 0.4) 60%, rgb(${styles.shimmer} / 0.4) 100%)`,
-              backgroundSize: "250% 100%",
+              backgroundImage: `linear-gradient(90deg, rgb(${styles.shimmer} / 0.78) 0%, rgb(${styles.shimmer} / 0.78) 32%, rgb(${styles.shimmer} / 1) 50%, rgb(${styles.shimmer} / 0.78) 68%, rgb(${styles.shimmer} / 0.78) 100%)`,
+              backgroundSize: "220% 100%",
             }}
-            // A slow shimmer sweeping toward the end, like "slide to unlock".
+            // Smooth continuous shimmer sweep without dimming the surrounding characters.
             animate={
               reduceMotion || disabled
                 ? { backgroundPosition: "50% 0" }
-                : { backgroundPosition: ["100% 0", "0% 0"] }
+                : { backgroundPosition: ["180% 0", "-80% 0"] }
             }
-            transition={{ duration: 2.6, ease: "linear", repeat: Infinity }}
+            transition={{ duration: 3.1, ease: "linear", repeat: Infinity }}
             className="bg-clip-text text-transparent"
           >
             {labelText}

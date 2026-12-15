@@ -5,6 +5,7 @@ import heroForestSanctuaryUrl from '../../assets/botanical/hero-forest-sanctuary
 import { BotanicalFooterBranches } from '../botanical/BotanicalFooterBranches.jsx';
 import { InteractiveFooterGrass } from '../botanical/InteractiveFooterGrass.jsx';
 import { FallingPetals } from '../fx/FallingPetals.jsx';
+import { fireSakugaEffect } from '../ui/sakugaFXBridge.js';
 import { useToast } from '../ui/toastContext.js';
 import { SlideToDetonate } from '../evil-buttons/slide-to-detonate.jsx';
 import { SocialPreviewDock } from '../21st/ruixen-ui-social-preview-dock/registry/ruixenui/social-preview-dock.jsx';
@@ -18,6 +19,7 @@ const PLATFORM_CONTACT_EMAIL = 'pradeepcastleofficial@gmail.com';
  */
 export function Footer() {
   const footerRef = useRef(null);
+  const fuseBoxRef = useRef(null);
   const { showToast } = useToast();
   const [surgeCount, setSurgeCount] = useState(0);
   const [surgeActive, setSurgeActive] = useState(false);
@@ -35,6 +37,9 @@ export function Footer() {
   const handleSafeSanctuaryConfirm = () => {
     setSurgeCount((count) => count + 1);
     setSurgeActive(true);
+    if (fuseBoxRef.current) {
+      fireSakugaEffect(fuseBoxRef.current, 'hero');
+    }
     if (surgeTimerRef.current !== null) {
       window.clearTimeout(surgeTimerRef.current);
     }
@@ -72,7 +77,9 @@ export function Footer() {
         />
         <BotanicalFooterBranches />
         <InteractiveFooterGrass containerRef={footerRef} />
-        {surgeActive && <FallingPetals petalCount={28} showHalo testId="footer-petal-surge" />}
+        {surgeActive && (
+          <FallingPetals petalCount={54} density="lush" showHalo testId="footer-petal-surge" />
+        )}
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -183,30 +190,61 @@ export function Footer() {
 
             {/* Prominent Prompt 8 Component 1: SlideToDetonate (Safe Frontend Blossom Burst) */}
             <div
+              ref={fuseBoxRef}
               data-prompt8-footer-slot="slide-to-detonate"
-              className="rounded-xl border border-[#AA8950]/40 bg-[#1A2E23]/90 p-4 shadow-lg"
+              className="relative overflow-hidden rounded-lg border-2 border-[#AA8950]/75 bg-linear-to-br from-[#1A2F23] via-[#14231B] to-[#0E1912] p-4 shadow-[5px_6px_0_#0A130E] sm:p-5"
             >
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#FAF6EC] uppercase">
-                  <Sparkles className="h-3.5 w-3.5 text-[#E9A6B7]" aria-hidden="true" />
-                  <span>Sanctuary Fuse Control</span>
+              {/* Subtle manga halftone & corner brackets */}
+              <div
+                aria-hidden="true"
+                className="manga-halftone-dark pointer-events-none absolute top-0 right-0 h-24 w-28 opacity-45"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-2 left-2 h-2.5 w-2.5 border-t-2 border-l-2 border-[#E9A6B7]/55"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2 bottom-2 h-2.5 w-2.5 border-r-2 border-b-2 border-[#AA8950]/55"
+              />
+
+              <div className="relative z-10 mb-2 flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2">
+                  <span className="flex h-6 w-6 items-center justify-center rounded border border-[#E9A6B7]/50 bg-[#203B2B] text-[#E9A6B7] shadow-xs">
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span className="font-anime text-xs font-bold tracking-wider text-[#FAF6EC] uppercase sm:text-[13px]">
+                    Sanctuary Fuse Control
+                  </span>
                 </span>
-                <span className="text-[11px] text-[#718A5D]">Safe View Effect</span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#AA8950]/55 bg-[#203B2B]/85 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#E9A6B7] uppercase">
+                  Safe View Effect
+                </span>
               </div>
-              <p className="mb-3 text-[11px] leading-relaxed text-[#C9D2C4]">
+
+              <p className="relative z-10 mb-3.5 text-[11px] leading-relaxed text-[#E5D7B9]/90">
                 Drag across the fuse (or use Right/End keys) to trigger a harmless blossom-petal
                 canopy surge—your saved laptops, evaluations, and account data stay untouched.
               </p>
-              <div className="max-w-full overflow-x-auto pb-1 sm:overflow-visible sm:pb-0">
-                <SlideToDetonate onConfirm={handleSafeSanctuaryConfirm} />
+
+              <div className="relative z-10 w-full">
+                <SlideToDetonate
+                  variant="forest"
+                  onConfirm={handleSafeSanctuaryConfirm}
+                  className="w-full"
+                />
               </div>
+
               {surgeCount > 0 && (
                 <p
                   role="status"
                   aria-live="polite"
-                  className="mt-2.5 text-[11px] font-medium text-[#F4C8D2]"
+                  className="relative z-10 mt-3 flex items-center gap-2 rounded-md border border-[#E9A6B7]/35 bg-[#203B2B]/80 px-3 py-1.5 text-[11px] font-medium text-[#F4C8D2]"
                 >
-                  Blossom canopy surge #{surgeCount} released safely — zero data modified.
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#E9A6B7]" aria-hidden="true" />
+                  <span>
+                    Blossom canopy surge #{surgeCount} released safely — zero data modified.
+                  </span>
                 </p>
               )}
             </div>
