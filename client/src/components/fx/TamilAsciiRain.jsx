@@ -167,6 +167,15 @@ export function TamilAsciiRain({
       ctx.fillRect(0, 0, width, height);
 
       const horizontalPad = Math.max(0, (width - colCount * columnWidth) / 2);
+      const smoothstep = (t) => t * t * (3 - 2 * t);
+      const rampSpan = Math.max(48, Math.min(168, height * 0.32));
+      const edgeStart = Math.min(20, height * 0.05);
+      const edgeAlpha = (y) => {
+        const topT = Math.min(1, Math.max(0, (y - edgeStart) / rampSpan));
+        const botT = Math.min(1, Math.max(0, (height - edgeStart - y) / rampSpan));
+        return smoothstep(topT) * smoothstep(botT);
+      };
+
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
@@ -185,10 +194,14 @@ export function TamilAsciiRain({
           if (row < -1 || row > rowCount + 1) continue;
 
           const charY = Math.round(row * rowStep + rowStep / 2);
+          const verticalMask = edgeAlpha(charY);
+          if (verticalMask <= 0.01) continue;
+
           const fade = Math.max(0, 1 - step / s.trailLength);
           const safeRow = ((row % (rowCount + 4)) + (rowCount + 4)) % (rowCount + 4);
           const glyph = glyphs[cellGrid[s.colIndex][safeRow]];
 
+          ctx.globalAlpha = verticalMask;
           if (step === 0) {
             ctx.fillStyle = 'rgba(104, 219, 152, 0.56)';
           } else {
@@ -213,10 +226,14 @@ export function TamilAsciiRain({
           if (row < -1 || row > rowCount + 1) continue;
 
           const charY = Math.round(row * rowStep + rowStep / 2);
+          const verticalMask = edgeAlpha(charY);
+          if (verticalMask <= 0.01) continue;
+
           const fade = Math.max(0, 1 - step / s.trailLength);
           const safeRow = ((row % (rowCount + 4)) + (rowCount + 4)) % (rowCount + 4);
           const glyph = glyphs[cellGrid[s.colIndex][safeRow]];
 
+          ctx.globalAlpha = verticalMask;
           if (step === 0) {
             ctx.shadowColor = s.accentGold
               ? 'rgba(244, 212, 142, 0.92)'
@@ -252,6 +269,7 @@ export function TamilAsciiRain({
 
         ctx.shadowBlur = 0;
       }
+      ctx.globalAlpha = 1;
     }
 
     setupCanvas();
@@ -342,8 +360,8 @@ export function TamilAsciiRain({
       <canvas ref={canvasRef} className="block h-full w-full" />
       {fadeEdges && (
         <>
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#030805] via-[#030805]/50 to-transparent" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#030805] via-[#030805]/50 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#030805] via-[#030805]/65 to-transparent sm:h-36" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#030805] via-[#030805]/65 to-transparent sm:h-36" />
         </>
       )}
       {reducedMotion && (

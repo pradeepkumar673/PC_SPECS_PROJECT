@@ -8,6 +8,7 @@ const SURFACE_HEX = {
   parchment: '#F1E8D2',
   'aged-paper': '#E5D7B9',
   ivory: '#FAF6EC',
+  transparent: 'transparent',
 };
 
 /**
@@ -24,13 +25,17 @@ export function BotanicalSectionDivider({
 }) {
   const topFill = SURFACE_HEX[from] || SURFACE_HEX.forest;
   const bottomFill = SURFACE_HEX[to] || SURFACE_HEX.parchment;
+  const isTopTransparent = topFill === 'transparent';
+  const isBottomTransparent = bottomFill === 'transparent';
+  const isMatrixEdge =
+    from === 'matrix' || to === 'matrix' || isTopTransparent || isBottomTransparent;
 
   return (
     <div
       aria-hidden="true"
       data-testid="botanical-divider"
       className={`pointer-events-none relative w-full overflow-hidden select-none ${className}`}
-      style={{ backgroundColor: topFill }}
+      style={isTopTransparent || isBottomTransparent ? undefined : { backgroundColor: topFill }}
     >
       {withPetals && <FallingPetals density="subtle" showHalo={false} />}
       <svg
@@ -43,15 +48,23 @@ export function BotanicalSectionDivider({
       >
         {/* Distant woodland contour shadow */}
         <path
-          d="M0,92 C180,114 310,48 480,76 C630,100 760,36 930,66 C1090,94 1255,34 1440,76 L1440,160 L0,160 Z"
-          fill={from === 'matrix' || to === 'matrix' ? '#0C1710' : '#203B2B'}
+          d={
+            isBottomTransparent
+              ? 'M0,92 C180,114 310,48 480,76 C630,100 760,36 930,66 C1090,94 1255,34 1440,76 L1440,86 C1240,42 1070,100 900,72 C725,44 610,108 460,84 C290,56 160,124 0,104 Z'
+              : 'M0,92 C180,114 310,48 480,76 C630,100 760,36 930,66 C1090,94 1255,34 1440,76 L1440,160 L0,160 Z'
+          }
+          fill={isMatrixEdge ? '#0C1710' : '#203B2B'}
           opacity="0.34"
         />
 
-        {/* Irregular organic silhouette transition */}
+        {/* Irregular organic silhouette transition (fills upper side when overlapping transparent section) */}
         <path
-          d="M0,104 C160,124 290,56 460,84 C610,108 725,44 900,72 C1070,100 1240,42 1440,86 L1440,160 L0,160 Z"
-          fill={bottomFill}
+          d={
+            isBottomTransparent
+              ? 'M0,0 L1440,0 L1440,86 C1240,42 1070,100 900,72 C725,44 610,108 460,84 C290,56 160,124 0,104 Z'
+              : 'M0,104 C160,124 290,56 460,84 C610,108 725,44 900,72 C1070,100 1240,42 1440,86 L1440,160 L0,160 Z'
+          }
+          fill={isBottomTransparent ? topFill : bottomFill}
         />
 
         {/* Subtle antique-gold edge highlight */}
