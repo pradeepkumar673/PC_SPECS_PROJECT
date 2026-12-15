@@ -732,6 +732,33 @@ function VerticalTrainColumn({
   );
 }
 
+const LEFT_TRAIN_OFFSETS = [
+  'left-[3.5%] sm:left-[6%]',
+  'left-[5.5%] sm:left-[8.5%]',
+  'left-[8%] sm:left-[11.5%]',
+];
+const RIGHT_TRAIN_OFFSETS = [
+  'right-[3.5%] sm:right-[6%]',
+  'right-[5.5%] sm:right-[8.5%]',
+  'right-[8%] sm:right-[11.5%]',
+];
+const PAIR_TRAIN_GAPS = [
+  'gap-4 sm:gap-6 md:gap-8',
+  'gap-5 sm:gap-8 md:gap-11',
+  'gap-3 sm:gap-5 md:gap-7',
+];
+
+function createRandomTrainLocations() {
+  return {
+    swapLeftOrder: Math.random() < 0.5,
+    swapRightOrder: Math.random() < 0.5,
+    leftPosClass: LEFT_TRAIN_OFFSETS[Math.floor(Math.random() * LEFT_TRAIN_OFFSETS.length)],
+    rightPosClass: RIGHT_TRAIN_OFFSETS[Math.floor(Math.random() * RIGHT_TRAIN_OFFSETS.length)],
+    leftGapClass: PAIR_TRAIN_GAPS[Math.floor(Math.random() * PAIR_TRAIN_GAPS.length)],
+    rightGapClass: PAIR_TRAIN_GAPS[Math.floor(Math.random() * PAIR_TRAIN_GAPS.length)],
+  };
+}
+
 /**
  * 60/120fps GPU-driven silent replica of e:\Downloads\intro.mp4.
  * Exact story word cadence, weathered crimson/cobalt walls, luminous sakura lake,
@@ -744,6 +771,7 @@ export function ToriiShrineIntroProvider({ children }) {
   const [appLoaded, setAppLoaded] = useState(false);
   const [actNumber, setActNumber] = useState(1);
   const [closingFlash, setClosingFlash] = useState(false);
+  const [trainLocations, setTrainLocations] = useState(() => createRandomTrainLocations());
 
   const canvasRef = useRef(null);
   const horizonSvgRef = useRef(null);
@@ -804,6 +832,7 @@ export function ToriiShrineIntroProvider({ children }) {
     };
     setActNumber(1);
     setClosingFlash(false);
+    setTrainLocations(createRandomTrainLocations());
     setRunId((n) => n + 1);
     setIsOpen(true);
   }, []);
@@ -1361,7 +1390,8 @@ export function ToriiShrineIntroProvider({ children }) {
       // 10. Direct GPU Transform Updates matching e:\Downloads\intro.mp4 scroll cadence
       const fadeOut = 1 - smoothstep(0.89, 0.955, p);
       if (bottomLoadingRef.current) {
-        bottomLoadingRef.current.style.opacity = String(fadeOut);
+        const loadingFadeOut = 1 - smoothstep(0.76, 0.87, p);
+        bottomLoadingRef.current.style.opacity = String(loadingFadeOut);
       }
       if (horizonSvgRef.current) {
         const waveBreath = act12Weight > 0.05 ? Math.sin(sec * 2.1) * 0.06 * act12Weight : 0;
@@ -1621,8 +1651,12 @@ export function ToriiShrineIntroProvider({ children }) {
             </div>
           </div>
 
-          {/* Left Side Pair: Tamil (bottom -> top) & Russian beside it (top -> down) */}
-          <div className="pointer-events-none absolute left-[4.5%] top-0 z-[5] flex items-start gap-4 sm:left-[8%] sm:gap-7 md:gap-9">
+          {/* Left Side Pair: Tamil (bottom -> top) & Russian (top -> down) with randomized horizontal locations */}
+          <div
+            className={`pointer-events-none absolute top-0 z-[5] flex items-start ${
+              trainLocations.swapLeftOrder ? 'flex-row-reverse' : 'flex-row'
+            } ${trainLocations.leftPosClass} ${trainLocations.leftGapClass}`}
+          >
             <VerticalTrainColumn
               trainRef={leftTextRef}
               testId="intro-tamil-scroll"
@@ -1648,8 +1682,12 @@ export function ToriiShrineIntroProvider({ children }) {
             />
           </div>
 
-          {/* Right Side Pair (symmetric): Japanese (bottom -> top) & Hebrew beside it (top -> down) */}
-          <div className="pointer-events-none absolute right-[4.5%] top-0 z-[5] flex flex-row-reverse items-start gap-4 sm:right-[8%] sm:gap-7 md:gap-9">
+          {/* Right Side Pair (symmetric): Japanese (bottom -> top) & Hebrew (top -> down) with randomized horizontal locations */}
+          <div
+            className={`pointer-events-none absolute top-0 z-[5] flex items-start ${
+              trainLocations.swapRightOrder ? 'flex-row' : 'flex-row-reverse'
+            } ${trainLocations.rightPosClass} ${trainLocations.rightGapClass}`}
+          >
             <VerticalTrainColumn
               trainRef={rightJapaneseTextRef}
               testId="intro-japanese-scroll"
