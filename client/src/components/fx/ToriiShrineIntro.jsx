@@ -122,34 +122,90 @@ function buildInkStreakTexture() {
     return (s - 1) / 2147483646;
   };
 
-  // Seamless-friendly woodblock fibers & drifting soot wisps
-  for (let i = 0; i < 420; i += 1) {
+  // High-contrast woodblock ink fibers & glowing wind highlight streaks for visible flowing motion
+  for (let i = 0; i < 480; i += 1) {
     const x = rand() * w;
     const y = rand() * h;
-    const bw = 18 + rand() * 88;
-    const bh = 0.8 + rand() * 2.4;
-    const alpha = (0.14 + rand() * 0.34).toFixed(2);
-    octx.fillStyle = `rgba(3, 1, 5, ${alpha})`;
+    const bw = 24 + rand() * 110;
+    const bh = 1.0 + rand() * 2.6;
+    const isLight = i % 5 === 0;
+    octx.fillStyle = isLight
+      ? `rgba(250, 246, 236, ${(0.08 + rand() * 0.14).toFixed(2)})`
+      : `rgba(2, 1, 3, ${(0.22 + rand() * 0.42).toFixed(2)})`;
     octx.fillRect(x, y, bw, bh);
     if (x + bw > w) {
       octx.fillRect(x - w, y, bw, bh);
     }
   }
 
-  for (let i = 0; i < 38; i += 1) {
+  for (let i = 0; i < 42; i += 1) {
     const cx = rand() * w;
     const cy = rand() * h;
-    const r = 24 + rand() * 58;
-    const g = octx.createRadialGradient(cx, cy, 2, cx, cy, r);
-    g.addColorStop(0, `rgba(2, 1, 4, ${(0.22 + rand() * 0.28).toFixed(2)})`);
-    g.addColorStop(1, 'rgba(2, 1, 4, 0)');
-    octx.fillStyle = g;
-    octx.beginPath();
-    octx.arc(cx, cy, r, 0, Math.PI * 2);
-    octx.fill();
+    const r = 28 + rand() * 68;
+    const alphaCenter = (0.28 + rand() * 0.34).toFixed(2);
+    for (const offsetX of [-w, 0, w]) {
+      const rx = cx + offsetX;
+      if (rx + r < 0 || rx - r > w) continue;
+      const g = octx.createRadialGradient(rx, cy, 2, rx, cy, r);
+      g.addColorStop(0, `rgba(2, 1, 4, ${alphaCenter})`);
+      g.addColorStop(1, 'rgba(2, 1, 4, 0)');
+      octx.fillStyle = g;
+      octx.beginPath();
+      octx.arc(rx, cy, r, 0, Math.PI * 2);
+      octx.fill();
+    }
   }
 
   return off;
+}
+
+/**
+ * Draws the animated, breathing Western Ghats & temple courtyard ridge across the horizon,
+ * flowing smoothly with traveling sine ripples and fading cleanly so the Act 3 Pink Moon shines through.
+ */
+function drawAnimatedHorizonHills(ctx, width, horizonY, sec, hillColor, mirrorAlpha, zoomOut) {
+  const ampScale = lerp(1.0, 0.42, zoomOut);
+  const steps = 72;
+
+  const ridgeOffset = (nx) => {
+    const distCenter = Math.abs(nx - 0.5) * 2;
+    const hillEnvelope =
+      12 + Math.sin(distCenter * Math.PI * 1.45) * 34 + Math.cos(nx * Math.PI * 5) * 14;
+    const waveMotion = Math.sin(nx * 10 - sec * 1.7) * 9 + Math.cos(nx * 16 + sec * 2.3) * 5;
+    return (hillEnvelope + waveMotion) * ampScale * (0.28 + 0.72 * Math.min(1, distCenter * 1.55));
+  };
+
+  ctx.save();
+  // Upper dark ridge silhouette overlapping horizon by 2px so subpixel seam never shows
+  ctx.beginPath();
+  ctx.moveTo(0, horizonY + 2);
+  for (let i = 0; i <= steps; i += 1) {
+    const nx = i / steps;
+    ctx.lineTo(nx * width, horizonY - ridgeOffset(nx));
+  }
+  ctx.lineTo(width, horizonY + 2);
+  ctx.closePath();
+  ctx.fillStyle = `rgba(${hillColor.join(',')}, 0.96)`;
+  ctx.fill();
+
+  // Soft mirrored reflection into the lake below (gentle in Act 3 so pink water stays vibrant)
+  if (mirrorAlpha > 0.02) {
+    const refGrad = ctx.createLinearGradient(0, horizonY, 0, horizonY + 88 * ampScale);
+    refGrad.addColorStop(0, `rgba(${hillColor.join(',')}, ${(0.86 * mirrorAlpha).toFixed(2)})`);
+    refGrad.addColorStop(1, `rgba(${hillColor.join(',')}, 0)`);
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    for (let i = 0; i <= steps; i += 1) {
+      const nx = i / steps;
+      const ripple = Math.sin(nx * 24 + sec * 3.1) * 4 * ampScale;
+      ctx.lineTo(nx * width, horizonY + ridgeOffset(nx) * 0.85 + ripple);
+    }
+    ctx.lineTo(width, horizonY);
+    ctx.closePath();
+    ctx.fillStyle = refGrad;
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 function buildAtmosphericMotes(count = 72) {
@@ -534,21 +590,21 @@ export function ToriiShrineIntroProvider({ children }) {
       const toPinkStorm = smoothstep(0.5, 0.6, p);
       const toMonoClimax = smoothstep(0.79, 0.86, p);
       const cameraZoomOut = smoothstep(0.8, 0.94, p);
-      const shrineScale = lerp(1.0, 0.3, cameraZoomOut);
+      const shrineScale = lerp(0.95, 0.34, cameraZoomOut);
       const act12Weight = 1 - toPinkStorm;
 
-      // 1. Saturated Website-Aligned Sky & Blossom Lake (Vermilion -> Deep Forest -> Blossom Pink -> Parchment)
-      const vermilionPulse = 0.5 + 0.5 * Math.sin(sec * 2.1);
-      const forestSurge = 0.5 + 0.5 * Math.sin(sec * 2.6 + 1.2);
+      // 1. Saturated 4-Act Palette Progression (Website Vermilion -> Emerald Forest -> Midnight + Pink Lake -> Silver Slate + Parchment)
+      const vermilionPulse = 0.5 + 0.5 * Math.sin(sec * 2.4);
+      const forestSurge = 0.5 + 0.5 * Math.sin(sec * 2.8 + 1.2);
       const liveAct1Vermilion = [
-        Math.min(255, Math.round(palette.act1Crimson[0] + vermilionPulse * 22)),
-        Math.round(palette.act1Crimson[1] + vermilionPulse * 12),
-        Math.round(palette.act1Crimson[2] + vermilionPulse * 8),
+        Math.min(255, Math.round(palette.act1Crimson[0] + vermilionPulse * 28)),
+        Math.round(palette.act1Crimson[1] + vermilionPulse * 14),
+        Math.round(palette.act1Crimson[2] + vermilionPulse * 10),
       ];
       const liveAct2Forest = [
         Math.round(palette.act2Sapphire[0] + forestSurge * 12),
-        Math.round(palette.act2Sapphire[1] + forestSurge * 22),
-        Math.round(palette.act2Sapphire[2] + forestSurge * 14),
+        Math.round(palette.act2Sapphire[1] + forestSurge * 26),
+        Math.round(palette.act2Sapphire[2] + forestSurge * 18),
       ];
 
       let skyColor = mixRgb(liveAct1Vermilion, liveAct2Forest, toBlue);
@@ -558,25 +614,26 @@ export function ToriiShrineIntroProvider({ children }) {
       ctx.fillStyle = `rgb(${skyColor.join(',')})`;
       ctx.fillRect(0, 0, width, horizonY + 1);
 
-      // Dynamic luminous aura billows drifting behind forest & temple walls (Acts 1 & 2)
+      // Dynamic luminous aura billows drifting noticeably across Vermilion & Forest walls (Acts 1 & 2)
       if (act12Weight > 0.02) {
-        const auroraColor = mixRgb([196, 118, 68], [113, 138, 93], toBlue);
-        const emberColor = mixRgb([241, 214, 148], [244, 200, 210], toBlue);
+        const auroraColor = mixRgb([238, 106, 68], [113, 186, 134], toBlue);
+        const emberColor = mixRgb([250, 214, 148], [244, 200, 210], toBlue);
 
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         for (let i = 0; i < smokePuffs.length; i += 1) {
           const puff = smokePuffs[i];
           const px =
-            ((puff.xBias + Math.sin(sec * 0.45 + puff.phase) * 0.08 + sec * puff.speedX + 2) % 1) *
+            ((puff.xBias + Math.sin(sec * 0.75 + puff.phase) * 0.14 + sec * puff.speedX * 1.9 + 4) %
+              1) *
             width;
-          const py = ((puff.yBias + sec * puff.speedY + 2) % 1) * height;
-          const pr = Math.max(width, height) * puff.radiusFactor;
-          const pulseScale = 0.85 + 0.25 * Math.sin(sec * 1.6 + puff.phase);
+          const py = ((puff.yBias + sec * puff.speedY * 2.2 + 4) % 1) * height;
+          const pr = Math.max(width, height) * puff.radiusFactor * 1.15;
+          const pulseScale = 0.85 + 0.28 * Math.sin(sec * 1.9 + puff.phase);
           const puffGrad = ctx.createRadialGradient(px, py, 4, px, py, pr * pulseScale);
           puffGrad.addColorStop(
             0,
-            `rgba(${auroraColor.join(',')}, ${(puff.intensity * act12Weight).toFixed(3)})`
+            `rgba(${auroraColor.join(',')}, ${(Math.min(0.45, puff.intensity * 1.6) * act12Weight).toFixed(3)})`
           );
           puffGrad.addColorStop(1, `rgba(${auroraColor.join(',')}, 0)`);
           ctx.fillStyle = puffGrad;
@@ -719,28 +776,28 @@ export function ToriiShrineIntroProvider({ children }) {
       const skyGrungeAlpha = 1 - smoothstep(0.55, 0.76, p);
       const lakeGrungeAlpha = 1 - smoothstep(0.46, 0.56, p);
       if (grungeTex && (skyGrungeAlpha > 0.01 || lakeGrungeAlpha > 0.01)) {
-        // Gentle filmic grain drift + generous bleed scale so edges never expose bare strips
-        const driftX = Math.sin(sec * 0.7) * 18;
-        const driftY = Math.cos(sec * 0.55) * 8;
-        const breathScale = 1.12 + Math.sin(sec * 0.85) * 0.03;
+        // Gentle filmic grain drift + bold visible flowing ink streaks across sky and water
+        const driftX = Math.sin(sec * 1.15) * 38;
+        const driftY = Math.cos(sec * 0.85) * 14;
+        const breathScale = 1.16 + Math.sin(sec * 1.1) * 0.04;
         const gxW = width * breathScale;
         const gxH = height * breathScale;
         const gxX = (width - gxW) * 0.5 + driftX;
         const gxY = (height - gxH) * 0.5 + driftY;
 
-        // Secondary tiled panning ink-scrape pass for clear horizontal motion
-        const streakPanSkyX = -((sec * 42) % width);
-        const streakPanLakeX = (sec * 56) % width;
+        // Crisp opposing horizontal wind/ink-wash flow (unmistakably active motion in background)
+        const streakPanSkyX = -((sec * 135) % width);
+        const streakPanLakeX = (sec * 110) % width;
 
         if (skyGrungeAlpha > 0.01) {
           ctx.save();
           ctx.beginPath();
           ctx.rect(0, 0, width, horizonY + 1);
           ctx.clip();
-          ctx.globalAlpha = skyGrungeAlpha * (0.82 + 0.08 * Math.sin(sec * 4.2));
+          ctx.globalAlpha = skyGrungeAlpha * (0.76 + 0.1 * Math.sin(sec * 4.5));
           ctx.drawImage(grungeTex, gxX, gxY, gxW, gxH);
           if (inkStreakTex) {
-            ctx.globalAlpha = skyGrungeAlpha * 0.65;
+            ctx.globalAlpha = skyGrungeAlpha * 0.92;
             ctx.drawImage(inkStreakTex, streakPanSkyX, 0, width, horizonY + 8);
             ctx.drawImage(inkStreakTex, streakPanSkyX + width, 0, width, horizonY + 8);
           }
@@ -751,11 +808,10 @@ export function ToriiShrineIntroProvider({ children }) {
           ctx.beginPath();
           ctx.rect(0, horizonY, width, height - horizonY);
           ctx.clip();
-          ctx.globalAlpha = lakeGrungeAlpha * (0.82 + 0.08 * Math.cos(sec * 3.8));
-          // Mirrored ripple shimmer shift along Y in water half
-          ctx.drawImage(grungeTex, gxX - driftX * 1.4, gxY + Math.sin(sec * 2.1) * 5, gxW, gxH);
+          ctx.globalAlpha = lakeGrungeAlpha * (0.76 + 0.1 * Math.cos(sec * 4.1));
+          ctx.drawImage(grungeTex, gxX - driftX * 1.35, gxY + Math.sin(sec * 2.5) * 8, gxW, gxH);
           if (inkStreakTex) {
-            ctx.globalAlpha = lakeGrungeAlpha * 0.58;
+            ctx.globalAlpha = lakeGrungeAlpha * 0.88;
             ctx.drawImage(inkStreakTex, streakPanLakeX - width, horizonY, width, height - horizonY);
             ctx.drawImage(inkStreakTex, streakPanLakeX, horizonY, width, height - horizonY);
           }
@@ -766,13 +822,27 @@ export function ToriiShrineIntroProvider({ children }) {
         const corridorAlpha = Math.max(skyGrungeAlpha, lakeGrungeAlpha);
         const centerCorridor = ctx.createLinearGradient(cx - width * 0.36, 0, cx + width * 0.36, 0);
         centerCorridor.addColorStop(0, 'rgba(20, 35, 27, 0)');
-        centerCorridor.addColorStop(0.32, `rgba(20, 35, 27, ${(0.42 * corridorAlpha).toFixed(2)})`);
-        centerCorridor.addColorStop(0.5, `rgba(16, 28, 22, ${(0.56 * corridorAlpha).toFixed(2)})`);
-        centerCorridor.addColorStop(0.68, `rgba(20, 35, 27, ${(0.42 * corridorAlpha).toFixed(2)})`);
+        centerCorridor.addColorStop(0.32, `rgba(20, 24, 21, ${(0.36 * corridorAlpha).toFixed(2)})`);
+        centerCorridor.addColorStop(0.5, `rgba(14, 18, 15, ${(0.48 * corridorAlpha).toFixed(2)})`);
+        centerCorridor.addColorStop(0.68, `rgba(20, 24, 21, ${(0.36 * corridorAlpha).toFixed(2)})`);
         centerCorridor.addColorStop(1, 'rgba(20, 35, 27, 0)');
         ctx.fillStyle = centerCorridor;
         ctx.fillRect(0, 0, width, height);
       }
+
+      // 2.5 Animated Undulating Horizon Ridge Behind Pink Moon & Temple
+      const hillColor = mixRgb([28, 12, 10], [16, 30, 22], toBlue);
+      const finalHillColor = mixRgb(hillColor, [42, 46, 43], toMonoClimax);
+      const hillMirrorAlpha = (1 - toPinkStorm * 0.65) * (1 - smoothstep(0.9, 0.96, p));
+      drawAnimatedHorizonHills(
+        ctx,
+        width,
+        horizonY,
+        sec,
+        finalHillColor,
+        hillMirrorAlpha,
+        cameraZoomOut
+      );
 
       // Dark Forest top corner arches framing Act 3 sky
       if (toPinkStorm > 0.15 && toMonoClimax < 0.95) {
@@ -804,6 +874,10 @@ export function ToriiShrineIntroProvider({ children }) {
       if (moonVisible > 0.01) {
         ctx.save();
         if (moonSharpness > 0.2) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, width, horizonY + 1);
+          ctx.clip();
           ctx.globalAlpha = moonVisible * moonSharpness;
           const discGrad = ctx.createRadialGradient(
             cx,
@@ -820,6 +894,7 @@ export function ToriiShrineIntroProvider({ children }) {
           ctx.beginPath();
           ctx.arc(cx, moonCenterY, moonRadius, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
         }
         if (moonSharpness < 0.95) {
           const eclipsePulse = 1 + 0.14 * Math.sin(sec * 2.2);
@@ -939,7 +1014,8 @@ export function ToriiShrineIntroProvider({ children }) {
         horizonSvgRef.current.style.opacity = String(fadeOut);
       }
       if (shrineStageRef.current) {
-        shrineStageRef.current.style.transform = `scale3d(${shrineScale.toFixed(4)}, ${shrineScale.toFixed(4)}, 1)`;
+        const yAdjustVh = lerp(2.5, 0, cameraZoomOut);
+        shrineStageRef.current.style.transform = `translate3d(0, ${yAdjustVh.toFixed(2)}vh, 0) scale3d(${shrineScale.toFixed(4)}, ${shrineScale.toFixed(4)}, 1)`;
         shrineStageRef.current.style.opacity = String(fadeOut);
       }
       if (gridOverlayRef.current) {
@@ -1066,7 +1142,7 @@ export function ToriiShrineIntroProvider({ children }) {
               <MonumentalToriiTemple gridRef={gridOverlayRef} actNumber={actNumber} />
 
               <div
-                className="absolute top-[37%] h-[42vh] max-h-[395px] min-h-[210px] w-auto"
+                className="absolute top-[36%] h-[42vh] max-h-[395px] min-h-[210px] w-auto"
                 style={{
                   animation: reducedMotion
                     ? undefined
