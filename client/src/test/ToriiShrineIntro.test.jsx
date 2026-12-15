@@ -53,12 +53,16 @@ describe('ToriiShrineIntro cinematic preloader & click replay', () => {
     expect(screen.getByText(/本日はようこそ私のサイトへ/)).toBeInTheDocument();
     expect(screen.getByText(/תודה שהצטרפתם היום/)).toBeInTheDocument();
     expect(screen.getByText('光の女神となる')).toBeInTheDocument();
+    expect(screen.getByText('LOADING')).toBeInTheDocument();
+    expect(screen.getByText('cmdr. PradeepKumar welcomes you')).toBeInTheDocument();
+    expect(screen.getByAltText('Commander crest emblem')).toBeInTheDocument();
+    expect(screen.getByTestId('intro-finale-word')).toBeInTheDocument();
 
     // Clicking the Torii stage triggers interactive wave / sound state without throwing
     fireEvent.click(dialog, { clientX: 320, clientY: 240 });
 
-    // Skip button dissolves overlay smoothly and persists session flag
-    fireEvent.click(screen.getByRole('button', { name: 'Skip shrine intro' }));
+    // Close helper dissolves overlay smoothly and persists session flag
+    fireEvent.click(screen.getByRole('button', { name: 'Close Shrine Intro' }));
     act(() => {
       vi.advanceTimersByTime(500);
     });

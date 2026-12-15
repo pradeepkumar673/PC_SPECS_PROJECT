@@ -5,15 +5,18 @@ import { createContext, useContext } from 'react';
  * Modify text copy, act colors, or duration here to customize the intro anytime.
  */
 export const SHRINE_INTRO_CONFIG = {
-  durationMs: 13200,
+  durationMs: 15200,
   text: {
     leftScroll: 'இன்று இணைந்ததற்கு நன்றி என் இணையதளத்திற்கு வரவேற்கிறேன் படைப்புகளை ஆராய்ந்து தொடர்பு கொள்ளுங்கள்',
     leftRussianScroll: 'Спасибо за визит добро пожаловать на сайт смотрите работы и пишите',
     rightJapaneseScroll: '本日はようこそ私のサイトへ ぜひ最新作を見てつながりましょう',
     rightHebrewScroll: 'תודה שהצטרפתם היום ברוכים הבאים לאתר שלי חקרו את יצירותיי וצרו קשר',
     climaxTitle: '光の女神となる',
-    loadingPrefix: 'Loading World',
-    readyPrefix: 'Awakening Codex',
+    loadingPrefix: 'LOADING',
+    welcomeSubtitle: 'cmdr. PradeepKumar welcomes you',
+    finaleEnglish: 'WELCOME',
+    finaleJapanese: 'ようこそ',
+    finaleTamil: 'வணக்கம்',
   },
   palette: {
     act1Crimson: [169, 64, 44], // Vivid Website Vermilion (#A94C36) crimson stage

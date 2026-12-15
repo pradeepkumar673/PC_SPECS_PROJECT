@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Sparkles } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
+import commanderCrestLogo from '../../assets/commander-crest-logo.png';
 import { SHRINE_INTRO_CONFIG, ToriiIntroContext } from './toriiIntroContext.js';
 import {
   MirroredHorizonCurves,
@@ -754,8 +754,11 @@ export function ToriiShrineIntroProvider({ children }) {
   const rightJapaneseTextRef = useRef(null);
   const rightHebrewTextRef = useRef(null);
   const climaxTextRef = useRef(null);
-  const progressBarRef = useRef(null);
-  const progressLabelRef = useRef(null);
+  const bottomLoadingRef = useRef(null);
+  const finaleWrapRef = useRef(null);
+  const finaleWordRef = useRef(null);
+  const finaleGlitchARef = useRef(null);
+  const finaleGlitchBRef = useRef(null);
   const appLoadedRef = useRef(appLoaded);
 
   useEffect(() => {
@@ -875,7 +878,7 @@ export function ToriiShrineIntroProvider({ children }) {
       return undefined;
     }
 
-    const { palette, text, durationMs } = SHRINE_INTRO_CONFIG;
+    const { palette, durationMs } = SHRINE_INTRO_CONFIG;
     const grungeTex = buildOrganicGrungeTexture();
     const inkStreakTex = buildInkStreakTexture();
     const emberMotes = buildAtmosphericMotes(72);
@@ -924,14 +927,19 @@ export function ToriiShrineIntroProvider({ children }) {
     }
     window.addEventListener('resize', syncSize);
 
+    const FINALE_START = 13200 / durationMs; // Exact 2.0s white-screen crest & glitch finale at end
+    const GLITCH_1_SAMPLES = ['WΞL#O░E', '▓E░COよ', 'よ▓ｺE░'];
+    const GLITCH_2_SAMPLES = ['よ#ｺ░そ', '▓うணக்#', 'வ░க்#ம்'];
+
     const drawFrame = (now) => {
       const elapsed = now - stateRef.current.startTime + stateRef.current.boostOffsetMs;
-      let p = elapsed / durationMs;
+      let globalP = elapsed / durationMs;
 
-      if (!appLoadedRef.current && p > 0.78) {
-        p = 0.78 + Math.sin(now * 0.003) * 0.008;
+      if (!appLoadedRef.current && globalP > 0.78 * FINALE_START) {
+        globalP = 0.78 * FINALE_START + Math.sin(now * 0.003) * 0.008;
       }
-      p = clamp01(p);
+      globalP = clamp01(globalP);
+      const p = clamp01(globalP / FINALE_START);
 
       const nextAct = p < 0.28 ? 1 : p < 0.56 ? 2 : p < 0.8 ? 3 : 4;
       if (nextAct !== stateRef.current.lastAct) {
@@ -1339,15 +1347,22 @@ export function ToriiShrineIntroProvider({ children }) {
       // 8. Click Ripples
       drawClickRipples(ctx, stateRef, now);
 
-      // 9. Warm Ivory Flash Exit (0.89 -> 1.00)
+      // 9. Warm Ivory Flash Exit -> Crisp White Finale Screen (0.89 -> 1.00 of shrine phase)
       const whiteFlash = smoothstep(0.89, 0.965, p);
       if (whiteFlash > 0.01) {
-        ctx.fillStyle = `rgba(250, 246, 236, ${whiteFlash.toFixed(3)})`;
+        const toPureWhite = smoothstep(0.955, 1.0, p);
+        const rC = Math.round(lerp(250, 255, toPureWhite));
+        const gC = Math.round(lerp(246, 255, toPureWhite));
+        const bC = Math.round(lerp(236, 255, toPureWhite));
+        ctx.fillStyle = `rgba(${rC}, ${gC}, ${bC}, ${whiteFlash.toFixed(3)})`;
         ctx.fillRect(0, 0, width, height);
       }
 
       // 10. Direct GPU Transform Updates matching e:\Downloads\intro.mp4 scroll cadence
       const fadeOut = 1 - smoothstep(0.89, 0.955, p);
+      if (bottomLoadingRef.current) {
+        bottomLoadingRef.current.style.opacity = String(fadeOut);
+      }
       if (horizonSvgRef.current) {
         const waveBreath = act12Weight > 0.05 ? Math.sin(sec * 2.1) * 0.06 * act12Weight : 0;
         const horizonScaleY = lerp(1, 0.56, cameraZoomOut) + waveBreath;
@@ -1409,15 +1424,68 @@ export function ToriiShrineIntroProvider({ children }) {
         climaxTextRef.current.style.opacity = String(op);
       }
 
-      if (progressBarRef.current) {
-        progressBarRef.current.style.width = `${Math.round(p * 100)}%`;
-      }
-      if (progressLabelRef.current) {
-        const prefix = appLoadedRef.current ? text.readyPrefix : text.loadingPrefix;
-        progressLabelRef.current.textContent = `${prefix} · ${Math.round(p * 100)}%`;
+      // 11. Exact 2.0-second White Screen Crest Logo & Glitching WELCOME -> ようこそ -> வணக்கம் Finale
+      if (finaleWrapRef.current && finaleWordRef.current) {
+        if (globalP < FINALE_START - 0.005) {
+          finaleWrapRef.current.style.opacity = '0';
+          finaleWrapRef.current.style.transform = 'translate3d(0, 0, 0) scale(0.96)';
+        } else {
+          const ft = clamp01((globalP - FINALE_START) / Math.max(0.01, 1 - FINALE_START));
+          const inOp = smoothstep(0.0, 0.1, ft);
+          const fScale = lerp(0.96, 1.0, smoothstep(0, 0.2, ft));
+          finaleWrapRef.current.style.opacity = String(inOp);
+          finaleWrapRef.current.style.transform = `translate3d(0, 0, 0) scale(${fScale.toFixed(3)})`;
+
+          const { finaleEnglish, finaleJapanese, finaleTamil } = SHRINE_INTRO_CONFIG.text;
+          let displayText = finaleEnglish;
+          let glitchStrength = 0;
+
+          if (ft < 0.27) {
+            displayText = finaleEnglish;
+          } else if (ft < 0.36) {
+            // Glitch 1: WELCOME -> ようこそ
+            const step = Math.floor(((ft - 0.27) / 0.09) * 5) % GLITCH_1_SAMPLES.length;
+            displayText = GLITCH_1_SAMPLES[step];
+            glitchStrength = 1;
+          } else if (ft < 0.62) {
+            displayText = finaleJapanese;
+          } else if (ft < 0.71) {
+            // Glitch 2: ようこそ -> வணக்கம்
+            const step = Math.floor(((ft - 0.62) / 0.09) * 5) % GLITCH_2_SAMPLES.length;
+            displayText = GLITCH_2_SAMPLES[step];
+            glitchStrength = 1;
+          } else {
+            displayText = finaleTamil;
+          }
+
+          if (finaleWordRef.current.textContent !== displayText) {
+            finaleWordRef.current.textContent = displayText;
+          }
+
+          if (finaleGlitchARef.current && finaleGlitchBRef.current) {
+            if (glitchStrength > 0) {
+              const jitterPhase = Math.floor(now / 36);
+              const jxA = ((jitterPhase * 7) % 11) - 5;
+              const jyA = ((jitterPhase * 3) % 5) - 2;
+              const jxB = -jxA + (((jitterPhase * 5) % 7) - 3);
+              const skew = jitterPhase % 2 === 0 ? 10 : -8;
+              finaleGlitchARef.current.textContent = displayText;
+              finaleGlitchBRef.current.textContent = displayText;
+              finaleGlitchARef.current.style.opacity = '0.9';
+              finaleGlitchBRef.current.style.opacity = '0.9';
+              finaleGlitchARef.current.style.transform = `translate3d(${jxA}px, ${jyA}px, 0) skewX(${skew}deg)`;
+              finaleGlitchBRef.current.style.transform = `translate3d(${jxB}px, ${-jyA}px, 0) skewX(${-skew}deg)`;
+              finaleWordRef.current.style.transform = `translate3d(${jxA * 0.4}px, 0, 0) skewX(${skew * 0.5}deg)`;
+            } else {
+              finaleGlitchARef.current.style.opacity = '0';
+              finaleGlitchBRef.current.style.opacity = '0';
+              finaleWordRef.current.style.transform = 'translate3d(0, 0, 0) skewX(0deg)';
+            }
+          }
+        }
       }
 
-      if (p >= 1 && appLoadedRef.current && !stateRef.current.dismissed) {
+      if (globalP >= 1 && appLoadedRef.current && !stateRef.current.dismissed) {
         dismissIntro();
         return;
       }
@@ -1445,11 +1513,18 @@ export function ToriiShrineIntroProvider({ children }) {
       });
 
       const { durationMs } = SHRINE_INTRO_CONFIG;
+      const finaleStart = 13200 / durationMs;
       const currentElapsed = now - stateRef.current.startTime + stateRef.current.boostOffsetMs;
-      const currentP = clamp01(currentElapsed / durationMs);
-      if (currentP < 0.82) {
-        const targetProgress = currentP < 0.56 ? 0.58 : 0.82;
-        const neededElapsed = targetProgress * durationMs;
+      const currentGlobalP = clamp01(currentElapsed / durationMs);
+      const currentShrineP = clamp01(currentGlobalP / finaleStart);
+      if (currentShrineP < 0.82) {
+        const targetGlobal = (currentShrineP < 0.56 ? 0.58 : 0.82) * finaleStart;
+        const neededElapsed = targetGlobal * durationMs;
+        if (neededElapsed > currentElapsed) {
+          stateRef.current.boostOffsetMs += neededElapsed - currentElapsed;
+        }
+      } else if (currentGlobalP < finaleStart) {
+        const neededElapsed = finaleStart * durationMs;
         if (neededElapsed > currentElapsed) {
           stateRef.current.boostOffsetMs += neededElapsed - currentElapsed;
         }
@@ -1605,39 +1680,65 @@ export function ToriiShrineIntroProvider({ children }) {
             </div>
           </div>
 
-          {/* Sleek Subtle Loading Pill at Bottom Edge */}
-          <div className="pointer-events-none fixed inset-x-0 bottom-3 z-[8] flex flex-col items-center gap-1.5 px-4 sm:bottom-5">
-            <div className="pointer-events-auto flex flex-col items-center gap-1.5 rounded-2xl border border-[#AA8950]/45 bg-[#14231B]/90 px-3.5 py-1.5 backdrop-blur-md shadow-xl">
-              <div className="w-52 overflow-hidden rounded-full border border-[#AA8950]/35 bg-[#203B2B]/80 p-0.5 sm:w-60">
-                <div
-                  ref={progressBarRef}
-                  className="h-1 rounded-full bg-gradient-to-r from-[#A94C36] via-[#AA8950] to-[#E9A6B7]"
-                  style={{ width: '0%' }}
-                />
-              </div>
+          {/* Clean Centered LOADING & cmdr. PradeepKumar welcomes you Banner */}
+          <div
+            ref={bottomLoadingRef}
+            className="pointer-events-none fixed inset-x-0 bottom-5 z-[8] flex flex-col items-center justify-center px-4 text-center sm:bottom-8"
+          >
+            <span
+              className="font-mono text-sm font-bold tracking-[0.42em] text-white uppercase sm:text-base"
+              style={{
+                textShadow:
+                  '0 0 12px rgba(255, 255, 255, 0.45), 0 1px 6px rgba(20, 35, 27, 0.92), 0 2px 14px rgba(0, 0, 0, 0.85)',
+              }}
+            >
+              {text.loadingPrefix}
+            </span>
+            <span
+              className="font-display mt-1 text-sm font-semibold tracking-[0.06em] text-[#FAF6EC] sm:text-base md:text-lg"
+              style={{
+                textShadow: '0 1px 6px rgba(20, 35, 27, 0.95), 0 2px 12px rgba(0, 0, 0, 0.88)',
+              }}
+            >
+              {text.welcomeSubtitle}
+            </span>
+          </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] font-medium tracking-[0.16em] text-[#FAF6EC] uppercase">
-                <span className="inline-flex items-center gap-1.5 font-mono">
-                  <Sparkles className="h-3 w-3 text-[#AA8950]" aria-hidden="true" />
-                  <span ref={progressLabelRef}>
-                    {appLoaded ? `${text.readyPrefix} · 0%` : `${text.loadingPrefix} · 0%`}
-                  </span>
-                </span>
-
-                <span className="text-white/35">•</span>
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    dismissIntro();
-                  }}
-                  aria-label="Skip shrine intro"
-                  className="rounded border border-[#F4C8D2]/50 bg-[#14231B]/90 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#F4C8D2] transition hover:border-[#F4C8D2] hover:bg-[#F4C8D2] hover:text-[#14231B]"
-                >
-                  Skip Intro →
-                </button>
-              </div>
+          {/* White-Screen 2s Crest Logo + Glitching WELCOME -> Japanese -> Tamil Finale */}
+          <div
+            ref={finaleWrapRef}
+            data-testid="intro-finale-screen"
+            className="pointer-events-none fixed inset-0 z-[12] flex flex-col items-center justify-center px-6 text-center will-change-transform"
+            style={{
+              opacity: reducedMotion ? 1 : 0,
+              transform: 'translate3d(0, 0, 0) scale(0.96)',
+            }}
+          >
+            <img
+              src={commanderCrestLogo}
+              alt="Commander crest emblem"
+              className="h-28 w-auto mix-blend-multiply select-none sm:h-36 md:h-44"
+            />
+            <div className="relative mt-5 inline-flex items-center justify-center">
+              <span
+                ref={finaleGlitchARef}
+                aria-hidden="true"
+                className="font-display pointer-events-none absolute text-2xl font-black tracking-[0.28em] text-[#A94C36] select-none sm:text-4xl"
+                style={{ opacity: 0, clipPath: 'inset(12% 0 42% 0)' }}
+              />
+              <span
+                ref={finaleGlitchBRef}
+                aria-hidden="true"
+                className="font-display pointer-events-none absolute text-2xl font-black tracking-[0.28em] text-[#294C36] select-none sm:text-4xl"
+                style={{ opacity: 0, clipPath: 'inset(48% 0 10% 0)' }}
+              />
+              <span
+                ref={finaleWordRef}
+                data-testid="intro-finale-word"
+                className="font-display relative text-2xl font-black tracking-[0.28em] text-[#14231B] sm:text-4xl"
+              >
+                {reducedMotion ? text.finaleTamil : text.finaleEnglish}
+              </span>
             </div>
           </div>
 
@@ -1647,7 +1748,7 @@ export function ToriiShrineIntroProvider({ children }) {
                 transform: translateY(0px) scale(1);
               }
               50% {
-                transform: translateY(-7px) scale(1.012);
+                transform: translateY(-1.5px) scale(1.006);
               }
             }
           `}</style>

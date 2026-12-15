@@ -17,16 +17,20 @@ test.describe('Torii Shrine Loading Intro & Interactive Optical Reveal', () => {
     await expect(page.getByText(/本日はようこそ私のサイトへ/)).toBeAttached();
     await expect(page.getByText(/תודה שהצטרפתם היום/)).toBeAttached();
     await expect(page.getByText('光の女神となる')).toBeAttached();
+    await expect(page.getByText('LOADING', { exact: true })).toBeVisible();
+    await expect(page.getByText('cmdr. PradeepKumar welcomes you')).toBeVisible();
 
     const overflowDuringIntro = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
     );
     expect(overflowDuringIntro).toBe(false);
 
-    // Click stage to awaken shrine sound + surge smoothly into the light-blast climax -> main site
+    // Click stage to surge to Act 4 / 2s white-screen crest & glitch finale, then auto-complete cleanly
     await intro.click({ position: { x: 200, y: 200 } });
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(250);
     await intro.click({ position: { x: 220, y: 220 } });
+    await page.waitForTimeout(250);
+    await intro.click({ position: { x: 240, y: 240 } });
 
     await expect(intro).toBeHidden({ timeout: 8000 });
     await expect(
@@ -38,7 +42,7 @@ test.describe('Torii Shrine Loading Intro & Interactive Optical Reveal', () => {
     if (width >= 768) {
       await page.getByRole('button', { name: 'Replay Torii shrine intro' }).click();
       await expect(intro).toBeVisible();
-      await page.getByRole('button', { name: 'Skip shrine intro' }).click();
+      await page.keyboard.press('Escape');
       await expect(intro).toBeHidden({ timeout: 5000 });
     }
 

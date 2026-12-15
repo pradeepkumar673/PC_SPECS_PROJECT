@@ -401,10 +401,10 @@ export function MonumentalToriiTemple({ gridRef, actNumber = 1 }) {
 }
 
 /**
- * Graceful Traditional Tamil Woman inside the Dravidian Rajagopuram Sanctum:
+ * Graceful Traditional Tamil Woman seated on a mossy Dravidian temple boulder:
  * Dressed in a rich Maroon Kanchipuram Pattu Saree with woven Antique-Gold Zari borders,
  * glossy dark hair braided and adorned with a lush white Mallipoo (jasmine) garland,
- * delicate gold Jimikki earrings, bangles, red pottu, and glowing Pullanguzhal flute.
+ * delicate gold Jimikki earrings, bangles, red pottu, and playing a luminous Saraswati Veena.
  */
 export function ShrineMaidenHero() {
   return (
@@ -414,11 +414,23 @@ export function ShrineMaidenHero() {
       aria-hidden="true"
     >
       <defs>
-        <radialGradient id="maidenHalo" cx="50%" cy="46%" r="52%">
+        <radialGradient id="maidenHalo" cx="50%" cy="46%" r="54%">
           <stop offset="0%" stopColor="#FAF6EC" stopOpacity="0.46" />
           <stop offset="48%" stopColor="#AA8950" stopOpacity="0.22" />
           <stop offset="100%" stopColor="#7C1D24" stopOpacity="0" />
         </radialGradient>
+
+        {/* Natural Mossy Dravidian Granite Boulder Gradients */}
+        <linearGradient id="templeStoneMain" x1="0.2" y1="0" x2="0.85" y2="1">
+          <stop offset="0%" stopColor="#4F5E53" />
+          <stop offset="45%" stopColor="#2F3B33" />
+          <stop offset="100%" stopColor="#16201A" />
+        </linearGradient>
+        <linearGradient id="templeStoneTop" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#748477" />
+          <stop offset="55%" stopColor="#48574C" />
+          <stop offset="100%" stopColor="#28342C" />
+        </linearGradient>
 
         {/* Rich Maroon Kanchipuram Pattu Silk Gradients */}
         <linearGradient id="pattuMaroonBody" x1="0.1" y1="0" x2="0.9" y2="1">
@@ -440,199 +452,225 @@ export function ShrineMaidenHero() {
           <stop offset="100%" stopColor="#987032" />
         </linearGradient>
 
+        {/* Carved Polished Jackfruit/Rosewood Saraswati Veena Wood */}
+        <linearGradient id="veenaRosewood" x1="0.1" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stopColor="#B85C32" />
+          <stop offset="45%" stopColor="#7D2D1B" />
+          <stop offset="100%" stopColor="#3F120A" />
+        </linearGradient>
+        <radialGradient id="veenaKudamBowl" cx="38%" cy="32%" r="65%">
+          <stop offset="0%" stopColor="#D68652" />
+          <stop offset="45%" stopColor="#8E361E" />
+          <stop offset="85%" stopColor="#4B160C" />
+          <stop offset="100%" stopColor="#2E0B06" />
+        </radialGradient>
+
         {/* Warm South-Indian Wheatish Skin */}
         <linearGradient id="tamilSkinTone" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#EDC3A6" />
           <stop offset="100%" stopColor="#D6A182" />
         </linearGradient>
 
-        {/* Glowing Bamboo/Gold Pullanguzhal Flute */}
-        <linearGradient id="fluteJadeBeam" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#AA8950" />
-          <stop offset="48%" stopColor="#FAF6EC" />
-          <stop offset="100%" stopColor="#E5C37A" />
-        </linearGradient>
-        <filter id="fluteCyanBloom" x="-45%" y="-90%" width="190%" height="280%">
-          <feDropShadow dx="0" dy="0" stdDeviation="6.5" floodColor="#E5D7B9" floodOpacity="0.96" />
-          <feDropShadow dx="0" dy="0" stdDeviation="16" floodColor="#AA8950" floodOpacity="0.82" />
+        {/* Subtle Luminous Gold Bloom Along Veena Strings */}
+        <filter id="veenaStringsGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#FAF6EC" floodOpacity="0.9" />
+          <feDropShadow dx="0" dy="0" stdDeviation="11" floodColor="#AA8950" floodOpacity="0.72" />
         </filter>
       </defs>
 
-      <ellipse cx="182" cy="196" rx="130" ry="148" fill="url(#maidenHalo)" />
+      <ellipse cx="182" cy="212" rx="142" ry="152" fill="url(#maidenHalo)" />
 
-      {/* Long Glossy Black Traditional Jadai Braid & Soft Loose Locks Trailing Left Behind Waist */}
+      {/* Grounded Sculpted Mossy Stone Pedestal / Boulder */}
+      <g>
+        {/* Ground shadow pool under boulder */}
+        <ellipse cx="182" cy="390" rx="134" ry="18" fill="#0B130E" opacity="0.58" />
+
+        {/* Left & Right Flanking Stone Slabs */}
+        <path
+          d="M52,374 C44,348 64,316 96,306 L132,300 L140,382 C104,386 70,384 52,374 Z"
+          fill="#222D26"
+        />
+        <path
+          d="M312,374 C318,348 298,314 268,302 L228,298 L220,382 C256,386 294,384 312,374 Z"
+          fill="#1D2720"
+        />
+
+        {/* Main Carved Natural Granite Rock Mass */}
+        <path
+          d="M72,376 C66,342 84,302 126,288 C162,276 208,276 246,288 C284,300 302,338 292,376 C250,392 114,392 72,376 Z"
+          fill="url(#templeStoneMain)"
+        />
+        {/* Sunlit Top Flat Sitting Ledge of Stone */}
+        <path
+          d="M86,320 C98,292 138,278 184,278 C230,278 268,292 278,318 C242,332 122,332 86,320 Z"
+          fill="url(#templeStoneTop)"
+        />
+        {/* Crisp Chiselled Granite Facets, Rim Light & Natural Cracks */}
+        <path
+          d="M94,312 Q142,286 184,284 Q230,284 270,310"
+          stroke="#A6B8AA"
+          strokeWidth="1.6"
+          fill="none"
+          opacity="0.6"
+        />
+        <path
+          d="M110,334 L128,358 L120,378 M236,330 L248,356 L242,378 M172,340 L182,368"
+          stroke="#101813"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.65"
+        />
+        {/* Subtle Forest Moss Tufts Nestling in Stone Crevices */}
+        <path
+          d="M78,344 Q92,332 108,344 Q96,352 78,344 Z M254,340 Q268,328 286,342 Q272,350 254,340 Z"
+          fill="#718A5D"
+          opacity="0.58"
+        />
+      </g>
+
+      {/* Long Glossy Raven Braided Hair & Soft Locks Draped Behind Left Shoulder onto Stone */}
       <path
-        d="M174,56 C148,68 134,104 124,148 C114,182 96,214 78,236 C104,228 124,208 136,180 C130,214 114,244 96,266 C122,256 142,226 154,190 L194,166 C206,128 202,72 182,56 Z"
+        d="M170,86 C144,98 130,136 120,180 C110,218 96,258 84,286 C108,278 126,252 138,218 C134,252 122,284 108,308 C130,296 146,264 156,226 L192,204 C202,162 198,104 178,86 Z"
         fill="#120E14"
       />
 
-      {/* Graceful Bare Ankles & Feet Peeking Lightly Beneath Pattu Saree Hem */}
+      {/* Seated Graceful Cross-Legged Maroon Kanchipuram Pattu Saree Silhouette */}
       <path
-        d="M168,342 C165,358 164,370 162,378 C168,380 174,376 176,364 L178,342 Z"
+        d="M144,218 C118,242 98,274 104,306 C132,324 234,324 264,304 C266,274 244,242 214,218 Z"
+        fill="url(#pattuMaroonBody)"
+      />
+      {/* Draped Knee Folds & Classic Vertical Kosuvam Pleats */}
+      <path
+        d="M110,294 C144,274 184,272 222,292 M148,248 Q174,268 170,316 M188,244 Q194,274 196,316"
+        stroke="#3E080E"
+        strokeWidth="1.8"
+        fill="none"
+        opacity="0.72"
+      />
+      {/* Sweeping Lower Gold Zari Saree Border Resting Gracefully Over Front Stone Edge */}
+      <path
+        d="M104,296 C142,314 224,314 262,294 L264,310 C226,328 140,328 106,310 Z"
+        fill="url(#zariGoldWeave)"
+      />
+      <path d="M106,304 C142,321 224,321 262,302" stroke="#731620" strokeWidth="2" fill="none" />
+
+      {/* One Delicate Bare Foot & Silver Kolusu Resting Gently Along Lower Fold */}
+      <path
+        d="M132,309 C126,316 122,324 128,328 C136,330 144,324 148,314 Z"
         fill="url(#tamilSkinTone)"
       />
       <path
-        d="M188,344 C189,360 190,372 194,380 C188,382 182,378 181,366 L180,344 Z"
-        fill="url(#tamilSkinTone)"
-      />
-      {/* Delicate Silver Kolusu (Anklet) Hints */}
-      <path
-        d="M163,368 Q170,371 176,368 M182,370 Q188,373 193,370"
+        d="M130,318 Q138,321 144,317"
         stroke="#FAF6EC"
         strokeWidth="1.2"
         fill="none"
-        opacity="0.75"
+        opacity="0.82"
       />
 
-      {/* Flowing Full-Length Maroon Kanchipuram Pattu Saree Skirt & Vertical Kosuvam Pleats */}
+      {/* Fitted Deep Maroon Pattu Silk Blouse & Zari Sleeve Trim */}
       <path
-        d="M158,176 C142,222 138,284 140,350 C166,360 202,360 226,348 C228,284 220,224 202,174 Z"
-        fill="url(#pattuMaroonBody)"
-      />
-      {/* Crisp Vertical Saree Pleat Shadows */}
-      {[156, 168, 180, 192, 204].map((px) => (
-        <path
-          key={px}
-          d={`M${px},186 Q${px - 2},270 ${px - 3},352`}
-          stroke="#3E080E"
-          strokeWidth="1.4"
-          fill="none"
-          opacity="0.72"
-        />
-      ))}
-
-      {/* Broad Authentic Woven Antique-Gold Zari Saree Border Along Lower Hem */}
-      <path
-        d="M140,322 C166,332 202,332 226,320 L226,348 C202,360 166,360 140,350 Z"
-        fill="url(#zariGoldWeave)"
-      />
-      {/* Delicate Crimson-Maroon Woven Temple Stripe Inside Zari Skirt Hem */}
-      <path d="M140,334 C166,344 202,344 226,332" stroke="#731620" strokeWidth="2.2" fill="none" />
-      <path d="M140,342 C166,352 202,352 226,340" stroke="#4A0B12" strokeWidth="1.2" fill="none" />
-
-      {/* Fitted Deep Maroon Pattu Silk Blouse & Gold Zari Sleeve Trim */}
-      <path
-        d="M160,114 C146,120 138,136 138,158 L154,166 L204,166 C206,144 202,122 188,114 C178,111 168,111 160,114 Z"
+        d="M156,144 C142,152 134,170 134,194 L152,208 L206,208 C208,184 204,154 188,144 C178,140 166,140 156,144 Z"
         fill="#66111B"
       />
       <path
-        d="M138,148 Q148,154 156,149"
+        d="M134,182 Q146,188 156,183"
         stroke="url(#zariGoldWeave)"
         strokeWidth="3.2"
         fill="none"
       />
 
-      {/* Sweeping Maroon Pattu Pallu (Mundhanai) Billowing Gracefully Right in Breeze */}
+      {/* Draped Maroon Pattu Pallu (Mundhanai) Flowing Over Left Shoulder Across Seated Waist */}
       <path
-        d="M160,115 C146,136 144,164 158,194 C182,232 218,274 260,308 C280,276 294,234 300,192 C272,172 246,148 220,120 C202,110 180,108 160,115 Z"
+        d="M158,144 C146,168 148,198 164,226 C188,262 224,292 268,314 C282,286 290,254 290,224 C266,202 240,178 216,152 C198,142 178,140 158,144 Z"
         fill="url(#pattuPalluSilk)"
       />
-      {/* Soft Silk Drape Shadow & Diagonal Fold Lines */}
       <path
-        d="M164,132 C192,164 226,204 268,248 M158,160 C186,198 220,238 258,278"
+        d="M162,160 C190,192 224,228 264,264 M156,190 C184,224 218,258 256,292"
         stroke="#420910"
         strokeWidth="1.3"
         fill="none"
         opacity="0.65"
       />
+      {/* Gold Zari Framing Pallu */}
+      <path
+        d="M160,144 C188,158 240,188 288,224 L284,236 C236,202 188,172 154,156 Z"
+        fill="url(#zariGoldWeave)"
+      />
+      <path
+        d="M160,214 C190,252 224,286 264,314 L274,302 C234,274 200,240 168,204 Z"
+        fill="url(#zariGoldWeave)"
+      />
 
-      {/* Rich Gold Zari Borders Framing Pallu (Upper Diagonal Edge & Lower Billowing Border) */}
+      {/* Subtle Golden Oddiyanam Waistband & Woven Saree Buttas */}
       <path
-        d="M162,116 C188,128 242,158 298,194 L294,208 C242,174 190,144 156,128 Z"
-        fill="url(#zariGoldWeave)"
-      />
-      <path
-        d="M156,184 C186,226 222,268 260,308 L270,294 C230,254 196,214 164,174 Z"
-        fill="url(#zariGoldWeave)"
-      />
-      {/* End-of-Pallu Grand Woven Gold Zari Panel With Temple Motifs */}
-      <path
-        d="M258,306 C276,276 290,236 298,194 L283,190 C275,230 262,268 244,296 Z"
-        fill="url(#zariGoldWeave)"
-      />
-      <path d="M250,298 C268,268 282,232 289,194" stroke="#731620" strokeWidth="2.4" fill="none" />
-
-      {/* Slender Oddiyanam Gold Waist Belt Accent */}
-      <path
-        d="M152,180 C172,190 194,188 212,178"
+        d="M148,214 C170,224 196,222 216,212"
         stroke="url(#zariGoldWeave)"
-        strokeWidth="3.2"
+        strokeWidth="3"
         fill="none"
       />
-
-      {/* Delicate Golden Butta Motifs Woven Across Maroon Silk Saree */}
       <g fill="#F5DCA0" opacity="0.82">
         {[
-          [194, 158],
-          [214, 174],
-          [232, 194],
-          [252, 214],
-          [234, 224],
-          [212, 206],
-          [246, 248],
-          [174, 232],
-          [192, 248],
-          [168, 274],
-          [196, 286],
-          [180, 304],
+          [194, 186],
+          [214, 202],
+          [232, 220],
+          [166, 260],
+          [190, 274],
+          [146, 276],
+          [216, 274],
         ].map(([bx, by], idx) => (
-          <g key={idx} transform={`translate(${bx}, ${by}) rotate(22)`}>
+          <g key={idx} transform={`translate(${bx}, ${by}) rotate(20)`}>
             <ellipse cx="0" cy="0" rx="2.3" ry="1.4" />
-            <circle cx="0" cy="-2.2" r="0.9" />
+            <circle cx="0" cy="-2.1" r="0.9" />
           </g>
         ))}
       </g>
 
-      {/* Graceful Neck & Profile Face Looking Gently Along Flute */}
-      <path d="M174,94 L186,96 L186,116 L173,116 Z" fill="url(#tamilSkinTone)" />
+      {/* Neck & Serene Face Tilted Gently Downward Toward the Saraswati Veena Strings */}
+      <path d="M172,124 L184,126 L184,146 L171,146 Z" fill="url(#tamilSkinTone)" />
       <path
-        d="M163,72 C161,83 163,92 170,98 C175,101 182,99 188,92 C192,84 191,68 182,63 C173,59 165,64 163,72 Z"
+        d="M161,102 C159,113 161,122 168,128 C173,131 180,129 186,122 C190,114 189,98 180,93 C171,89 163,94 161,102 Z"
         fill="url(#tamilSkinTone)"
       />
-      {/* Traditional Expressive Eye & Graceful Maroon Pottu (Bindi) */}
-      <path d="M166,79 Q170,81 174,78.5" stroke="#231218" strokeWidth="1.25" fill="none" />
-      <circle cx="164.5" cy="72" r="1.4" fill="#9E1C28" />
+      <path d="M163.5,110 Q167.5,112 172,109.5" stroke="#231218" strokeWidth="1.25" fill="none" />
+      <circle cx="162.5" cy="102.5" r="1.4" fill="#9E1C28" />
 
       {/* Antique Gold Jimikki Bell Earring & Drop Pearl */}
       <g>
-        <circle cx="183" cy="83" r="1.8" fill="#F5DCA0" />
-        <path d="M180,86 L186,86 L188,92 L178,92 Z" fill="url(#zariGoldWeave)" />
-        <circle cx="183" cy="93.2" r="1.3" fill="#FAF6EC" />
+        <circle cx="181" cy="113" r="1.8" fill="#F5DCA0" />
+        <path d="M178,116 L184,116 L186,122 L176,122 Z" fill="url(#zariGoldWeave)" />
+        <circle cx="181" cy="123.2" r="1.3" fill="#FAF6EC" />
       </g>
 
-      {/* Glossy Raven Hair Framing Forehead & Traditional Low-Crown Kondai Chignon */}
+      {/* Glossy Hair & Low Kondai Chignon Wrapped with Fresh White Mallipoo Jasmine Garland */}
       <path
-        d="M161,76 C161,52 182,46 198,58 C206,68 202,88 190,96 C191,78 182,66 167,72 Z"
+        d="M159,106 C159,82 180,76 196,88 C204,98 200,118 188,126 C189,108 180,96 165,102 Z"
         fill="#120E14"
       />
-      <path d="M164,72 C158,82 159,90 164,96" stroke="#120E14" strokeWidth="2" fill="none" />
-      <ellipse cx="195" cy="64" rx="11" ry="11.5" fill="#120E14" />
-
-      {/* Lush White Mallipoo (Fresh Jasmine Garland) Wrapping the Hair Kondai with Tender Green Buds */}
+      <path d="M162,102 C156,112 157,120 162,126" stroke="#120E14" strokeWidth="2" fill="none" />
+      <ellipse cx="193" cy="94" rx="11" ry="11.5" fill="#120E14" />
       <g>
-        {/* Subtle green jasmine stems & calyx ribbon underneath flowers */}
         <path
-          d="M174,51 C190,46 205,53 207,69 C207,80 198,90 187,94"
+          d="M172,81 C188,76 203,83 205,99 C205,110 196,120 185,124"
           stroke="#718A5D"
           strokeWidth="2.6"
           strokeLinecap="round"
           fill="none"
           opacity="0.88"
         />
-        {/* Crisp White Multi-Bud Mallipoo Flowers Forming a Full Draped Strand */}
         {[
-          [175, 51, 3.6],
-          [181, 49, 4.1],
-          [188, 48.5, 4.4],
-          [194.5, 50.5, 4.3],
-          [200, 54.5, 4.4],
-          [204.5, 60.5, 4.3],
-          [206.5, 67, 4.2],
-          [205.5, 73.5, 4.0],
-          [202.5, 79.5, 3.8],
-          [198, 85, 3.6],
-          [192.5, 89.5, 3.4],
-          [187, 93.5, 3.1],
+          [173, 81, 3.6],
+          [179, 79, 4.1],
+          [186, 78.5, 4.4],
+          [192.5, 80.5, 4.3],
+          [198, 84.5, 4.4],
+          [202.5, 90.5, 4.3],
+          [204.5, 97, 4.2],
+          [203.5, 103.5, 4.0],
+          [200.5, 109.5, 3.8],
+          [196, 115, 3.6],
+          [190.5, 119.5, 3.4],
+          [185, 123.5, 3.1],
         ].map(([mx, my, r], idx) => (
           <g key={idx} transform={`translate(${mx}, ${my}) rotate(${idx * 18})`}>
             <circle cx={-r * 0.45} cy={-r * 0.25} r={r * 0.56} fill="#FAF6EC" />
@@ -644,31 +682,153 @@ export function ShrineMaidenHero() {
         ))}
       </g>
 
-      {/* Graceful Arms With Maroon Blouse Edge & Antique-Gold Bangles Holding Flute */}
-      <path
-        d="M160,121 C147,118 138,108 132,96"
-        stroke="url(#tamilSkinTone)"
-        strokeWidth="4"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d="M182,123 C173,115 167,104 162,95"
-        stroke="url(#tamilSkinTone)"
-        strokeWidth="3.8"
-        strokeLinecap="round"
-        fill="none"
-      />
-      {/* Gold Bangles (Valayal) on Both Wrists */}
-      <circle cx="137" cy="103" r="2.6" fill="none" stroke="#F5DCA0" strokeWidth="1.8" />
-      <circle cx="166" cy="102" r="2.5" fill="none" stroke="#F5DCA0" strokeWidth="1.8" />
+      {/* Heroic Saraswati Veena Resting Diagonally Across Her Lap */}
+      <g>
+        {/* Secondary Resonator Gourd (Surakaya) Beneath Upper Neck */}
+        <circle
+          cx="122"
+          cy="172"
+          r="15.5"
+          fill="url(#veenaKudamBowl)"
+          stroke="#AA8950"
+          strokeWidth="1.2"
+        />
+        <ellipse
+          cx="117"
+          cy="166"
+          rx="5.5"
+          ry="3.2"
+          fill="#F5DCA0"
+          opacity="0.3"
+          transform="rotate(-35 117 166)"
+        />
 
-      {/* Luminous Pullanguzhal (Golden Temple Flute) */}
-      <g filter="url(#fluteCyanBloom)" transform="rotate(-4 148 94)">
-        <rect x="90" y="92" width="110" height="4.4" rx="2.2" fill="url(#fluteJadeBeam)" />
-        <circle cx="96" cy="94" r="6" fill="#AA8950" opacity="0.65" />
-        <circle cx="96" cy="94" r="2.6" fill="#FAF6EC" />
+        {/* Carved Dandi Fretboard Extending From Kudam Up To Yali Scroll */}
+        <path
+          d="M104,132 L226,238 L216,249 L95,143 Z"
+          fill="url(#veenaRosewood)"
+          stroke="#AA8950"
+          strokeWidth="1.1"
+        />
+
+        {/* Iconic Curved Yali Head Scroll & Gold Pegs At Upper Tip */}
+        <path
+          d="M99,138 C86,126 78,108 86,96 C94,85 110,90 107,104 C105,112 97,114 94,108"
+          stroke="#D6AE60"
+          strokeWidth="6.2"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <path
+          d="M99,138 C86,126 78,108 86,96 C94,85 110,90 107,104"
+          stroke="#6A2013"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          fill="none"
+        />
+        {/* Golden Birudai Tuning Pegs */}
+        {[
+          [92, 124],
+          [98, 129],
+          [104, 134],
+        ].map(([px, py], idx) => (
+          <g key={`peg-${idx}`}>
+            <line x1={px} y1={py} x2={px - 7} y2={py + 6} stroke="#F5DCA0" strokeWidth="1.6" />
+            <circle cx={px - 8} cy={py + 7} r="2.2" fill="#F5DCA0" />
+          </g>
+        ))}
+
+        {/* Grand Polished Jackfruit Kudam Resonator Resting Over Right Thigh & Stone */}
+        <ellipse
+          cx="236"
+          cy="252"
+          rx="35"
+          ry="28"
+          transform="rotate(24 236 252)"
+          fill="url(#veenaKudamBowl)"
+          stroke="url(#zariGoldWeave)"
+          strokeWidth="2.2"
+        />
+        {/* Intricate Gold Soundboard Floral Inlay Ring & Langar Bridge */}
+        <ellipse
+          cx="237"
+          cy="252"
+          rx="26"
+          ry="19"
+          transform="rotate(24 237 252)"
+          fill="none"
+          stroke="#E5C37A"
+          strokeWidth="1.2"
+          strokeDasharray="3 2.5"
+          opacity="0.72"
+        />
+        <rect
+          x="229"
+          y="246"
+          width="14"
+          height="5"
+          rx="1.8"
+          transform="rotate(-48 236 248)"
+          fill="url(#zariGoldWeave)"
+        />
+
+        {/* Brass Melam Frets Along the Dandi */}
+        {Array.from({ length: 13 }, (_, idx) => {
+          const t = (idx + 1) / 14;
+          const fx = 104 + (208 - 104) * t;
+          const fy = 139 + (230 - 139) * t;
+          return (
+            <line
+              key={`fret-${idx}`}
+              x1={fx - 3.5}
+              y1={fy + 4}
+              x2={fx + 3.5}
+              y2={fy - 4}
+              stroke="#F5DCA0"
+              strokeWidth="1.2"
+              opacity="0.88"
+            />
+          );
+        })}
+
+        {/* Four Luminous Golden Saraswati Veena Strings */}
+        <g filter="url(#veenaStringsGlow)">
+          {[-2.2, -0.7, 0.8, 2.3].map((off, idx) => (
+            <line
+              key={`str-${idx}`}
+              x1={99 + off}
+              y1={137 - off}
+              x2={233 + off}
+              y2={252 - off}
+              stroke="#FFF8E2"
+              strokeWidth="0.95"
+              opacity="0.95"
+            />
+          ))}
+        </g>
       </g>
+
+      {/* Graceful Playing Hands & Arms With Gold Bangles */}
+      {/* Left hand raised gracefully fingering the upper Veena fretboard */}
+      <path
+        d="M150,152 C142,162 138,170 144,174 C149,176 156,170 158,166"
+        stroke="url(#tamilSkinTone)"
+        strokeWidth="4.4"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <circle cx="145" cy="170" r="2.6" fill="none" stroke="#F5DCA0" strokeWidth="1.9" />
+
+      {/* Right arm curved gracefully down to pluck strings near the Kudam bridge */}
+      <path
+        d="M196,154 C214,178 220,206 212,232"
+        stroke="url(#tamilSkinTone)"
+        strokeWidth="4.4"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <circle cx="215" cy="222" r="2.6" fill="none" stroke="#F5DCA0" strokeWidth="1.9" />
+      <circle cx="217" cy="217" r="2.4" fill="none" stroke="#AA8950" strokeWidth="1.5" />
     </svg>
   );
 }
