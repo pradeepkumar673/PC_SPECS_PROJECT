@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { attachGlobalSakugaDelegation } from './components/ui/sakugaFXBridge.js';
 import { ToastProvider } from './components/ui/Toast.jsx';
 import { ErrorBoundary } from './components/ui/ErrorBoundary.jsx';
+import { AnimePageTransitionProvider } from './components/fx/AnimePageTransition.jsx';
 import { Loading } from './components/ui/Loading.jsx';
 
 const HomePage = lazy(() => import('./pages/HomePage.jsx').then((m) => ({ default: m.HomePage })));
@@ -50,21 +51,23 @@ export function App() {
     <BrowserRouter>
       <ToastProvider>
         <ErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback />}>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/games" element={<GameLibraryPage />} />
-              <Route path="/games/:slug" element={<GameDetailPage />} />
-              <Route path="/hardware" element={<HardwarePage />} />
-              <Route path="/overview" element={<LaptopOverviewPage />} />
-              <Route path="/laptops/:configurationId" element={<LaptopOverviewPage />} />
-              <Route path="/contribute" element={<CommunityBenchmarksPage />} />
-              <Route path="/evaluations/:id" element={<CompatibilityResultPage />} />
-              <Route path="/account" element={<AccountPage />} />
-              <Route path="/design-system" element={<DesignSystemPage />} />
-              <Route path="*" element={<HomePage />} />
-            </Routes>
-          </Suspense>
+          <AnimePageTransitionProvider>
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/games" element={<GameLibraryPage />} />
+                <Route path="/games/:slug" element={<GameDetailPage />} />
+                <Route path="/hardware" element={<HardwarePage />} />
+                <Route path="/overview" element={<LaptopOverviewPage />} />
+                <Route path="/laptops/:configurationId" element={<LaptopOverviewPage />} />
+                <Route path="/contribute" element={<CommunityBenchmarksPage />} />
+                <Route path="/evaluations/:id" element={<CompatibilityResultPage />} />
+                <Route path="/account" element={<AccountPage />} />
+                <Route path="/design-system" element={<DesignSystemPage />} />
+                <Route path="*" element={<HomePage />} />
+              </Routes>
+            </Suspense>
+          </AnimePageTransitionProvider>
         </ErrorBoundary>
       </ToastProvider>
     </BrowserRouter>
