@@ -104,7 +104,7 @@ export function ComicActionBurst({
 }
 
 /**
- * Crisp anime four-point sparkle glints and speed-pill accents matching the manga graphic collage.
+ * Crisp 5-point anime manga star emblem with bold ink outline, comic shadow, and highlight glint.
  */
 export function MangaSparkleGlint({ color = '#FAF6EC', stroke = '#211F1B', className = '' }) {
   return (
@@ -113,16 +113,31 @@ export function MangaSparkleGlint({ color = '#FAF6EC', stroke = '#211F1B', class
       viewBox="0 0 64 64"
       className={`pointer-events-none select-none ${className}`}
     >
-      <path
-        d="M32 4 Q35 28 58 32 Q35 36 32 60 Q29 36 6 32 Q29 28 32 4 Z"
+      {/* Hard comic offset shadow */}
+      <polygon
+        points="32,4 39.8,21.4 58.6,23.6 44.6,36.6 48.5,55.2 32,45.8 15.5,55.2 19.4,36.6 5.4,23.6 24.2,21.4"
+        transform="translate(3, 3)"
+        fill="#211F1B"
+      />
+      {/* Main 5-point comic star body */}
+      <polygon
+        points="32,4 39.8,21.4 58.6,23.6 44.6,36.6 48.5,55.2 32,45.8 15.5,55.2 19.4,36.6 5.4,23.6 24.2,21.4"
         fill={color}
         stroke={stroke}
-        strokeWidth="2.4"
+        strokeWidth="2.8"
         strokeLinejoin="round"
+      />
+      {/* Crisp top-left specular highlight facet */}
+      <polygon
+        points="32,10 35.8,22.2 26.2,28.5 14.5,24.8 25.5,22"
+        fill="#FFFFFF"
+        fillOpacity="0.48"
       />
     </svg>
   );
 }
+
+export const MangaStarLogo = MangaSparkleGlint;
 
 /**
  * Miniature anime character-sheet COLOR swatch badge inspired by the manga banner reference.

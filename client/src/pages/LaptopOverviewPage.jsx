@@ -26,6 +26,11 @@ import { searchLaptops } from '../api/hardware.js';
 import { fetchLaptopComparison, fetchLaptopOverview } from '../api/evaluations.js';
 import { useHardwareStore } from '../store/useHardwareStore.js';
 import { BlossomCanopy, BotanicalSectionDivider } from '../components/botanical/index.js';
+import {
+  ComicActionBurst,
+  ComicThoughtCloud,
+  MangaStarLogo,
+} from '../components/fx/MangaComicAccents.jsx';
 import { PageShell } from '../components/layout/PageShell.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs.jsx';
@@ -263,12 +268,32 @@ export function LaptopOverviewPage() {
               </p>
             </div>
 
-            <Link
-              to="/hardware"
-              className="rounded-md border border-[#AA8950]/65 bg-[#203B2B] px-3.5 py-2 text-xs font-semibold text-[#FAF6EC] transition hover:border-[#E9A6B7]"
-            >
-              ← Manage My Laptop Profiles
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <ComicThoughtCloud
+                kicker="Rig Match"
+                thought="Compare TGP watts before choosing!"
+                tailDirection="right"
+                className="hidden lg:inline-flex"
+              />
+              <ComicActionBurst
+                label="VERSUS!!"
+                tone="gold"
+                tilt={5}
+                className="hidden sm:inline-flex"
+              />
+              <MangaStarLogo
+                color="#E9A6B7"
+                stroke="#211F1B"
+                className="hidden h-7 w-7 shrink-0 sm:block"
+              />
+              <Link
+                to="/hardware"
+                data-sakuga-variant="primary"
+                className="rounded-md border border-[#AA8950]/65 bg-[#203B2B] px-3.5 py-2 text-xs font-semibold text-[#FAF6EC] shadow-[2px_2px_0_#211F1B] transition hover:border-[#E9A6B7]"
+              >
+                ← Manage My Laptop Profiles
+              </Link>
+            </div>
           </header>
 
           <RPGStatPanel

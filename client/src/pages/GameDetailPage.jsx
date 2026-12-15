@@ -14,6 +14,11 @@ import {
 import { fetchGameBySlug, fetchGameRequirements } from '../api/games.js';
 import { useHardwareStore } from '../store/useHardwareStore.js';
 import { BlossomCanopy, BotanicalSectionDivider } from '../components/botanical/index.js';
+import {
+  ComicActionBurst,
+  ComicThoughtCloud,
+  MangaStarLogo,
+} from '../components/fx/MangaComicAccents.jsx';
 import { PageShell } from '../components/layout/PageShell.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs.jsx';
@@ -189,13 +194,25 @@ export function GameDetailPage() {
                 { label: game?.title || 'Game Detail' },
               ]}
             />
-            <Link
-              to="/games"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#E5C98F] uppercase hover:text-[#F4C8D2] hover:underline"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Back to Game Library</span>
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="hidden items-center gap-2.5 md:flex">
+                <ComicThoughtCloud
+                  kicker="Spec Duel"
+                  thought="Can my laptop clear Recommended settings?"
+                  tailDirection="right"
+                />
+                <ComicActionBurst label="CHECK!!" tone="gold" tilt={-5} />
+                <MangaStarLogo color="#FAF6EC" stroke="#211F1B" className="h-7 w-7 shrink-0" />
+              </div>
+              <Link
+                to="/games"
+                data-sakuga-variant="primary"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#AA8950]/50 bg-[#203B2B] px-3 py-1.5 text-xs font-semibold tracking-wide text-[#E5C98F] uppercase shadow-[2px_2px_0_#211F1B] hover:border-[#E9A6B7] hover:text-[#F4C8D2]"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Back to Game Library</span>
+              </Link>
+            </div>
           </div>
 
           {loading && (

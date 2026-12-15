@@ -25,6 +25,11 @@ import { TAMIL_LABELS } from '../theme/tamilCopy.js';
 import { PageShell } from '../components/layout/PageShell.jsx';
 import { BlossomCanopy } from '../components/botanical/BlossomCanopy.jsx';
 import { BotanicalSectionDivider } from '../components/botanical/BotanicalSectionDivider.jsx';
+import {
+  ComicActionBurst,
+  ComicThoughtCloud,
+  MangaStarLogo,
+} from '../components/fx/MangaComicAccents.jsx';
 import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs.jsx';
@@ -827,20 +832,33 @@ export function CommunityBenchmarksPage() {
       <section className="relative overflow-hidden bg-[#14231B] pt-10 pb-12 text-[#FAF6EC]">
         <BlossomCanopy intensity="subtle" />
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <Breadcrumbs
-            className="mb-3"
-            items={[{ label: 'Home', to: '/' }, { label: 'Performance & Benchmarks' }]}
-          />
-          <p className="text-xs font-semibold tracking-widest text-[#E9A6B7] uppercase">
-            Community Telemetry Contributions
-          </p>
-          <h1 className="font-display mt-2 text-3xl font-bold tracking-wide text-[#FAF6EC] uppercase sm:text-4xl">
-            Community Benchmarks &amp; Moderated Verification
-          </h1>
-          <p className="mt-2 max-w-3xl text-sm text-[#C9D2C4]">
-            Submit reproducible hardware test runs or inspect verified community samples. Pending
-            reports never influence public estimates until verified by a moderator.
-          </p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <Breadcrumbs
+                className="mb-3"
+                items={[{ label: 'Home', to: '/' }, { label: 'Performance & Benchmarks' }]}
+              />
+              <p className="text-xs font-semibold tracking-widest text-[#E9A6B7] uppercase">
+                Community Telemetry Contributions
+              </p>
+              <h1 className="font-display mt-2 text-3xl font-bold tracking-wide text-[#FAF6EC] uppercase sm:text-4xl">
+                Community Benchmarks &amp; Moderated Verification
+              </h1>
+              <p className="mt-2 max-w-3xl text-sm text-[#C9D2C4]">
+                Submit reproducible hardware test runs or inspect verified community samples.
+                Pending reports never influence public estimates until verified by a moderator.
+              </p>
+            </div>
+            <div className="hidden items-center gap-3 md:flex">
+              <ComicThoughtCloud
+                kicker="Data Proof"
+                thought="Real 1% lows beat marketing averages!"
+                tailDirection="left"
+              />
+              <ComicActionBurst label="TRUE!!" tone="blossom" tilt={-6} />
+              <MangaStarLogo color="#FAF6EC" stroke="#211F1B" className="h-7 w-7 shrink-0" />
+            </div>
+          </div>
         </div>
       </section>
 

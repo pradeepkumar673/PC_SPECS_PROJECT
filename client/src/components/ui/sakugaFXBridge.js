@@ -146,8 +146,46 @@ export function fireSakugaEffect(target, kind = 'primary') {
       return;
     }
 
-    if (kind === 'tab' || kind === 'nav') {
+    if (kind === 'header' || kind === 'nav') {
+      pulseSquash(target, 'hero');
+      const burstRadius = Math.min(60, Math.max(36, rect.width * 0.45));
+      fx.burst?.(cx, cy, {
+        r: burstRadius,
+        spikes: 14,
+        life: 0.36,
+      });
+      fx.shards?.(cx, cy, { n: 7, speed: 205, size: 6.5, life: 0.58, arc: 6.28, grav: 240 });
+      fx.puff?.(cx - halfW - 3, cy + halfH * 0.25, {
+        size: 7.5,
+        n: 4,
+        vx: -28,
+        vy: -14,
+        life: 0.46,
+      });
+      fx.puff?.(cx + halfW + 3, cy + halfH * 0.25, {
+        size: 7.5,
+        n: 4,
+        vx: 28,
+        vy: -14,
+        life: 0.46,
+      });
+      fx.donut?.(cx + 4, cy - halfH - 8, { r: 14, vx: 14, vy: -32, life: 0.65 });
+      fx.ticks?.(cx + halfW * 0.45, cy - halfH - 2, {
+        dir: -0.95,
+        n: 3,
+        r: 4,
+        len: 14,
+        fan: 0.4,
+        life: 0.34,
+      });
+      fx.kira?.(cx + halfW - 4, cy - halfH + 2, { r: 11, life: 0.55 });
+      return;
+    }
+
+    if (kind === 'tab') {
       pulseSquash(target, 'normal');
+      fx.burst?.(cx, cy, { r: 36, spikes: 11, life: 0.28 });
+      fx.shards?.(cx, cy, { n: 5, speed: 170, size: 5.5, life: 0.48, arc: 6.28, grav: 220 });
       fx.ticks?.(cx + halfW * 0.4, cy - 4, {
         dir: -0.9,
         n: 3,
@@ -156,7 +194,7 @@ export function fireSakugaEffect(target, kind = 'primary') {
         fan: 0.38,
         life: 0.32,
       });
-      fx.kira?.(cx, cy + halfH, { r: 9, life: 0.48 });
+      fx.kira?.(cx, cy + halfH, { r: 10, life: 0.48 });
       return;
     }
 
@@ -166,8 +204,17 @@ export function fireSakugaEffect(target, kind = 'primary') {
       return;
     }
 
-    // Default interactive control (secondary / outline / link / pagination / card button)
-    pulseSquash(target, 'normal');
+    // Default interactive control (secondary / outline / CTA link / pagination / card button)
+    pulseSquash(target, 'hero');
+    fx.burst?.(cx, cy, {
+      r: Math.min(62, Math.max(38, rect.width * 0.38)),
+      spikes: 13,
+      life: 0.34,
+    });
+    fx.shards?.(cx, cy, { n: 7, speed: 195, size: 6.5, life: 0.58, arc: 6.28, grav: 250 });
+    fx.puff?.(cx - halfW - 3, cy + halfH * 0.3, { size: 8, n: 4, vx: -30, vy: -14, life: 0.48 });
+    fx.puff?.(cx + halfW + 3, cy + halfH * 0.3, { size: 8, n: 4, vx: 30, vy: -14, life: 0.48 });
+    fx.donut?.(cx, cy - halfH - 10, { r: 16, vx: 12, vy: -36, life: 0.7 });
     fx.ticks?.(cx + halfW * 0.35, cy - halfH * 0.2, {
       dir: -1.05,
       n: 3,
@@ -177,7 +224,7 @@ export function fireSakugaEffect(target, kind = 'primary') {
       life: 0.38,
     });
     fx.wob?.(cx - halfW - 4, cy, { dir: -1, r: 7, life: 0.26 });
-    fx.kira?.(cx + halfW - 4, cy - halfH + 2, { r: 10, life: 0.55 });
+    fx.kira?.(cx + halfW - 4, cy - halfH + 2, { r: 11, life: 0.55 });
   } catch {
     // Ignore benign canvas errors in headless environments
   }
@@ -270,8 +317,11 @@ function classifyInteractiveElement(el) {
 
   const variant = el.getAttribute?.('data-sakuga-variant');
   if (variant === 'destructive' || variant === 'danger') return 'destructive';
+  if (variant === 'header') return 'header';
   if (variant === 'primary' || el.getAttribute?.('type') === 'submit') return 'primary';
   if (variant) return 'secondary';
+
+  if (el.closest?.('header')) return 'header';
 
   const role = el.getAttribute?.('role');
   if (role === 'tab') return 'tab';
@@ -286,7 +336,7 @@ function classifyInteractiveElement(el) {
   }
   if (tag === 'SELECT') return 'toggle';
   if (tag === 'A') {
-    return el.closest('nav') ? 'nav' : 'secondary';
+    return el.closest('nav') ? 'header' : 'secondary';
   }
   if (tag === 'BUTTON' || role === 'button') {
     const label = (el.textContent || el.getAttribute('aria-label') || '').toLowerCase();

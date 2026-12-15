@@ -21,6 +21,7 @@ import {
   ComicThoughtCloud,
   MangaBackdropTitle,
   MangaCloudBand,
+  MangaStarLogo,
 } from '../components/fx/MangaComicAccents.jsx';
 
 const BASE_GENRES = ['Action', 'RPG', 'Adventure', 'Strategy', 'Shooter', 'Simulation', 'Indie'];
@@ -320,7 +321,7 @@ export function GameLibraryPage() {
               />
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#AA8950]/20 pt-3 text-xs text-[#5A5244]">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#AA8950]/20 pt-3 text-xs text-[#5A5244]">
               <span className="inline-flex items-center gap-1.5">
                 <SlidersHorizontal className="h-3.5 w-3.5 text-[#AA8950]" aria-hidden="true" />
                 <span>
@@ -331,11 +332,24 @@ export function GameLibraryPage() {
                   {releaseYear ? ` (${releaseYear})` : ''}
                 </span>
               </span>
-              {hasActiveFilters && (
-                <Button variant="text" surface="light" size="sm" onClick={handleClearFilters}>
-                  Clear All Filters
-                </Button>
-              )}
+              <div className="flex items-center gap-3">
+                <ComicThoughtCloud
+                  kicker="Pro Tip"
+                  thought="Filter by max RAM or compatibility tier!"
+                  tailDirection="right"
+                  className="hidden xl:inline-flex"
+                />
+                <MangaStarLogo
+                  color="#AA8950"
+                  stroke="#211F1B"
+                  className="hidden h-6 w-6 shrink-0 xl:block"
+                />
+                {hasActiveFilters && (
+                  <Button variant="text" surface="light" size="sm" onClick={handleClearFilters}>
+                    Clear All Filters
+                  </Button>
+                )}
+              </div>
             </div>
           </section>
 

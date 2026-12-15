@@ -212,6 +212,7 @@ export function HomePage() {
                       setLaptopError(null);
                     }}
                     aria-pressed={searchMode === 'game'}
+                    data-sakuga-variant="primary"
                     className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-semibold transition ${
                       searchMode === 'game'
                         ? 'border-[#AA8950] bg-[#F1E8D2] text-[#211F1B]'
@@ -223,6 +224,7 @@ export function HomePage() {
                   </button>
                   <button
                     type="button"
+                    data-sakuga-variant="primary"
                     onClick={() => setSearchMode('laptop')}
                     aria-pressed={searchMode === 'laptop'}
                     className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-semibold transition ${
@@ -319,21 +321,24 @@ export function HomePage() {
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link
                   to="/games"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950] bg-[#F1E8D2] px-5 py-2.5 text-xs font-bold tracking-wider text-[#211F1B] uppercase transition hover:bg-[#FAF6EC]"
+                  data-sakuga-variant="primary"
+                  className="inline-flex items-center gap-2 rounded-lg border-2 border-[#211F1B] bg-[#F1E8D2] px-5 py-2.5 text-xs font-bold tracking-wider text-[#211F1B] uppercase shadow-[3px_3px_0_#AA8950] transition hover:bg-[#FAF6EC]"
                 >
                   <span>Explore Games</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
                 <Link
                   to="/hardware"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950]/55 bg-[#203B2B]/85 px-4 py-2.5 text-xs font-semibold tracking-wider text-[#FAF6EC] uppercase transition hover:border-[#E9A6B7]"
+                  data-sakuga-variant="primary"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950]/55 bg-[#203B2B]/85 px-4 py-2.5 text-xs font-semibold tracking-wider text-[#FAF6EC] uppercase shadow-[2px_2px_0_#211F1B] transition hover:border-[#E9A6B7]"
                 >
                   <Laptop className="h-3.5 w-3.5 text-[#E9A6B7]" aria-hidden="true" />
                   <span>Select Laptop</span>
                 </Link>
                 <Link
                   to="/account"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950]/40 bg-[#14231B]/80 px-4 py-2.5 text-xs font-semibold tracking-wider text-[#F4C8D2] uppercase transition hover:border-[#E9A6B7]"
+                  data-sakuga-variant="primary"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950]/40 bg-[#14231B]/80 px-4 py-2.5 text-xs font-semibold tracking-wider text-[#F4C8D2] uppercase shadow-[2px_2px_0_#211F1B] transition hover:border-[#E9A6B7]"
                 >
                   <User className="h-3.5 w-3.5 text-[#AA8950]" aria-hidden="true" />
                   <span>{user ? user.displayName : 'Sign In / Account'}</span>
@@ -425,15 +430,27 @@ export function HomePage() {
                 Explore the worlds you can experience.
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <ComicThoughtCloud
+                kicker="Quick Peek"
+                thought="Pop open a dossier folder for exact specs!"
+                tailDirection="right"
+                className="hidden lg:inline-flex"
+              />
               <ComicActionBurst
                 label="OPEN!!"
                 tone="gold"
                 tilt={-5}
                 className="hidden sm:inline-flex"
               />
+              <MangaSparkleGlint
+                color="#E9A6B7"
+                stroke="#211F1B"
+                className="hidden h-7 w-7 shrink-0 sm:block"
+              />
               <Link
                 to="/games"
+                data-sakuga-variant="primary"
                 className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#211F1B] bg-[#FAF6EC] px-4 py-2 text-xs font-bold tracking-wider text-[#203B2B] uppercase shadow-[3px_3px_0_#211F1B] transition hover:bg-[#F1E8D2]"
               >
                 <span>View Full Collection</span>
@@ -553,7 +570,8 @@ export function HomePage() {
                   <div className="sm:col-span-3 sm:text-right">
                     <Link
                       to={step.to}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#203B2B] uppercase transition hover:text-[#A94C36]"
+                      data-sakuga-variant="primary"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#211F1B]/30 bg-[#F1E8D2] px-3 py-1.5 text-xs font-bold tracking-wider text-[#203B2B] uppercase shadow-[2px_2px_0_#211F1B] transition hover:border-[#211F1B] hover:text-[#A94C36]"
                     >
                       <span>{step.cta}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -587,7 +605,13 @@ export function HomePage() {
                 UNDERSTAND EVERY FRAME.
               </h2>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <ComicThoughtCloud
+                kicker="Frame Pacing"
+                thought="Will 1440p Medium outpace 1080p Ultra?"
+                tailDirection="left"
+                className="hidden lg:inline-flex"
+              />
               <ComicActionBurst
                 label="60+ FPS!"
                 tone="vermilion"
@@ -748,14 +772,16 @@ export function HomePage() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   to="/hardware"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#14231B] bg-[#14231B] px-4 py-2.5 text-xs font-semibold tracking-wider text-[#FAF6EC] uppercase transition hover:bg-[#203B2B]"
+                  data-sakuga-variant="primary"
+                  className="inline-flex items-center gap-2 rounded-lg border-2 border-[#211F1B] bg-[#14231B] px-4 py-2.5 text-xs font-semibold tracking-wider text-[#FAF6EC] uppercase shadow-[3px_3px_0_#AA8950] transition hover:bg-[#203B2B]"
                 >
                   <span>Identify Your Laptop</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
                 <Link
                   to="/overview"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950] bg-[#FAF6EC] px-4 py-2.5 text-xs font-semibold tracking-wider text-[#211F1B] uppercase transition hover:bg-[#E5D7B9]"
+                  data-sakuga-variant="primary"
+                  className="inline-flex items-center gap-2 rounded-lg border-2 border-[#211F1B] bg-[#FAF6EC] px-4 py-2.5 text-xs font-semibold tracking-wider text-[#211F1B] uppercase shadow-[3px_3px_0_#AA8950] transition hover:bg-[#E5D7B9]"
                 >
                   <span>Compare Variants</span>
                 </Link>
@@ -845,6 +871,15 @@ export function HomePage() {
               tilt={8}
               className="mx-auto mb-2 sm:absolute sm:-top-7 sm:-right-6 sm:mb-0"
             />
+            <div className="mb-3 flex flex-wrap items-center justify-center gap-4">
+              <ComicThoughtCloud
+                kicker="Telemetry Feed"
+                thought="Every FPS point verified — zero guesses!"
+                tailDirection="left"
+                className="hidden sm:inline-flex text-left"
+              />
+              <MangaSparkleGlint color="#E9A6B7" stroke="#211F1B" className="h-8 w-8 shrink-0" />
+            </div>
             <Badge variant="blossom">
               <span className="font-anime">Evidence-Backed Architecture</span>
             </Badge>
@@ -862,14 +897,16 @@ export function HomePage() {
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link
                 to="/contribute"
-                className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950] bg-[#FAF6EC] px-5 py-2.5 text-xs font-bold tracking-wider text-[#211F1B] uppercase transition hover:bg-[#F1E8D2]"
+                data-sakuga-variant="primary"
+                className="inline-flex items-center gap-2 rounded-lg border-2 border-[#211F1B] bg-[#FAF6EC] px-5 py-2.5 text-xs font-bold tracking-wider text-[#211F1B] uppercase shadow-[3px_3px_0_#AA8950] transition hover:bg-[#F1E8D2]"
               >
                 <span>Contribute Verified Benchmark</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link
                 to="/design-system"
-                className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950]/50 bg-[#203B2B] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#F4C8D2] uppercase transition hover:border-[#E9A6B7]"
+                data-sakuga-variant="primary"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#AA8950]/50 bg-[#203B2B] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#F4C8D2] uppercase shadow-[3px_3px_0_#211F1B] transition hover:border-[#E9A6B7]"
               >
                 <span>Inspect System Codex</span>
               </Link>

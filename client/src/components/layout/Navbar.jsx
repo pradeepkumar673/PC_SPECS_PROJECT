@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Menu, Search, ShieldCheck, User, X } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
-import { fireSakugaTooltipPop } from '../ui/sakugaFXBridge.js';
+import { fireSakugaEffect, fireSakugaTooltipPop } from '../ui/sakugaFXBridge.js';
 import { TAMIL_LABELS } from '../../theme/tamilCopy.js';
 
 const NAV_ITEMS = [
@@ -253,6 +253,14 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const triggerHeaderPress = (event) => {
+    fireSakugaEffect(event.currentTarget, 'press');
+  };
+
+  const triggerHeaderBurst = (event) => {
+    fireSakugaEffect(event.currentTarget, 'header');
+  };
+
   function handleNavSearchSubmit(event) {
     event.preventDefault();
     const trimmed = searchQuery.trim();
@@ -303,6 +311,10 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
         <HeaderSakugaItem align="left" hint="Return to Gaming Intelligence Platform woodland home.">
           <Link
             to="/"
+            data-sakuga-variant="header"
+            data-sakuga-handled="true"
+            onPointerDown={triggerHeaderPress}
+            onClick={triggerHeaderBurst}
             className="group flex shrink-0 items-center gap-2.5 rounded py-0.5 pr-1 text-left transition sm:gap-3"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#AA8950] bg-[#14231B] text-[#F4C8D2] shadow-sm transition group-hover:border-[#A94C36] group-hover:bg-[#203B2B]">
@@ -333,6 +345,10 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
               <NavLink
                 to={item.to}
                 end={item.end}
+                data-sakuga-variant="header"
+                data-sakuga-handled="true"
+                onPointerDown={triggerHeaderPress}
+                onClick={triggerHeaderBurst}
                 className={({ isActive }) =>
                   `nav-editorial-link rounded-md px-2.5 py-1.5 text-xs font-bold tracking-wide whitespace-nowrap transition xl:text-sm ${
                     isActive
@@ -366,7 +382,13 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
                 />
                 <button
                   type="button"
-                  onClick={() => setSearchOpen(false)}
+                  data-sakuga-variant="header"
+                  data-sakuga-handled="true"
+                  onPointerDown={triggerHeaderPress}
+                  onClick={(e) => {
+                    triggerHeaderBurst(e);
+                    setSearchOpen(false);
+                  }}
                   aria-label="Close global search"
                   className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#AA8950]/70 bg-[#DFCFAF] text-[#211F1B] transition hover:bg-[#203B2B] hover:text-[#FAF6EC]"
                 >
@@ -380,7 +402,13 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
               >
                 <button
                   type="button"
-                  onClick={() => setSearchOpen(true)}
+                  data-sakuga-variant="header"
+                  data-sakuga-handled="true"
+                  onPointerDown={triggerHeaderPress}
+                  onClick={(e) => {
+                    triggerHeaderBurst(e);
+                    setSearchOpen(true);
+                  }}
                   aria-label="Open catalog search"
                   className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#AA8950] bg-[#203B2B] text-[#FAF6EC] shadow-sm transition hover:border-[#E9A6B7] hover:bg-[#14231B] hover:text-[#F4C8D2]"
                 >
@@ -397,6 +425,10 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
             >
               <Link
                 to="/account"
+                data-sakuga-variant="header"
+                data-sakuga-handled="true"
+                onPointerDown={triggerHeaderPress}
+                onClick={triggerHeaderBurst}
                 className="inline-flex items-center gap-1.5 rounded-md border border-[#AA8950] bg-[#14231B] px-3 py-1.5 text-xs font-bold tracking-wide text-[#FAF6EC] shadow-sm transition hover:border-[#E9A6B7] hover:bg-[#203B2B]"
               >
                 <User className="h-3.5 w-3.5 text-[#E9A6B7]" aria-hidden="true" />
@@ -407,7 +439,13 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
 
           <button
             type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
+            data-sakuga-variant="header"
+            data-sakuga-handled="true"
+            onPointerDown={triggerHeaderPress}
+            onClick={(e) => {
+              triggerHeaderBurst(e);
+              setMobileOpen((prev) => !prev);
+            }}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -439,6 +477,10 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
             />
             <button
               type="submit"
+              data-sakuga-variant="header"
+              data-sakuga-handled="true"
+              onPointerDown={triggerHeaderPress}
+              onClick={triggerHeaderBurst}
               className="rounded-md border border-[#AA8950] bg-[#14231B] px-3.5 py-2 text-xs font-bold tracking-wider text-[#FAF6EC] uppercase"
             >
               Go
@@ -451,7 +493,13 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
                 <NavLink
                   to={item.to}
                   end={item.end}
-                  onClick={() => setMobileOpen(false)}
+                  data-sakuga-variant="header"
+                  data-sakuga-handled="true"
+                  onPointerDown={triggerHeaderPress}
+                  onClick={(e) => {
+                    triggerHeaderBurst(e);
+                    setMobileOpen(false);
+                  }}
                   className={({ isActive }) =>
                     `flex items-center justify-between rounded-md border px-3 py-2 text-sm transition ${
                       isActive
@@ -468,7 +516,13 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
             <li className="border-t border-[#AA8950]/40 pt-2">
               <Link
                 to="/account"
-                onClick={() => setMobileOpen(false)}
+                data-sakuga-variant="header"
+                data-sakuga-handled="true"
+                onPointerDown={triggerHeaderPress}
+                onClick={(e) => {
+                  triggerHeaderBurst(e);
+                  setMobileOpen(false);
+                }}
                 className="flex items-center justify-between rounded-md border border-[#AA8950] bg-[#14231B] px-3 py-2 text-sm font-bold text-[#FAF6EC]"
               >
                 <span className="inline-flex items-center gap-2">
