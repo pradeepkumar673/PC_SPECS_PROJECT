@@ -5,7 +5,7 @@ import { createContext, useContext } from 'react';
  * Modify text copy, act colors, or duration here to customize the intro anytime.
  */
 export const SHRINE_INTRO_CONFIG = {
-  durationMs: 15200,
+  durationMs: 16000,
   text: {
     leftScroll: 'இன்று இணைந்ததற்கு நன்றி என் இணையதளத்திற்கு வரவேற்கிறேன் படைப்புகளை ஆராய்ந்து தொடர்பு கொள்ளுங்கள்',
     leftTeluguScroll: 'ఈరోజు చేరినందుకు ధన్యవాదాలు నా సైటుకు హృదయపూర్వక స్వాగతం నా కొత్త పనులను చూసి సంప్రదించండి',
@@ -14,6 +14,9 @@ export const SHRINE_INTRO_CONFIG = {
       'ഇന്ന് എന്നോടൊപ്പം ചേർന്നതിന് നന്ദി എന്റെ വെബ്സൈറ്റിലേക്ക് ഹൃദയം നിറഞ്ഞ സ്വാഗതം പുതിയ സൃഷ്ടികൾ കണ്ട് ബന്ധപ്പെടുക',
     climaxTitle: '光の女神となる',
     loadingPrefix: 'LOADING',
+    welcomeSubtitleJa: 'プラディープ・クマール司令官が歓迎します',
+    welcomeSubtitleRu: 'Коммандер ПрадипКумар приветствует вас',
+    welcomeSubtitleHe: 'קומנדר פראדיפ קומאר מברך אתכם',
     welcomeSubtitle: 'cmdr. PradeepKumar welcomes you',
     finaleEnglish: 'WELCOME',
     finaleJapanese: 'ようこそ',

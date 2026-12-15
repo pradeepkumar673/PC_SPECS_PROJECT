@@ -401,10 +401,10 @@ export function MonumentalToriiTemple({ gridRef, actNumber = 1 }) {
 }
 
 /**
- * Graceful Traditional Tamil Woman seated on a mossy Dravidian temple boulder:
+ * Graceful Traditional Tamil Woman standing before the Gopuram playing the Saraswati Veena:
  * Dressed in a rich Maroon Kanchipuram Pattu Saree with woven Antique-Gold Zari borders,
- * glossy dark hair braided and adorned with a lush white Mallipoo (jasmine) garland,
- * delicate gold Jimikki earrings, bangles, red pottu, and playing a luminous Saraswati Veena.
+ * vertical Kosuvam pleats, silver Kolusu anklets, glossy dark hair with a white Mallipoo garland,
+ * delicate gold Jimikki earrings, red pottu, and a luminous Saraswati Veena.
  */
 export function ShrineMaidenHero() {
   return (
@@ -419,18 +419,6 @@ export function ShrineMaidenHero() {
           <stop offset="48%" stopColor="#AA8950" stopOpacity="0.22" />
           <stop offset="100%" stopColor="#7C1D24" stopOpacity="0" />
         </radialGradient>
-
-        {/* Natural Mossy Dravidian Granite Boulder Gradients */}
-        <linearGradient id="templeStoneMain" x1="0.2" y1="0" x2="0.85" y2="1">
-          <stop offset="0%" stopColor="#4F5E53" />
-          <stop offset="45%" stopColor="#2F3B33" />
-          <stop offset="100%" stopColor="#16201A" />
-        </linearGradient>
-        <linearGradient id="templeStoneTop" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#748477" />
-          <stop offset="55%" stopColor="#48574C" />
-          <stop offset="100%" stopColor="#28342C" />
-        </linearGradient>
 
         {/* Rich Maroon Kanchipuram Pattu Silk Gradients */}
         <linearGradient id="pattuMaroonBody" x1="0.1" y1="0" x2="0.9" y2="1">
@@ -478,97 +466,74 @@ export function ShrineMaidenHero() {
         </filter>
       </defs>
 
-      <ellipse cx="182" cy="212" rx="142" ry="152" fill="url(#maidenHalo)" />
+      <ellipse cx="182" cy="224" rx="136" ry="164" fill="url(#maidenHalo)" />
 
-      {/* Grounded Sculpted Mossy Stone Pedestal / Boulder */}
-      <g>
-        {/* Ground shadow pool under boulder */}
-        <ellipse cx="182" cy="390" rx="134" ry="18" fill="#0B130E" opacity="0.58" />
+      {/* Ground Contact Shadow Beneath Her Standing Feet */}
+      <ellipse cx="182" cy="404" rx="58" ry="9" fill="#0B130E" opacity="0.5" />
 
-        {/* Left & Right Flanking Stone Slabs */}
+      {/* Standing Maiden Body & Saraswati Veena Swaying Gently in Ragam */}
+      <g className="veena-body-sway" style={{ transformOrigin: '182px 402px' }}>
+        {/* Long Glossy Raven Braided Hair Draped Gracefully Down Her Left Side */}
         <path
-          d="M52,374 C44,348 64,316 96,306 L132,300 L140,382 C104,386 70,384 52,374 Z"
-          fill="#222D26"
-        />
-        <path
-          d="M312,374 C318,348 298,314 268,302 L228,298 L220,382 C256,386 294,384 312,374 Z"
-          fill="#1D2720"
-        />
-
-        {/* Main Carved Natural Granite Rock Mass */}
-        <path
-          d="M72,376 C66,342 84,302 126,288 C162,276 208,276 246,288 C284,300 302,338 292,376 C250,392 114,392 72,376 Z"
-          fill="url(#templeStoneMain)"
-        />
-        {/* Sunlit Top Flat Sitting Ledge of Stone */}
-        <path
-          d="M86,320 C98,292 138,278 184,278 C230,278 268,292 278,318 C242,332 122,332 86,320 Z"
-          fill="url(#templeStoneTop)"
-        />
-        {/* Crisp Chiselled Granite Facets, Rim Light & Natural Cracks */}
-        <path
-          d="M94,312 Q142,286 184,284 Q230,284 270,310"
-          stroke="#A6B8AA"
-          strokeWidth="1.6"
-          fill="none"
-          opacity="0.6"
-        />
-        <path
-          d="M110,334 L128,358 L120,378 M236,330 L248,356 L242,378 M172,340 L182,368"
-          stroke="#101813"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          fill="none"
-          opacity="0.65"
-        />
-        {/* Subtle Forest Moss Tufts Nestling in Stone Crevices */}
-        <path
-          d="M78,344 Q92,332 108,344 Q96,352 78,344 Z M254,340 Q268,328 286,342 Q272,350 254,340 Z"
-          fill="#718A5D"
-          opacity="0.58"
-        />
-      </g>
-
-      {/* Seated Maiden Body, Veena & Poised Hands Swaying Gently in Ragam */}
-      <g className="veena-body-sway" style={{ transformOrigin: '182px 296px' }}>
-        {/* Long Glossy Raven Braided Hair & Soft Locks Draped Behind Left Shoulder onto Stone */}
-        <path
-          d="M170,86 C144,98 130,136 120,180 C110,218 96,258 84,286 C108,278 126,252 138,218 C134,252 122,284 108,308 C130,296 146,264 156,226 L192,204 C202,162 198,104 178,86 Z"
+          d="M170,86 C148,100 136,136 128,180 C122,216 116,256 110,294 C124,284 134,258 142,226 C140,256 134,286 124,312 C138,298 148,266 154,228 L192,204 C200,162 196,104 178,86 Z"
           fill="#120E14"
         />
 
-        {/* Seated Graceful Cross-Legged Maroon Kanchipuram Pattu Saree Silhouette */}
+        {/* Standing Bare Feet & Delicate Silver Kolusu Anklets Beneath Saree Hem */}
+        <g>
+          {/* Left Foot */}
+          <path
+            d="M158,383 L169,383 L167,399 C163,403 151,403 148,399 C147,395 154,390 158,383 Z"
+            fill="url(#tamilSkinTone)"
+          />
+          <path
+            d="M156,389 Q162,392 168,389"
+            stroke="#FAF6EC"
+            strokeWidth="1.4"
+            fill="none"
+            opacity="0.88"
+          />
+          {/* Right Foot */}
+          <path
+            d="M192,383 L203,383 C206,390 212,395 211,399 C208,403 196,403 192,399 Z"
+            fill="url(#tamilSkinTone)"
+          />
+          <path
+            d="M192,389 Q198,392 204,389"
+            stroke="#FAF6EC"
+            strokeWidth="1.4"
+            fill="none"
+            opacity="0.88"
+          />
+        </g>
+
+        {/* Standing Maroon Kanchipuram Pattu Saree Silhouette (Hips Down to Ankles) */}
         <path
-          d="M144,218 C118,242 98,274 104,306 C132,324 234,324 264,304 C266,274 244,242 214,218 Z"
+          d="M148,214 C138,246 135,310 130,384 C156,391 206,391 232,384 C228,312 224,246 214,214 Z"
           fill="url(#pattuMaroonBody)"
         />
-        {/* Draped Knee Folds & Classic Vertical Kosuvam Pleats */}
+        {/* Graceful Center Kosuvam Pleats Flowing Vertically Down to the Ankle Hem */}
         <path
-          d="M110,294 C144,274 184,272 222,292 M148,248 Q174,268 170,316 M188,244 Q194,274 196,316"
+          d="M172,218 C169,272 167,330 166,384 M180,218 C180,274 180,330 180,386 M189,218 C192,272 194,330 196,384 M152,248 C147,294 143,340 140,382 M210,248 C215,294 218,340 222,382"
           stroke="#3E080E"
-          strokeWidth="1.8"
+          strokeWidth="1.7"
           fill="none"
           opacity="0.72"
         />
-        {/* Sweeping Lower Gold Zari Saree Border Resting Gracefully Over Front Stone Edge */}
+        {/* Crisp Vertical Gold Zari Edge Running Along Inner Saree Pleats */}
         <path
-          d="M104,296 C142,314 224,314 262,294 L264,310 C226,328 140,328 106,310 Z"
+          d="M175,220 C174,274 173,328 172,380"
+          stroke="url(#zariGoldWeave)"
+          strokeWidth="2.1"
+          fill="none"
+          opacity="0.75"
+        />
+        {/* Sweeping Lower Gold Zari Saree Border Just Above Ankles */}
+        <path
+          d="M130,368 C160,375 202,375 232,368 L233,384 C203,391 159,391 129,384 Z"
           fill="url(#zariGoldWeave)"
         />
-        <path d="M106,304 C142,321 224,321 262,302" stroke="#731620" strokeWidth="2" fill="none" />
-
-        {/* One Delicate Bare Foot & Silver Kolusu Resting Gently Along Lower Fold */}
-        <path
-          d="M132,309 C126,316 122,324 128,328 C136,330 144,324 148,314 Z"
-          fill="url(#tamilSkinTone)"
-        />
-        <path
-          d="M130,318 Q138,321 144,317"
-          stroke="#FAF6EC"
-          strokeWidth="1.2"
-          fill="none"
-          opacity="0.82"
-        />
+        <path d="M130,376 C160,383 202,383 232,376" stroke="#731620" strokeWidth="2" fill="none" />
 
         {/* Fitted Deep Maroon Pattu Silk Blouse & Zari Sleeve Trim */}
         <path
@@ -582,13 +547,13 @@ export function ShrineMaidenHero() {
           fill="none"
         />
 
-        {/* Draped Maroon Pattu Pallu (Mundhanai) Flowing Over Left Shoulder Across Seated Waist */}
+        {/* Draped Maroon Pattu Pallu (Mundhanai) Flowing Over Left Shoulder & Hanging Beside Right Hip */}
         <path
-          d="M158,144 C146,168 148,198 164,226 C188,262 224,292 268,314 C282,286 290,254 290,224 C266,202 240,178 216,152 C198,142 178,140 158,144 Z"
+          d="M158,144 C146,168 150,198 164,224 C186,260 210,294 226,330 C238,314 246,282 246,246 C244,212 230,178 214,152 C198,142 178,140 158,144 Z"
           fill="url(#pattuPalluSilk)"
         />
         <path
-          d="M162,160 C190,192 224,228 264,264 M156,190 C184,224 218,258 256,292"
+          d="M162,160 C186,194 210,234 232,276 M156,190 C180,226 204,264 224,306"
           stroke="#420910"
           strokeWidth="1.3"
           fill="none"
@@ -596,17 +561,17 @@ export function ShrineMaidenHero() {
         />
         {/* Gold Zari Framing Pallu */}
         <path
-          d="M160,144 C188,158 240,188 288,224 L284,236 C236,202 188,172 154,156 Z"
+          d="M160,144 C188,162 222,196 244,234 L240,248 C218,210 184,174 154,156 Z"
           fill="url(#zariGoldWeave)"
         />
         <path
-          d="M160,214 C190,252 224,286 264,314 L274,302 C234,274 200,240 168,204 Z"
+          d="M158,214 C184,252 206,288 223,328 L232,320 C214,280 192,244 166,204 Z"
           fill="url(#zariGoldWeave)"
         />
 
-        {/* Subtle Golden Oddiyanam Waistband & Woven Saree Buttas */}
+        {/* Subtle Golden Oddiyanam Waistband & Woven Saree Buttas Along Standing Skirt */}
         <path
-          d="M148,214 C170,224 196,222 216,212"
+          d="M148,214 C170,223 196,222 214,212"
           stroke="url(#zariGoldWeave)"
           strokeWidth="3"
           fill="none"
@@ -614,12 +579,14 @@ export function ShrineMaidenHero() {
         <g fill="#F5DCA0" opacity="0.82">
           {[
             [194, 186],
-            [214, 202],
-            [232, 220],
-            [166, 260],
-            [190, 274],
-            [146, 276],
-            [216, 274],
+            [212, 206],
+            [222, 232],
+            [154, 268],
+            [180, 294],
+            [148, 326],
+            [206, 328],
+            [162, 348],
+            [196, 350],
           ].map(([bx, by], idx) => (
             <g key={idx} transform={`translate(${bx}, ${by}) rotate(20)`}>
               <ellipse cx="0" cy="0" rx="2.3" ry="1.4" />
@@ -684,7 +651,7 @@ export function ShrineMaidenHero() {
           ))}
         </g>
 
-        {/* Heroic Saraswati Veena Resting Diagonally Across Her Lap */}
+        {/* Heroic Saraswati Veena Held Diagonally Across Her Torso While Standing */}
         <g>
           {/* Secondary Resonator Gourd (Surakaya) Beneath Upper Neck */}
           <circle
@@ -740,7 +707,7 @@ export function ShrineMaidenHero() {
             </g>
           ))}
 
-          {/* Grand Polished Jackfruit Kudam Resonator Resting Over Right Thigh & Stone */}
+          {/* Grand Polished Jackfruit Kudam Resonator Poised Beside Her Right Hip */}
           <ellipse
             cx="236"
             cy="252"
@@ -813,8 +780,8 @@ export function ShrineMaidenHero() {
 
       <style>{`
         @keyframes veenaBodySway {
-          0%, 100% { transform: rotate(-2.1deg) translate(0px, 0px); }
-          50% { transform: rotate(2.1deg) translate(1px, -1.2px); }
+          0%, 100% { transform: rotate(-1.35deg) translate(0px, 0px); }
+          50% { transform: rotate(1.35deg) translate(0.8px, -1px); }
         }
         @keyframes veenaStringVibration {
           0%, 100% { opacity: 0.92; transform: translate(0px, 0px); }

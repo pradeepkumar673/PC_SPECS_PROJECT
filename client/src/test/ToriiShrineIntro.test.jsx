@@ -54,7 +54,9 @@ describe('ToriiShrineIntro cinematic preloader & click replay', () => {
     expect(screen.getByText(/ഇന്ന് എന്നോടൊപ്പം ചേർന്നതിന് നന്ദി/)).toBeInTheDocument();
     expect(screen.getByText('光の女神となる')).toBeInTheDocument();
     expect(screen.getByText('LOADING')).toBeInTheDocument();
-    expect(screen.getByText('cmdr. PradeepKumar welcomes you')).toBeInTheDocument();
+    expect(screen.getByTestId('intro-loading-subtitle')).toHaveTextContent(
+      'プラディープ・クマール司令官が歓迎します'
+    );
     expect(screen.getByAltText('Commander crest emblem')).toBeInTheDocument();
     expect(screen.getByTestId('intro-finale-word')).toBeInTheDocument();
     expect(screen.getByText('Please wait, the backend is connecting...')).toBeInTheDocument();
