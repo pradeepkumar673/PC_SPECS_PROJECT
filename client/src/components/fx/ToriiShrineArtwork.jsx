@@ -791,8 +791,8 @@ export function ShrineMaidenHero() {
           );
         })}
 
-        {/* Four Luminous Golden Saraswati Veena Strings */}
-        <g filter="url(#veenaStringsGlow)">
+        {/* Four Luminous Golden Saraswati Veena Strings (gently vibrating as she plays) */}
+        <g filter="url(#veenaStringsGlow)" className="veena-strings-play">
           {[-2.2, -0.7, 0.8, 2.3].map((off, idx) => (
             <line
               key={`str-${idx}`}
@@ -806,29 +806,114 @@ export function ShrineMaidenHero() {
             />
           ))}
         </g>
+
+        {/* Subtle Expanding Swara Resonance Rings Radiating from Kudam Soundhole */}
+        <circle
+          cx="228"
+          cy="242"
+          r="14"
+          fill="none"
+          stroke="#F5DCA0"
+          strokeWidth="1.2"
+          className="veena-swara-ring-a"
+        />
+        <circle
+          cx="228"
+          cy="242"
+          r="20"
+          fill="none"
+          stroke="#E9A6B7"
+          strokeWidth="1"
+          className="veena-swara-ring-b"
+        />
       </g>
 
-      {/* Graceful Playing Hands & Arms With Gold Bangles */}
-      {/* Left hand raised gracefully fingering the upper Veena fretboard */}
-      <path
-        d="M150,152 C142,162 138,170 144,174 C149,176 156,170 158,166"
-        stroke="url(#tamilSkinTone)"
-        strokeWidth="4.4"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <circle cx="145" cy="170" r="2.6" fill="none" stroke="#F5DCA0" strokeWidth="1.9" />
+      {/* Animated Graceful Playing Hands & Arms With Gold Bangles */}
+      {/* Left hand sliding & fretting delicately across upper Melam frets */}
+      <g className="veena-left-hand">
+        <path
+          d="M150,152 C136,158 130,166 136,172 C140,175 147,170 150,164"
+          stroke="url(#tamilSkinTone)"
+          strokeWidth="4.4"
+          strokeLinecap="round"
+          fill="none"
+        />
+        {/* Delicate fingers curved onto the fretboard strings */}
+        <path
+          d="M148,162 Q154,158 158,162 M146,166 Q152,163 156,167 M143,170 Q149,167 152,171"
+          stroke="url(#tamilSkinTone)"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <circle cx="141" cy="168" r="2.6" fill="none" stroke="#F5DCA0" strokeWidth="1.9" />
+      </g>
 
-      {/* Right arm curved gracefully down to pluck strings near the Kudam bridge */}
-      <path
-        d="M196,154 C214,178 220,206 212,232"
-        stroke="url(#tamilSkinTone)"
-        strokeWidth="4.4"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <circle cx="215" cy="222" r="2.6" fill="none" stroke="#F5DCA0" strokeWidth="1.9" />
-      <circle cx="217" cy="217" r="2.4" fill="none" stroke="#AA8950" strokeWidth="1.5" />
+      {/* Right forearm & fingers strumming rhythmically over strings near the Kudam bridge */}
+      <g className="veena-right-hand" style={{ transformOrigin: '204px 168px' }}>
+        <path
+          d="M196,154 C214,176 220,202 213,225"
+          stroke="url(#tamilSkinTone)"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+          fill="none"
+        />
+        {/* Open graceful Mudra plucking fingers poised right above golden strings */}
+        <path
+          d="M213,225 C215,231 219,235 223,234 M213,225 C212,232 213,238 217,240 M213,225 C209,231 208,236 211,239"
+          stroke="url(#tamilSkinTone)"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <circle cx="215" cy="217" r="2.6" fill="none" stroke="#F5DCA0" strokeWidth="1.9" />
+        <circle cx="217" cy="212" r="2.4" fill="none" stroke="#AA8950" strokeWidth="1.5" />
+      </g>
+
+      <style>{`
+        @keyframes veenaPluckStroke {
+          0%, 100% { transform: rotate(-4deg) translate(0px, -1px); }
+          50% { transform: rotate(5.5deg) translate(2px, 3px); }
+        }
+        @keyframes veenaLeftFrets {
+          0%, 100% { transform: translate(-2px, -2px); }
+          50% { transform: translate(4px, 3px); }
+        }
+        @keyframes veenaStringVibration {
+          0%, 100% { opacity: 0.92; transform: translate(0px, 0px); }
+          50% { opacity: 1; transform: translate(0.6px, -0.6px); }
+        }
+        @keyframes veenaSwaraWave {
+          0% { opacity: 0.68; transform: scale(0.75); }
+          100% { opacity: 0; transform: scale(2.1); }
+        }
+        .veena-right-hand {
+          animation: veenaPluckStroke 1.15s ease-in-out infinite;
+        }
+        .veena-left-hand {
+          animation: veenaLeftFrets 2.4s ease-in-out infinite;
+        }
+        .veena-strings-play {
+          animation: veenaStringVibration 0.16s ease-in-out infinite;
+        }
+        .veena-swara-ring-a {
+          transform-origin: 228px 242px;
+          animation: veenaSwaraWave 1.8s ease-out infinite;
+        }
+        .veena-swara-ring-b {
+          transform-origin: 228px 242px;
+          animation: veenaSwaraWave 1.8s ease-out 0.9s infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .veena-right-hand,
+          .veena-left-hand,
+          .veena-strings-play,
+          .veena-swara-ring-a,
+          .veena-swara-ring-b {
+            animation: none !important;
+          }
+        }
+      `}</style>
     </svg>
   );
 }
