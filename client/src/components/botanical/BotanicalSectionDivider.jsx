@@ -4,6 +4,7 @@ import { FallingPetals } from '../fx/FallingPetals.jsx';
 const SURFACE_HEX = {
   forest: '#14231B',
   'deep-forest': '#203B2B',
+  matrix: '#030805',
   parchment: '#F1E8D2',
   'aged-paper': '#E5D7B9',
   ivory: '#FAF6EC',
@@ -43,8 +44,8 @@ export function BotanicalSectionDivider({
         {/* Distant woodland contour shadow */}
         <path
           d="M0,92 C180,114 310,48 480,76 C630,100 760,36 930,66 C1090,94 1255,34 1440,76 L1440,160 L0,160 Z"
-          fill="#203B2B"
-          opacity="0.28"
+          fill={from === 'matrix' || to === 'matrix' ? '#0C1710' : '#203B2B'}
+          opacity="0.34"
         />
 
         {/* Irregular organic silhouette transition */}

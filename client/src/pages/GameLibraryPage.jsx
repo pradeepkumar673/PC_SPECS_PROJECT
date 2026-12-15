@@ -20,7 +20,6 @@ import {
   ComicActionBurst,
   ComicThoughtCloud,
   MangaBackdropTitle,
-  MangaCloudBand,
   MangaStarLogo,
 } from '../components/fx/MangaComicAccents.jsx';
 
@@ -212,7 +211,6 @@ export function GameLibraryPage() {
       {/* Dark Forest Archive Header */}
       <section className="manga-speedlines relative overflow-hidden bg-[#14231B] pt-10 pb-14 text-[#FAF6EC]">
         <MangaBackdropTitle text="GAME LIBRARY" tone="dark" className="top-4 opacity-80" />
-        <MangaCloudBand position="bottom" surface="forest" className="z-0 opacity-90" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>

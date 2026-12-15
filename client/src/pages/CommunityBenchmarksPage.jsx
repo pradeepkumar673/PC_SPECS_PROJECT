@@ -909,6 +909,8 @@ export function CommunityBenchmarksPage() {
           )}
         </div>
       </section>
+
+      <BotanicalSectionDivider from="parchment" to="forest" flip />
     </PageShell>
   );
 }

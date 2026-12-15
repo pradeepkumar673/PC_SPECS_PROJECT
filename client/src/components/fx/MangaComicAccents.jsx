@@ -140,16 +140,16 @@ export function MangaSparkleGlint({ color = '#FAF6EC', stroke = '#211F1B', class
 export const MangaStarLogo = MangaSparkleGlint;
 
 /**
- * Miniature anime character-sheet COLOR swatch badge inspired by the manga banner reference.
+ * Miniature anime character-sheet COLOR swatch strip inspired by key-art character banners.
  */
 export function MangaColorSwatchTag({ label = 'COLOR', className = '' }) {
   const swatches = ['#14231B', '#294C36', '#AA8950', '#E9A6B7', '#FAF6EC'];
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none inline-flex items-center gap-1.5 rounded border-2 border-[#211F1B] bg-[#F1E8D2] px-2 py-1 shadow-[3px_3px_0_#211F1B] select-none ${className}`}
+      className={`pointer-events-none inline-flex items-center gap-2 rounded-sm border-2 border-[#211F1B] bg-[#FAF6EC] px-2.5 py-1 shadow-[3px_3px_0_#211F1B] select-none ${className}`}
     >
-      <span className="font-anime text-[9px] font-bold tracking-widest text-[#211F1B]">
+      <span className="font-anime text-[9px] font-bold tracking-[0.18em] text-[#211F1B] uppercase">
         {label}
       </span>
       <span className="flex items-center gap-0.5">
@@ -166,29 +166,109 @@ export function MangaColorSwatchTag({ label = 'COLOR', className = '' }) {
 }
 
 /**
- * Oversized hollow outlined manga background typography + sleek horizontal speed bars.
+ * Framed dark anime spec-tag pill inspired by "MODIFIER ■" / "TRAILBLAZER ■" callouts.
+ */
+export function AnimeCharacterTag({
+  label = 'SYSTEM CODEX',
+  accentColor = '#E9A6B7',
+  className = '',
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none inline-flex items-center gap-2 border-2 border-[#211F1B] bg-[#14231B] px-2.5 py-1 shadow-[3px_3px_0_#AA8950] select-none ${className}`}
+    >
+      <span className="font-anime text-[10px] font-bold tracking-[0.16em] text-[#FAF6EC] uppercase italic">
+        {label}
+      </span>
+      <span
+        style={{ backgroundColor: accentColor }}
+        className="h-2.5 w-2.5 border border-[#FAF6EC]/70"
+      />
+    </div>
+  );
+}
+
+/**
+ * Vertical telemetry readout card matching the "16:53 FRIDAY / DATE" anime UI block.
+ */
+export function AnimeTelemetryBadge({
+  primary = '60+',
+  secondary = 'FPS BENCH',
+  caption = 'DETERMINISTIC',
+  className = '',
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none inline-flex items-stretch overflow-hidden rounded border-2 border-[#211F1B] bg-[#203B2B] shadow-[3px_3px_0_#AA8950] select-none ${className}`}
+    >
+      <div className="flex flex-col justify-center bg-[#14231B] px-2.5 py-1 text-center">
+        <span className="font-numeric text-sm leading-none font-bold text-[#FAF6EC]">
+          {primary}
+        </span>
+        <span className="font-anime mt-0.5 text-[8px] font-bold tracking-widest text-[#E9A6B7] uppercase">
+          {caption}
+        </span>
+      </div>
+      <div className="flex items-center border-l border-[#AA8950]/50 bg-[#F1E8D2] px-2 py-1">
+        <span className="font-anime text-[9px] font-bold tracking-[0.16em] text-[#211F1B] uppercase [writing-mode:vertical-rl]">
+          {secondary}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Oversized slanted hollow-outlined anime poster typography sliced by sleek speed stripes & star glints.
  */
 export function MangaBackdropTitle({ text, tone = 'dark', className = '' }) {
-  const fillColor = tone === 'light' ? 'rgba(33, 31, 27, 0.14)' : 'rgba(170, 137, 80, 0.24)';
-  const barColor = tone === 'light' ? 'rgba(170, 137, 80, 0.22)' : 'rgba(250, 246, 236, 0.14)';
+  const isLight = tone === 'light';
+  const fillColor = isLight ? 'rgba(20, 35, 27, 0.06)' : 'rgba(250, 246, 236, 0.045)';
+  const strokeColor = isLight ? 'rgba(33, 31, 27, 0.24)' : 'rgba(170, 137, 80, 0.34)';
+  const stripeMain = isLight ? 'rgba(170, 137, 80, 0.42)' : 'rgba(233, 166, 183, 0.35)';
+  const stripeSub = isLight ? 'rgba(33, 31, 27, 0.28)' : 'rgba(250, 246, 236, 0.22)';
 
   return (
     <div
       aria-hidden="true"
       className={`pointer-events-none absolute inset-x-0 overflow-hidden select-none ${className}`}
     >
-      <div
-        style={{
-          color: fillColor,
-        }}
-        className="font-manga-outline text-center text-[72px] leading-none font-bold tracking-[0.06em] whitespace-nowrap uppercase sm:text-[122px] lg:text-[168px]"
-      >
-        {text}
+      <div className="relative mx-auto flex max-w-7xl items-center justify-center">
+        <div
+          style={{
+            color: fillColor,
+            WebkitTextStroke: `2px ${strokeColor}`,
+          }}
+          className="font-manga-outline -skew-x-12 text-center text-[72px] leading-none font-extrabold tracking-[0.04em] whitespace-nowrap uppercase italic sm:text-[124px] lg:text-[168px]"
+        >
+          {text}
+        </div>
+        {/* Signature horizontal slicing speed bars across the poster lettering */}
+        <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-between px-4 sm:px-10">
+          <div className="flex items-center gap-2">
+            <span
+              style={{ backgroundColor: stripeMain }}
+              className="h-1.5 w-20 rounded-full border border-[#211F1B]/35 sm:h-2 sm:w-44"
+            />
+            <span
+              style={{ backgroundColor: stripeSub }}
+              className="h-1.5 w-5 rounded-full sm:h-2 sm:w-8"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <span
+              style={{ backgroundColor: stripeSub }}
+              className="h-1.5 w-6 rounded-full sm:h-2 sm:w-10"
+            />
+            <span
+              style={{ backgroundColor: stripeMain }}
+              className="h-1.5 w-24 rounded-full border border-[#211F1B]/35 sm:h-2 sm:w-52"
+            />
+          </div>
+        </div>
       </div>
-      <div
-        style={{ backgroundColor: barColor }}
-        className="mx-auto mt-[-22px] h-2 w-2/3 rounded-full sm:mt-[-34px] sm:h-3"
-      />
     </div>
   );
 }
@@ -197,11 +277,12 @@ export function MangaBackdropTitle({ text, tone = 'dark', className = '' }) {
  * Stylized vector manga cloud & floating wind-pill rim inspired by comic/anime header collages.
  */
 export function MangaCloudBand({ position = 'bottom', surface = 'forest', className = '' }) {
+  const isAgedPaper = surface === 'aged-paper';
   const isParchment = surface === 'parchment';
-  const fill = isParchment ? '#FAF6EC' : '#203B2B';
-  const subFill = isParchment ? '#E5D7B9' : '#294C36';
+  const fill = isAgedPaper ? '#E5D7B9' : isParchment ? '#F1E8D2' : '#14231B';
+  const subFill = isAgedPaper ? '#F1E8D2' : isParchment ? '#E5D7B9' : '#203B2B';
   const stroke = '#211F1B';
-  const pillFill = isParchment ? '#AA8950' : '#AA8950';
+  const pillFill = '#AA8950';
 
   return (
     <div

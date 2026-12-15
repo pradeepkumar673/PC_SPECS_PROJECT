@@ -112,7 +112,7 @@ test.describe('Public navigation: Home -> Game Library -> Game Detail & Design S
     // Botanical branches, divider, canopy footer & MoonlitPetals are non-blocking overlays
     await expect(page.getByTestId('botanical-hero-branches')).toBeVisible();
     await expect(page.getByTestId('botanical-hero-branches')).toHaveClass(/pointer-events-none/);
-    await expect(page.getByTestId('botanical-divider')).toHaveCount(4);
+    await expect(page.getByTestId('botanical-divider')).toHaveCount(5);
     await expect(page.getByTestId('botanical-divider').first()).toBeVisible();
     await expect(page.getByTestId('botanical-footer-branches')).toBeVisible();
     await expect(page.getByTestId('moonlit-petals')).toBeVisible();

@@ -25,7 +25,6 @@ import {
   ComicActionBurst,
   ComicThoughtCloud,
   MangaBackdropTitle,
-  MangaCloudBand,
 } from '../components/fx/MangaComicAccents.jsx';
 
 export function HardwarePage() {
@@ -520,7 +519,6 @@ export function HardwarePage() {
       {/* Dark Forest Hero Header */}
       <section className="manga-speedlines relative overflow-hidden bg-[#14231B] pt-24 pb-14 text-[#FAF6EC] sm:pt-28">
         <MangaBackdropTitle text="HARDWARE" tone="dark" className="top-12 opacity-80" />
-        <MangaCloudBand position="bottom" surface="forest" className="z-0 opacity-90" />
         <BlossomCanopy />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">

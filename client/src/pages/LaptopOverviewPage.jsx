@@ -1025,6 +1025,8 @@ export function LaptopOverviewPage() {
           </RPGStatPanel>
         </div>
       </section>
+
+      <BotanicalSectionDivider from="parchment" to="forest" flip />
     </PageShell>
   );
 }

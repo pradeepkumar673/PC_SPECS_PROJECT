@@ -102,6 +102,8 @@ export function AccountPage() {
           )}
         </div>
       </section>
+
+      <BotanicalSectionDivider from="parchment" to="forest" flip />
     </PageShell>
   );
 }

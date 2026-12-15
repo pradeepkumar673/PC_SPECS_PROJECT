@@ -54,7 +54,7 @@ export function Footer() {
     <footer
       ref={footerRef}
       data-prompt8-footer-slot="container"
-      className="relative mt-0 border-t border-[#AA8950]/40 bg-[#14231B] pt-32 pb-28 text-xs text-[#C9D2C4] sm:pt-36 sm:pb-32"
+      className="relative mt-0 bg-[#14231B] pt-32 pb-28 text-xs text-[#C9D2C4] sm:pt-36 sm:pb-32"
     >
       {/* Clipped atmospheric backdrop & botanical branches so SocialPreviewDock's hover card is never clipped */}
       <div
@@ -65,7 +65,7 @@ export function Footer() {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(20, 35, 27, 0.92) 0%, rgba(16, 29, 22, 0.98) 55%, #101D16 100%)',
+              'linear-gradient(180deg, #14231B 0%, rgba(16, 29, 22, 0.98) 55%, #101D16 100%)',
           }}
         />
         <div

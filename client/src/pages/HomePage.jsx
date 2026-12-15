@@ -41,6 +41,8 @@ import { Skeleton } from '../components/ui/Skeleton.jsx';
 import { SakugaButton } from '../components/ui/SakugaButton.jsx';
 import { SakugaTooltip } from '../components/ui/SakugaComponents.jsx';
 import {
+  AnimeCharacterTag,
+  AnimeTelemetryBadge,
   ComicActionBurst,
   ComicThoughtCloud,
   MangaBackdropTitle,
@@ -181,17 +183,25 @@ export function HomePage() {
           }}
         />
         <BotanicalHeroBranches />
-        <MangaCloudBand position="bottom" surface="forest" className="z-[6] opacity-90" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-24 bg-gradient-to-b from-transparent to-[#14231B]"
+        />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-end gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <Badge variant="blossom">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="font-anime">Hardware Codex &amp; Game Telemetry</span>
-              </Badge>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Badge variant="blossom">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="font-anime">Hardware Codex &amp; Game Telemetry</span>
+                </Badge>
+                <span className="font-anime-script hidden text-lg text-[#F4C8D2]/90 sm:inline">
+                  Sanctuary Edition
+                </span>
+              </div>
 
-              <h1 className="font-display mt-5 text-4xl leading-[1.03] font-bold tracking-wide text-[#FAF6EC] uppercase sm:text-6xl">
+              <h1 className="font-display mt-5 text-4xl leading-[1.03] font-bold tracking-wide text-[#FAF6EC] uppercase italic sm:text-6xl">
                 KNOW YOUR MACHINE.
                 <span className="mt-1 block text-[#F4C8D2]">ENTER ANY WORLD.</span>
               </h1>
@@ -357,10 +367,23 @@ export function HomePage() {
                 <ComicActionBurst label="BOOM!!" tone="vermilion" tilt={7} />
               </div>
 
-              <div className="relative w-full max-w-sm rounded-xl border-2 border-[#211F1B] bg-[#14231B]/90 p-5 shadow-[6px_6px_0_#AA8950] backdrop-blur-sm">
+              <div className="relative w-full max-w-sm rounded-xl border-2 border-[#211F1B] bg-[#14231B]/92 p-5 shadow-[6px_6px_0_#AA8950] backdrop-blur-sm">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <AnimeCharacterTag label="CODEX" accentColor="#E9A6B7" />
+                    <MangaColorSwatchTag label="PALETTE" />
+                  </div>
+                  <MangaSparkleGlint
+                    color="#FAF6EC"
+                    stroke="#211F1B"
+                    className="h-5 w-5 shrink-0"
+                  />
+                </div>
                 <div className="mb-3 flex items-center justify-between gap-2">
-                  <MangaColorSwatchTag label="PALETTE" />
-                  <MangaSparkleGlint color="#FAF6EC" stroke="#211F1B" className="h-5 w-5" />
+                  <AnimeTelemetryBadge primary="60+" caption="REAL FPS" secondary="TELEMETRY" />
+                  <span className="font-anime-script text-sm text-[#AA8950]">
+                    Verified Spec Engine
+                  </span>
                 </div>
                 <div className="flex items-center justify-between border-b border-[#AA8950]/35 pb-3">
                   <span className="text-[11px] font-semibold tracking-widest text-[#AA8950] uppercase">
@@ -413,7 +436,7 @@ export function HomePage() {
         className="parchment-surface manga-halftone relative overflow-x-clip pt-14 pb-20 text-[#211F1B]"
       >
         <MangaBackdropTitle text="ARCHIVE" tone="light" className="top-6 opacity-80" />
-        <MangaCloudBand position="bottom" surface="parchment" className="z-0 opacity-95" />
+        <MangaCloudBand position="bottom" surface="aged-paper" className="z-0 opacity-95" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#211F1B]/25 pb-5">
             <div>
@@ -744,7 +767,6 @@ export function HomePage() {
         aria-labelledby="laptop-preview-heading"
         className="parchment-surface manga-halftone relative overflow-hidden pt-16 pb-20"
       >
-        <MangaCloudBand position="bottom" surface="parchment" className="z-0 opacity-90" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
@@ -853,12 +875,12 @@ export function HomePage() {
         </div>
       </section>
 
-      <BotanicalSectionDivider from="parchment" to="forest" />
+      <BotanicalSectionDivider from="parchment" to="matrix" withPetals />
 
       {/* SECTION 6 — MATRIX PREVIEW (Theme-Aligned Forest-Obsidian Tamil Matrix Showcase) */}
       <section
         aria-labelledby="matrix-preview-heading"
-        className="relative overflow-hidden border-y border-[#AA8950]/40 bg-[#030805] py-28 sm:py-32"
+        className="relative overflow-hidden bg-[#030805] py-28 sm:py-32"
       >
         <TamilAsciiRain className="absolute inset-0 z-0 opacity-100" columnWidth={24} fadeEdges />
         <BlossomCanopy intensity="subtle" />
@@ -914,6 +936,8 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <BotanicalSectionDivider from="matrix" to="forest" flip withPetals />
     </PageShell>
   );
 }

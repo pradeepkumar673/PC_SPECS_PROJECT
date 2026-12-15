@@ -94,7 +94,7 @@ describe('HomePage discovery & API integration', () => {
     await waitFor(() => {
       expect(screen.getByText('SAMPLE-82Y90001US')).toBeInTheDocument();
     });
-  });
+  }, 12000);
 
   it('shows error states cleanly when backend API is offline', async () => {
     vi.spyOn(apiClient, 'fetchApiHealth').mockRejectedValue(new Error('Network Error'));

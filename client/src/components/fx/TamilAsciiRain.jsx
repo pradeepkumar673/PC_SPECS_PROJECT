@@ -326,8 +326,8 @@ export function TamilAsciiRain({
       <canvas ref={canvasRef} className="h-full w-full" />
       {fadeEdges && (
         <>
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#08120C] via-[#08120C]/55 to-transparent" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#08120C] via-[#08120C]/55 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#030805] via-[#030805]/50 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#030805] via-[#030805]/50 to-transparent" />
         </>
       )}
       {reducedMotion && (

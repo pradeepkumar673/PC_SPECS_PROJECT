@@ -22,8 +22,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --font-sans: 'M PLUS 1p', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
-  --font-display: 'RocknRoll One', 'Dela Gothic One', 'Noto Sans Tamil', sans-serif;
+  --font-sans: 'Space Grotesk', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+  --font-display: 'Chakra Petch', 'Space Grotesk', 'Noto Sans Tamil', sans-serif;
 }
 
 :root {
@@ -95,11 +95,12 @@
   --gip-blossom-pink: var(--color-blossom-pink);
   --gip-soft-petal: var(--color-soft-petal);
 
-  /* Typography Tokens — Japanese Manga Display + Clean Editorial UI */
-  --font-display: 'RocknRoll One', 'Dela Gothic One', 'Noto Sans Tamil', sans-serif;
-  --font-anime: 'Reggae One', 'RocknRoll One', sans-serif;
-  --font-manga-outline: 'Rampart One', 'Dela Gothic One', sans-serif;
-  --font-sans: 'M PLUS 1p', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+  /* Typography Tokens — Sleek Anime Key-Art Display + Technical Telemetry UI */
+  --font-display: 'Chakra Petch', 'Space Grotesk', 'Noto Sans Tamil', sans-serif;
+  --font-anime: 'Chakra Petch', 'Space Grotesk', sans-serif;
+  --font-anime-script: 'Kaushan Script', Georgia, cursive;
+  --font-manga-outline: 'Syne', 'Chakra Petch', sans-serif;
+  --font-sans: 'Space Grotesk', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
   --font-tamil: 'Noto Sans Tamil', 'Latha', 'Vijaya', sans-serif;
   --font-tamil-serif: 'Noto Sans Tamil', Georgia, serif;
   --font-numeric: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -141,17 +142,22 @@
   h3,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: 0.025em;
+    letter-spacing: 0.03em;
   }
 
   .font-anime {
     font-family: var(--font-anime);
-    letter-spacing: 0.03em;
+    letter-spacing: 0.06em;
+  }
+
+  .font-anime-script {
+    font-family: var(--font-anime-script);
+    letter-spacing: 0.01em;
   }
 
   .font-manga-outline {
     font-family: var(--font-manga-outline);
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
   }
 
   .font-tamil {
