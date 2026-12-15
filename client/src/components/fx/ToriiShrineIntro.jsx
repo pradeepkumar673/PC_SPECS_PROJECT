@@ -662,6 +662,7 @@ export function ToriiShrineIntroProvider({ children }) {
   const gridOverlayRef = useRef(null);
   const leftTextRef = useRef(null);
   const leftTeluguTextRef = useRef(null);
+  const leftMalayalamTextRef = useRef(null);
   const rightTextRef = useRef(null);
   const climaxTextRef = useRef(null);
   const progressBarRef = useRef(null);
@@ -1255,7 +1256,7 @@ export function ToriiShrineIntroProvider({ children }) {
         gridOverlayRef.current.style.opacity = String(gOp);
       }
 
-      // Left straight Tamil line: smooth flow bottom -> top (unbounded actual pixel height)
+      // Left straight Tamil line: bright pure white flow bottom -> top
       const leftH = leftTextRef.current?.offsetHeight || height * 2.1;
       const leftHeightVh = Math.max(22, (leftH / Math.max(1, height)) * 100);
       const leftDuration = 0.64;
@@ -1264,15 +1265,16 @@ export function ToriiShrineIntroProvider({ children }) {
       const leftEndY = -leftHeightVh - 6;
       if (leftTextRef.current) {
         const yVh = lerp(leftStartY, leftEndY, lt);
-        const op = lt >= 1 ? 0 : Math.max(0.45, Math.sin(clamp01(lt + 0.06) * Math.PI)) * fadeOut;
+        const op = lt >= 1 ? 0 : fadeOut;
         leftTextRef.current.style.transform = `translate3d(0, ${yVh.toFixed(2)}vh, 0)`;
         leftTextRef.current.style.opacity = String(op);
       }
 
-      // Beside Tamil on the left: straight Telugu line flowing top -> down
-      // starts immediately when Tamil's true bottom edge reaches 50vh (screen middle)
-      const triggerLt = clamp01((leftStartY + leftHeightVh - 50) / (leftStartY - leftEndY));
+      // Trigger both Telugu (top -> down) and Malayalam (bottom -> top) beside Tamil
+      // the instant the Tamil train reaches the top 25% of the screen (25vh)
+      const triggerLt = clamp01((leftStartY - 25) / (leftStartY - leftEndY));
       const triggerP = 0.01 + leftDuration * triggerLt;
+
       if (leftTeluguTextRef.current) {
         const telH = leftTeluguTextRef.current.offsetHeight || height * 1.75;
         const telHeightVh = Math.max(20, (telH / Math.max(1, height)) * 100);
@@ -1290,6 +1292,27 @@ export function ToriiShrineIntroProvider({ children }) {
                 fadeOut;
           leftTeluguTextRef.current.style.transform = `translate3d(0, ${telYVh.toFixed(2)}vh, 0)`;
           leftTeluguTextRef.current.style.opacity = String(telOp);
+        }
+      }
+
+      // Column 3 beside Telugu: straight Malayalam line flowing bottom -> top
+      if (leftMalayalamTextRef.current) {
+        const malH = leftMalayalamTextRef.current.offsetHeight || height * 1.85;
+        const malHeightVh = Math.max(20, (malH / Math.max(1, height)) * 100);
+        if (p < triggerP) {
+          leftMalayalamTextRef.current.style.transform = 'translate3d(0, 98vh, 0)';
+          leftMalayalamTextRef.current.style.opacity = '0';
+        } else {
+          const malT = clamp01((p - triggerP) / Math.max(0.2, 0.94 - triggerP));
+          const malYVh = lerp(96, -malHeightVh - 6, malT);
+          const malOp =
+            malT >= 1
+              ? 0
+              : Math.min(1, smoothstep(0, 0.03, malT)) *
+                (1 - smoothstep(0.86, 0.97, malT)) *
+                fadeOut;
+          leftMalayalamTextRef.current.style.transform = `translate3d(0, ${malYVh.toFixed(2)}vh, 0)`;
+          leftMalayalamTextRef.current.style.opacity = String(malOp);
         }
       }
 
@@ -1377,6 +1400,10 @@ export function ToriiShrineIntroProvider({ children }) {
     () => splitVerticalGraphemes(text.leftTeluguScroll, 'te'),
     [text.leftTeluguScroll]
   );
+  const malayalamGraphemes = useMemo(
+    () => splitVerticalGraphemes(text.leftMalayalamScroll, 'ml'),
+    [text.leftMalayalamScroll]
+  );
 
   return (
     <ToriiIntroContext.Provider value={contextValue}>
@@ -1423,9 +1450,9 @@ export function ToriiShrineIntroProvider({ children }) {
             </div>
           </div>
 
-          {/* Left Side Pair: Single straight vertical Tamil line (bottom -> top) & Telugu beside it (top -> down) */}
-          <div className="pointer-events-none absolute left-[9%] top-0 z-[5] flex items-start gap-6 sm:left-[14%] sm:gap-9">
-            {/* Straight Column 1: Tamil white greeting rising smoothly bottom -> top */}
+          {/* Left Side Trio: Tamil (bottom -> top), Telugu beside it (top -> down), & Malayalam beside Telugu (bottom -> top) */}
+          <div className="pointer-events-none absolute left-[4.5%] top-0 z-[5] flex items-start gap-4 sm:left-[8%] sm:gap-7">
+            {/* Straight Column 1: Luminous pure-white Tamil train rising bottom -> top */}
             <div
               ref={leftTextRef}
               data-testid="intro-tamil-scroll"
@@ -1434,9 +1461,10 @@ export function ToriiShrineIntroProvider({ children }) {
               style={{
                 fontFamily: '"Noto Sans Tamil", "Latha", sans-serif',
                 transform: reducedMotion ? 'translate3d(0, 8vh, 0)' : 'translate3d(0, 96vh, 0)',
-                opacity: reducedMotion ? 1 : 0.45,
+                opacity: 1,
                 color: '#FFFFFF',
-                textShadow: '0 1px 4px rgba(0, 0, 0, 0.88), 0 2px 12px rgba(20, 35, 27, 0.78)',
+                textShadow:
+                  '0 0 8px rgba(255, 255, 255, 0.78), 0 0 18px rgba(255, 255, 255, 0.42), 0 2px 5px rgba(0, 0, 0, 0.72)',
               }}
             >
               <span className="sr-only">{text.leftScroll}</span>
@@ -1455,7 +1483,7 @@ export function ToriiShrineIntroProvider({ children }) {
               )}
             </div>
 
-            {/* Straight Column 2 (right beside Tamil): Telugu white greeting falling top -> down */}
+            {/* Straight Column 2 (beside Tamil): Telugu white train flowing top -> down */}
             <div
               ref={leftTeluguTextRef}
               data-testid="intro-telugu-scroll"
@@ -1466,7 +1494,8 @@ export function ToriiShrineIntroProvider({ children }) {
                 transform: reducedMotion ? 'translate3d(0, 8vh, 0)' : 'translate3d(0, -180vh, 0)',
                 opacity: reducedMotion ? 1 : 0,
                 color: '#FFFFFF',
-                textShadow: '0 1px 4px rgba(0, 0, 0, 0.88), 0 2px 12px rgba(20, 35, 27, 0.78)',
+                textShadow:
+                  '0 0 6px rgba(255, 255, 255, 0.45), 0 1px 4px rgba(0, 0, 0, 0.85), 0 2px 12px rgba(20, 35, 27, 0.75)',
               }}
             >
               <span className="sr-only">{text.leftTeluguScroll}</span>
@@ -1476,6 +1505,37 @@ export function ToriiShrineIntroProvider({ children }) {
                 ) : (
                   <span
                     key={`te-${idx}`}
+                    aria-hidden="true"
+                    className="text-xs leading-[1.03] font-bold text-white sm:text-sm md:text-[15px]"
+                  >
+                    {glyph}
+                  </span>
+                )
+              )}
+            </div>
+
+            {/* Straight Column 3 (beside Telugu): Malayalam white train rising bottom -> top */}
+            <div
+              ref={leftMalayalamTextRef}
+              data-testid="intro-malayalam-scroll"
+              aria-label={text.leftMalayalamScroll}
+              className="flex flex-col items-center will-change-transform"
+              style={{
+                fontFamily: '"Noto Sans Malayalam", "Kartika", sans-serif',
+                transform: reducedMotion ? 'translate3d(0, 8vh, 0)' : 'translate3d(0, 98vh, 0)',
+                opacity: reducedMotion ? 1 : 0,
+                color: '#FFFFFF',
+                textShadow:
+                  '0 0 6px rgba(255, 255, 255, 0.45), 0 1px 4px rgba(0, 0, 0, 0.85), 0 2px 12px rgba(20, 35, 27, 0.75)',
+              }}
+            >
+              <span className="sr-only">{text.leftMalayalamScroll}</span>
+              {malayalamGraphemes.map((glyph, idx) =>
+                glyph.trim() === '' ? (
+                  <span key={`ml-sp-${idx}`} aria-hidden="true" className="h-1.5 sm:h-2" />
+                ) : (
+                  <span
+                    key={`ml-${idx}`}
                     aria-hidden="true"
                     className="text-xs leading-[1.03] font-bold text-white sm:text-sm md:text-[15px]"
                   >

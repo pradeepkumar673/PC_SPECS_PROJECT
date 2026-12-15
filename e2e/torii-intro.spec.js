@@ -14,6 +14,7 @@ test.describe('Torii Shrine Loading Intro & Interactive Optical Reveal', () => {
     await expect(intro).toBeVisible();
     await expect(page.getByText(/இன்று என்னுடன் இணைந்ததற்கு நன்றி/)).toBeAttached();
     await expect(page.getByText(/ఈరోజు నాతో చేరినందుకు ధన్యవాదాలు/)).toBeAttached();
+    await expect(page.getByText(/ഇന്ന് എന്നോടൊപ്പം ചേർന്നതിന് നന്ദി/)).toBeAttached();
 
     const overflowDuringIntro = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
