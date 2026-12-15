@@ -32,6 +32,10 @@ const AUDIT_ROUTES = [
 ];
 
 test.describe('Responsive 6-Viewport & Visual Quality Audit', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => window.sessionStorage.setItem('gip_torii_intro_done', '1'));
+  });
+
   test('verifies all routes, navigation, images, charts, tables, forms & footer across 6 viewports', async ({
     page,
   }, testInfo) => {

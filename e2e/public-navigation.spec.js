@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Public navigation: Home -> Game Library -> Game Detail & Design System', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => window.sessionStorage.setItem('gip_torii_intro_done', '1'));
+  });
+
   test('navigates Home -> Game Library -> Game Detail cleanly with zero horizontal overflow', async ({
     page,
   }) => {

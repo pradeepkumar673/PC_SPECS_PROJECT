@@ -4,6 +4,7 @@ import { Menu, Search, ShieldCheck, User, X } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 import { fireSakugaEffect, fireSakugaTooltipPop } from '../ui/sakugaFXBridge.js';
+import { useToriiIntro } from '../fx/toriiIntroContext.js';
 import { TAMIL_LABELS } from '../../theme/tamilCopy.js';
 
 const NAV_ITEMS = [
@@ -221,6 +222,7 @@ function TornPaperEdge({ className = '' }) {
 export function Navbar({ extraLinks = [], transparentOverHero = false }) {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
+  const { replayIntro } = useToriiIntro();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -419,6 +421,41 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
 
             <HeaderSakugaItem
               align="right"
+              hint="Awaken the Crimson Torii Shrine loading cinematic with flute sound."
+            >
+              <button
+                type="button"
+                data-sakuga-variant="header"
+                data-sakuga-handled="true"
+                onPointerDown={triggerHeaderPress}
+                onClick={(e) => {
+                  triggerHeaderBurst(e);
+                  replayIntro();
+                }}
+                aria-label="Replay Torii shrine intro"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#AA8950] bg-[#14231B] text-[#F4C8D2] shadow-sm transition hover:border-[#FF4D4D] hover:bg-[#203B2B] hover:text-[#FFE4E6]"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 6c5 1.8 13 1.8 18 0" />
+                  <path d="M5 10h14" />
+                  <path d="M7.5 7.5v12.5" />
+                  <path d="M16.5 7.5v12.5" />
+                  <path d="M12 6.5V10" />
+                </svg>
+              </button>
+            </HeaderSakugaItem>
+
+            <HeaderSakugaItem
+              align="right"
               hint={
                 user ? 'Manage your saved laptops & account.' : 'Sign in to save laptop profiles.'
               }
@@ -513,7 +550,22 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
                 </NavLink>
               </li>
             ))}
-            <li className="border-t border-[#AA8950]/40 pt-2">
+            <li className="flex flex-col gap-2 border-t border-[#AA8950]/40 pt-2">
+              <button
+                type="button"
+                data-sakuga-variant="header"
+                data-sakuga-handled="true"
+                onPointerDown={triggerHeaderPress}
+                onClick={(e) => {
+                  triggerHeaderBurst(e);
+                  setMobileOpen(false);
+                  replayIntro();
+                }}
+                className="flex w-full items-center justify-between rounded-md border border-[#AA8950]/80 bg-[#203B2B] px-3 py-2 text-sm font-bold text-[#F4C8D2]"
+              >
+                <span>Shrine Gate Intro</span>
+                <span className="text-xs text-[#AA8950]">Replay</span>
+              </button>
               <Link
                 to="/account"
                 data-sakuga-variant="header"

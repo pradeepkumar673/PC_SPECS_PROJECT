@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Step 13 Quality, Security, Resilience, Accessibility & Core E2E Audit', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => window.sessionStorage.setItem('gip_torii_intro_done', '1'));
+  });
+
   test('completes core journey (search -> auth -> profile -> compatibility -> FPS -> settings -> overview -> benchmark -> moderation) with zero console or 5xx errors', async ({
     page,
   }, testInfo) => {
