@@ -1217,9 +1217,13 @@ export default function NightSceneBacklit(props: NightSceneBacklitProps) {
       drawAdd(scene.bloom, 0.14 * gA);
 
       // petals
+      const hasCustomPetal = typeof adv.petalColor === 'string' && adv.petalColor.trim().length > 0;
       const pc = parseColor(adv.petalColor, [237, 230, 234]);
+      const petalShadeTarget: [number, number, number] = hasCustomPetal
+        ? [pc[0] * 0.65, pc[1] * 0.45, pc[2] * 0.45]
+        : blossom;
       const cols: string[] = [];
-      for (let i = 0; i < 8; i++) cols.push(rgbStr(mix(pc, blossom, (i / 7) * 0.6)));
+      for (let i = 0; i < 8; i++) cols.push(rgbStr(mix(pc, petalShadeTarget, (i / 7) * 0.58)));
       const uP = (Hd / 414) * (num(P.scale, 100) / 100) * (num(adv.petalSize, 100) / 100);
       const fall = num(adv.fallSpeed, 100) / 100;
       const drift = num(adv.drift, -5) / 1000;
@@ -1277,7 +1281,14 @@ export default function NightSceneBacklit(props: NightSceneBacklitProps) {
       // near-lens bokeh petals
       if (!reduced) {
         const bop = num(adv.bokehOpacity, 85) / 100;
-        const pink = mix(blossom, [255, 255, 255], 0.35);
+        const bokehBase = hasCustomPetal ? pc : blossom;
+        const bokehEdge = mix(bokehBase, [255, 255, 255], hasCustomPetal ? 0.16 : 0.35);
+        const bokehCore = hasCustomPetal
+          ? mix(bokehBase, [255, 224, 224], 0.3)
+          : ([255, 250, 252] as [number, number, number]);
+        const bokehMid = hasCustomPetal
+          ? mix(bokehBase, [255, 195, 200], 0.14)
+          : ([255, 244, 250] as [number, number, number]);
         ctx.globalCompositeOperation = 'lighter';
         for (const e of ev.list) {
           const age = t - e.t0;
@@ -1289,10 +1300,10 @@ export default function NightSceneBacklit(props: NightSceneBacklitProps) {
           const y = -r + 2.2 * Hd * age;
           ctx.setTransform(1.15, 0, 0, 0.9, x, y);
           const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-          gr.addColorStop(0, `rgba(255,250,252,${a})`);
-          gr.addColorStop(0.45, `rgba(255,244,250,${a * 0.85})`);
-          gr.addColorStop(0.75, rgbStr(pink, a * 0.35));
-          gr.addColorStop(1, rgbStr(pink, 0));
+          gr.addColorStop(0, rgbStr(bokehCore, a));
+          gr.addColorStop(0.45, rgbStr(bokehMid, a * 0.85));
+          gr.addColorStop(0.75, rgbStr(bokehEdge, a * 0.38));
+          gr.addColorStop(1, rgbStr(bokehEdge, 0));
           ctx.fillStyle = gr;
           ctx.beginPath();
           ctx.arc(0, 0, r, 0, TAU);

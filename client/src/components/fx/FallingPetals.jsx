@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 
 const BLOSSOM_PETAL_COLORS = [
-  'rgba(244, 200, 210, 0.88)', // Soft Petal #F4C8D2
-  'rgba(233, 166, 183, 0.84)', // Blossom Pink #E9A6B7
-  'rgba(250, 246, 236, 0.68)', // Warm Ivory sheen #FAF6EC
+  'rgba(220, 52, 60, 0.90)', // Crimson Sakura Petal
+  'rgba(185, 36, 46, 0.86)', // Deep Scarlet Petal
+  'rgba(169, 76, 54, 0.78)', // Warm Vermilion Petal
 ];
 
 const DENSITY_MAP = {
