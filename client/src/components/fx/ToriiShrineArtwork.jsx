@@ -401,12 +401,64 @@ export function MonumentalToriiTemple({ gridRef, actNumber = 1 }) {
 }
 
 /**
+ * Single feathered white celestial wing anchored at her left shoulder blade (x=176, y=166)
+ * and mirrored cleanly for the right side.
+ */
+function SingleCelestialWing() {
+  return (
+    <g>
+      {/* Sweeping Upper Primary Flight Silhouette */}
+      <path
+        d="M178,166 C146,118 90,68 18,58 C2,56 -18,68 -26,90 C-6,98 14,104 34,108 C12,112 -14,118 -20,132 C2,136 22,138 40,138 C16,144 -6,152 -10,164 C14,166 36,164 56,162 C30,170 8,180 6,192 C28,192 50,188 70,184 C48,194 28,204 28,215 C50,212 72,206 90,200 C70,210 56,220 58,230 C82,226 106,216 128,204 C112,216 100,226 102,235 C128,228 156,208 178,186 Z"
+        fill="url(#whiteWingFeather)"
+        stroke="#D4D0C5"
+        strokeWidth="1.05"
+        strokeLinejoin="round"
+      />
+      {/* Mid Secondary Feathers Layer for Plumage Depth */}
+      <path
+        d="M176,168 C148,132 106,96 54,88 C66,102 82,114 98,122 C74,122 52,126 42,138 C64,142 86,144 106,144 C82,150 62,156 56,168 C78,170 100,168 118,164 C98,174 82,182 80,192 C104,190 132,182 152,174 C142,184 134,194 136,202 C154,196 168,186 178,176 Z"
+        fill="#FFFFFF"
+        stroke="#E5E1D6"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+      {/* Inner Shoulder Downy Coverts & Subtle Feather Quill Ribs */}
+      <path
+        d="M176,169 C158,144 130,122 98,118 C114,132 128,144 140,152 C122,154 108,160 104,168 C124,170 144,168 158,165 C144,174 132,182 132,190 C150,186 168,178 178,172 Z"
+        fill="#FAF6EC"
+        opacity="0.94"
+      />
+      <path
+        d="M168,164 C132,124 76,84 14,76 M166,168 C126,144 74,126 20,126 M166,174 C130,164 88,162 42,164 M168,180 C138,182 108,190 74,200"
+        stroke="#DDD8CC"
+        strokeWidth="0.9"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.72"
+      />
+    </g>
+  );
+}
+
+function CelestialWingPair() {
+  return (
+    <g>
+      <SingleCelestialWing />
+      <g transform="translate(360, 0) scale(-1, 1)">
+        <SingleCelestialWing />
+      </g>
+    </g>
+  );
+}
+
+/**
  * Graceful Traditional Tamil Woman standing before the Gopuram playing the Saraswati Veena:
  * Dressed in a rich Maroon Kanchipuram Pattu Saree with woven Antique-Gold Zari borders,
  * vertical Kosuvam pleats, silver Kolusu anklets, glossy dark hair with a white Mallipoo garland,
- * delicate gold Jimikki earrings, red pottu, and a luminous Saraswati Veena.
+ * delicate gold Jimikki earrings, red pottu, and white wings that glitch into view during the pink sun.
  */
-export function ShrineMaidenHero() {
+export function ShrineMaidenHero({ wingsGroupRef, wingsGlitchARef, wingsGlitchBRef } = {}) {
   return (
     <svg
       viewBox="0 0 360 440"
@@ -464,6 +516,23 @@ export function ShrineMaidenHero() {
           <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#FAF6EC" floodOpacity="0.9" />
           <feDropShadow dx="0" dy="0" stdDeviation="11" floodColor="#AA8950" floodOpacity="0.72" />
         </filter>
+
+        {/* Celestial White Wing Feather Gradients & Soft Aura */}
+        <linearGradient id="whiteWingFeather" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="62%" stopColor="#FAF6EC" />
+          <stop offset="100%" stopColor="#E9E4D8" />
+        </linearGradient>
+        <filter id="whiteWingsGlow" x="-35%" y="-35%" width="170%" height="170%">
+          <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#FFFFFF" floodOpacity="0.92" />
+          <feDropShadow dx="0" dy="0" stdDeviation="11" floodColor="#FAF6EC" floodOpacity="0.55" />
+        </filter>
+        <clipPath id="wingGlitchBandTop">
+          <rect x="-120" y="40" width="600" height="82" />
+        </clipPath>
+        <clipPath id="wingGlitchBandBot">
+          <rect x="-120" y="138" width="600" height="125" />
+        </clipPath>
       </defs>
 
       <ellipse cx="182" cy="224" rx="136" ry="164" fill="url(#maidenHalo)" />
@@ -471,14 +540,8 @@ export function ShrineMaidenHero() {
       {/* Ground Contact Shadow Beneath Her Standing Feet */}
       <ellipse cx="182" cy="404" rx="58" ry="9" fill="#0B130E" opacity="0.5" />
 
-      {/* Standing Maiden Body & Saraswati Veena Swaying Gently in Ragam */}
-      <g className="veena-body-sway" style={{ transformOrigin: '182px 402px' }}>
-        {/* Long Glossy Raven Braided Hair Draped Gracefully Down Her Left Side */}
-        <path
-          d="M170,86 C148,100 136,136 128,180 C122,216 116,256 110,294 C124,284 134,258 142,226 C140,256 134,286 124,312 C138,298 148,266 154,228 L192,204 C200,162 196,104 178,86 Z"
-          fill="#120E14"
-        />
-
+      {/* Grounded Steady Lower Body & Standing Feet Planted Firmly on Courtyard Floor */}
+      <g>
         {/* Standing Bare Feet & Delicate Silver Kolusu Anklets Beneath Saree Hem */}
         <g>
           {/* Left Foot */}
@@ -507,7 +570,7 @@ export function ShrineMaidenHero() {
           />
         </g>
 
-        {/* Standing Maroon Kanchipuram Pattu Saree Silhouette (Hips Down to Ankles) */}
+        {/* Standing Maroon Kanchipuram Pattu Saree Lower Skirt (Hips Down to Ankles, Steady Pose) */}
         <path
           d="M148,214 C138,246 135,310 130,384 C156,391 206,391 232,384 C228,312 224,246 214,214 Z"
           fill="url(#pattuMaroonBody)"
@@ -534,6 +597,62 @@ export function ShrineMaidenHero() {
           fill="url(#zariGoldWeave)"
         />
         <path d="M130,376 C160,383 202,383 232,376" stroke="#731620" strokeWidth="2" fill="none" />
+        {/* Lower Skirt Gold Saree Buttas (stationary with lower saree) */}
+        <g fill="#F5DCA0" opacity="0.82">
+          {[
+            [154, 268],
+            [180, 294],
+            [148, 326],
+            [206, 328],
+            [162, 348],
+            [196, 350],
+          ].map(([bx, by], idx) => (
+            <g key={`skirt-butta-${idx}`} transform={`translate(${bx}, ${by}) rotate(20)`}>
+              <ellipse cx="0" cy="0" rx="2.3" ry="1.4" />
+              <circle cx="0" cy="-2.1" r="0.9" />
+            </g>
+          ))}
+        </g>
+      </g>
+
+      {/* Natural Human Upper-Body Sway From the Waist While Lower Body Remains Stationary */}
+      <g className="veena-body-sway" style={{ transformOrigin: '182px 214px' }}>
+        {/* Celestial White Wings Behind Her Back (glitches & appears cleanly as Pink Sun rises) */}
+        <g aria-hidden="true">
+          <g
+            ref={wingsGlitchARef}
+            clipPath="url(#wingGlitchBandTop)"
+            style={{ opacity: 0, transformOrigin: '180px 168px' }}
+          >
+            <CelestialWingPair />
+          </g>
+          <g
+            ref={wingsGlitchBRef}
+            clipPath="url(#wingGlitchBandBot)"
+            style={{ opacity: 0, transformOrigin: '180px 168px' }}
+          >
+            <CelestialWingPair />
+          </g>
+          <g
+            ref={wingsGroupRef}
+            filter="url(#whiteWingsGlow)"
+            style={{ opacity: 0, transformOrigin: '180px 168px' }}
+          >
+            <CelestialWingPair />
+          </g>
+        </g>
+
+        {/* Long Glossy Raven Braided Hair Draped Gracefully Down Her Left Side */}
+        <path
+          d="M170,86 C148,100 136,136 128,180 C122,216 116,256 110,294 C124,284 134,258 142,226 C140,256 134,286 124,312 C138,298 148,266 154,228 L192,204 C200,162 196,104 178,86 Z"
+          fill="#120E14"
+        />
+
+        {/* Seamless Waist Silk Overlap So Torso Sway Never Opens a Gap at the Waist */}
+        <path
+          d="M148,210 Q181,220 214,210 L216,225 Q181,231 146,225 Z"
+          fill="url(#pattuMaroonBody)"
+        />
 
         {/* Fitted Deep Maroon Pattu Silk Blouse & Zari Sleeve Trim */}
         <path
@@ -547,7 +666,7 @@ export function ShrineMaidenHero() {
           fill="none"
         />
 
-        {/* Draped Maroon Pattu Pallu (Mundhanai) Flowing Over Left Shoulder & Hanging Beside Right Hip */}
+        {/* Draped Maroon Pattu Pallu (Mundhanai) Flowing Over Left Shoulder Across Torso */}
         <path
           d="M158,144 C146,168 150,198 164,224 C186,260 210,294 226,330 C238,314 246,282 246,246 C244,212 230,178 214,152 C198,142 178,140 158,144 Z"
           fill="url(#pattuPalluSilk)"
@@ -569,7 +688,7 @@ export function ShrineMaidenHero() {
           fill="url(#zariGoldWeave)"
         />
 
-        {/* Subtle Golden Oddiyanam Waistband & Woven Saree Buttas Along Standing Skirt */}
+        {/* Golden Oddiyanam Waistband & Upper-Torso Pallu Buttas */}
         <path
           d="M148,214 C170,223 196,222 214,212"
           stroke="url(#zariGoldWeave)"
@@ -581,14 +700,8 @@ export function ShrineMaidenHero() {
             [194, 186],
             [212, 206],
             [222, 232],
-            [154, 268],
-            [180, 294],
-            [148, 326],
-            [206, 328],
-            [162, 348],
-            [196, 350],
           ].map(([bx, by], idx) => (
-            <g key={idx} transform={`translate(${bx}, ${by}) rotate(20)`}>
+            <g key={`pallu-butta-${idx}`} transform={`translate(${bx}, ${by}) rotate(20)`}>
               <ellipse cx="0" cy="0" rx="2.3" ry="1.4" />
               <circle cx="0" cy="-2.1" r="0.9" />
             </g>
@@ -780,8 +893,8 @@ export function ShrineMaidenHero() {
 
       <style>{`
         @keyframes veenaBodySway {
-          0%, 100% { transform: rotate(-1.35deg) translate(0px, 0px); }
-          50% { transform: rotate(1.35deg) translate(0.8px, -1px); }
+          0%, 100% { transform: rotate(-1.55deg); }
+          50% { transform: rotate(1.55deg); }
         }
         @keyframes veenaStringVibration {
           0%, 100% { opacity: 0.92; transform: translate(0px, 0px); }

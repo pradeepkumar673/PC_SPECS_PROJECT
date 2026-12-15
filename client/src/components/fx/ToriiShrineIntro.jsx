@@ -162,10 +162,10 @@ function buildInkStreakTexture() {
 
 /**
  * Keeps the sky-to-land horizon clear at first, triggers a brief sudden glitch flash (~p=0.13..0.19),
- * and snaps the distant temple-colored Dravidian hills (#1E3026 -> #14231B) cleanly into view
- * without any pink outline or colored chromatic halos.
+ * and snaps distant temple-colored Dravidian hills (#1E3026 -> #14231B) cleanly upward starting
+ * right at the land border (y <= horizonY) with zero intrusion inside the land and zero pink outlines.
  */
-function drawAnimatedHorizonHills(ctx, width, horizonY, sec, p, mirrorAlpha, zoomOut, toMonoClimax) {
+function drawAnimatedHorizonHills(ctx, width, horizonY, sec, p, zoomOut, toMonoClimax) {
   // Before p = 0.13 no hills exist yet; at 0.13..0.185 a sudden glitch flashes & snaps them into place
   if (p < 0.13) return;
 
@@ -204,10 +204,14 @@ function drawAnimatedHorizonHills(ctx, width, horizonY, sec, p, mirrorAlpha, zoo
   };
 
   ctx.save();
+  // Clip strictly at/above the land border so hills never bleed down into the land
+  ctx.beginPath();
+  ctx.rect(0, 0, width, horizonY);
+  ctx.clip();
   ctx.globalAlpha = fadeWithClimax;
 
   if (inSuddenGlitch) {
-    // Brief sudden glitch flicker: snapped horizontal temple-colored slices & horizon tear bars
+    // Brief sudden glitch flicker: snapped horizontal temple-colored slices & border tear bars
     const flickerOn = hash(glitchFrame) > 0.22;
     if (flickerOn) {
       const bandCount = 8;
@@ -222,81 +226,64 @@ function drawAnimatedHorizonHills(ctx, width, horizonY, sec, p, mirrorAlpha, zoo
         ctx.clip();
 
         ctx.beginPath();
-        ctx.moveTo(0, horizonY + 2);
+        ctx.moveTo(0, horizonY);
         for (let i = 0; i <= steps; i += 1) {
           const nx = i / steps;
           const sx = Math.max(0, Math.min(1, nx - shiftX / Math.max(1, width)));
           ctx.lineTo(nx * width, horizonY - ridgeOffset(sx, 1, 0));
         }
-        ctx.lineTo(width, horizonY + 2);
+        ctx.lineTo(width, horizonY);
         ctx.closePath();
         ctx.fillStyle = `rgb(${templeBaseRgb.join(',')})`;
         ctx.fill();
         ctx.restore();
       }
 
-      // Subtle dark temple & muted parchment glitch scanline flashes along the horizon seam (zero pink outline)
+      // Crisp horizontal glitch scanline bars right above the land border
       for (let sIdx = 0; sIdx < 6; sIdx += 1) {
         const sx = hash(90 + sIdx) * width * 0.85;
         const sw = width * (0.08 + hash(110 + sIdx) * 0.24);
-        const sy = horizonY + (hash(130 + sIdx) - 0.5) * 28;
+        const barH = 2 + hash(150 + sIdx) * 3.5;
+        const sy = horizonY - (barH + hash(130 + sIdx) * 24);
         ctx.fillStyle =
           sIdx % 2 === 0
             ? `rgba(${templeTopRgb.join(',')}, ${(0.72 * (1 - glitchProgress * 0.4)).toFixed(2)})`
             : `rgba(229, 215, 185, ${(0.35 * (1 - glitchProgress * 0.5)).toFixed(2)})`;
-        ctx.fillRect(sx, sy, sw, 2 + hash(150 + sIdx) * 3.5);
+        ctx.fillRect(sx, sy, sw, barH);
       }
     }
     ctx.restore();
     return;
   }
 
-  // Appeared solid temple-colored hills seamlessly anchored to horizon (no pink outline)
+  // Appeared solid temple-colored hills rising cleanly upward from the land border (no pink outline)
   const farHillRgb = mixRgb(templeTopRgb, [42, 62, 50], 0.28);
   ctx.beginPath();
-  ctx.moveTo(0, horizonY + 2);
+  ctx.moveTo(0, horizonY);
   for (let i = 0; i <= steps; i += 1) {
     const nx = i / steps;
     ctx.lineTo(nx * width, horizonY - ridgeOffset(nx, 1.24, 0.85));
   }
-  ctx.lineTo(width, horizonY + 2);
+  ctx.lineTo(width, horizonY);
   ctx.closePath();
   ctx.fillStyle = `rgba(${farHillRgb.join(',')}, 0.62)`;
   ctx.fill();
 
-  const hillGrad = ctx.createLinearGradient(0, horizonY - 96 * ampScale, 0, horizonY + 2);
+  const hillGrad = ctx.createLinearGradient(0, horizonY - 96 * ampScale, 0, horizonY);
   hillGrad.addColorStop(0, `rgb(${templeTopRgb.join(',')})`);
   hillGrad.addColorStop(0.55, `rgb(${templeBaseRgb.join(',')})`);
   hillGrad.addColorStop(1, 'rgb(13, 23, 18)');
 
   ctx.beginPath();
-  ctx.moveTo(0, horizonY + 2);
+  ctx.moveTo(0, horizonY);
   for (let i = 0; i <= steps; i += 1) {
     const nx = i / steps;
     ctx.lineTo(nx * width, horizonY - ridgeOffset(nx, 1, 0));
   }
-  ctx.lineTo(width, horizonY + 2);
+  ctx.lineTo(width, horizonY);
   ctx.closePath();
   ctx.fillStyle = hillGrad;
   ctx.fill();
-
-  // Mirrored temple-colored reflection below the horizon
-  if (mirrorAlpha > 0.02) {
-    const refGrad = ctx.createLinearGradient(0, horizonY, 0, horizonY + 92 * ampScale);
-    refGrad.addColorStop(0, `rgba(${templeBaseRgb.join(',')}, ${(0.84 * mirrorAlpha).toFixed(2)})`);
-    refGrad.addColorStop(1, `rgba(${templeBaseRgb.join(',')}, 0)`);
-    ctx.beginPath();
-    ctx.moveTo(0, horizonY);
-    for (let i = 0; i <= steps; i += 1) {
-      const nx = i / steps;
-      const ripple = Math.sin(nx * 24 + sec * 3.1) * 4 * ampScale;
-      ctx.lineTo(nx * width, horizonY + ridgeOffset(nx, 0.85, 0) + ripple);
-    }
-    ctx.lineTo(width, horizonY);
-    ctx.closePath();
-    ctx.fillStyle = refGrad;
-    ctx.fill();
-  }
 
   ctx.restore();
 }
@@ -891,6 +878,9 @@ export function ToriiShrineIntroProvider({ children }) {
   const finaleWordRef = useRef(null);
   const finaleGlitchARef = useRef(null);
   const finaleGlitchBRef = useRef(null);
+  const wingsGroupRef = useRef(null);
+  const wingsGlitchARef = useRef(null);
+  const wingsGlitchBRef = useRef(null);
   const backendNoticeRef = useRef(null);
 
   const [showReducedBackendNotice, setShowReducedBackendNotice] = useState(false);
@@ -1360,18 +1350,8 @@ export function ToriiShrineIntroProvider({ children }) {
         ctx.restore();
       }
 
-      // 2.5 Sudden Glitch -> Temple-Colored Hills Appearing Along the Horizon Seam
-      const hillMirrorAlpha = (1 - toPinkStorm * 0.65) * (1 - smoothstep(0.9, 0.96, p));
-      drawAnimatedHorizonHills(
-        ctx,
-        width,
-        horizonY,
-        sec,
-        p,
-        hillMirrorAlpha,
-        cameraZoomOut,
-        toMonoClimax
-      );
+      // 2.5 Sudden Glitch -> Temple-Colored Hills Starting Strictly From Land Border Upward
+      drawAnimatedHorizonHills(ctx, width, horizonY, sec, p, cameraZoomOut, toMonoClimax);
 
       // Dark Forest top corner arches framing Act 3 sky
       if (toPinkStorm > 0.15 && toMonoClimax < 0.95) {
@@ -1674,6 +1654,45 @@ export function ToriiShrineIntroProvider({ children }) {
         gridOverlayRef.current.style.opacity = String(gOp);
       }
 
+      // White Wings Glitched Appearance Behind Maiden Synced with Pink Sun Rising (0.33 -> 0.50+)
+      if (wingsGroupRef.current && wingsGlitchARef.current && wingsGlitchBRef.current) {
+        if (p < 0.33 || fadeOut <= 0.01) {
+          wingsGroupRef.current.style.opacity = '0';
+          wingsGlitchARef.current.style.opacity = '0';
+          wingsGlitchBRef.current.style.opacity = '0';
+        } else if (p < 0.49) {
+          // Sudden glitch materialization as the pink sun appears
+          const wt = clamp01((p - 0.33) / 0.16);
+          const gFrame = Math.floor(now / 42);
+          const hashW = (n) => {
+            const s = Math.sin(n * 91.7 + gFrame * 37.3) * 43758.5453;
+            return s - Math.floor(s);
+          };
+          const stepSpread = Math.round((0.42 + 0.58 * wt) * 10) / 10;
+          const mainVisible = wt > 0.42 || hashW(5) > 0.34;
+          const mainOp = mainVisible ? (wt < 0.55 ? 0.65 + wt * 0.3 : 1) * fadeOut : 0.18 * fadeOut;
+
+          const shiftA = (hashW(11) - 0.5) * 44 * (1 - wt * 0.55);
+          const shiftB = (hashW(23) - 0.5) * 44 * (1 - wt * 0.55);
+          const sliceActive = hashW(3) > 0.2 ? 0.9 : 0;
+
+          wingsGroupRef.current.style.opacity = String(mainOp);
+          wingsGroupRef.current.style.transform = `scale(${stepSpread.toFixed(3)}, ${(0.84 + 0.16 * wt).toFixed(3)})`;
+
+          wingsGlitchARef.current.style.opacity = String(sliceActive * fadeOut);
+          wingsGlitchARef.current.style.transform = `translate(${shiftA.toFixed(1)}px, ${((hashW(13) - 0.5) * 8).toFixed(1)}px) scale(${stepSpread.toFixed(3)})`;
+          wingsGlitchBRef.current.style.opacity = String(sliceActive * fadeOut);
+          wingsGlitchBRef.current.style.transform = `translate(${shiftB.toFixed(1)}px, ${((hashW(29) - 0.5) * 8).toFixed(1)}px) scale(${stepSpread.toFixed(3)})`;
+        } else {
+          // Fully appeared solid white wings breathing calmly behind her upper back
+          const wingBreath = 1 + Math.sin(sec * 2.3) * 0.016;
+          wingsGroupRef.current.style.opacity = String(fadeOut);
+          wingsGroupRef.current.style.transform = `scale(${wingBreath.toFixed(4)}, ${(1 + Math.sin(sec * 2.3) * 0.01).toFixed(4)})`;
+          wingsGlitchARef.current.style.opacity = '0';
+          wingsGlitchBRef.current.style.opacity = '0';
+        }
+      }
+
       // Synchronized deterministic 4-train motion (Left: Tamil ↑ + Telugu ↓, Right: Japanese ↑ + Malayalam ↓)
       updateVerticalTrainPair(
         leftTextRef,
@@ -1943,15 +1962,12 @@ export function ToriiShrineIntroProvider({ children }) {
             <div className="relative flex h-full w-full max-w-[1160px] items-center justify-center">
               <MonumentalToriiTemple gridRef={gridOverlayRef} actNumber={actNumber} />
 
-              <div
-                className="absolute top-[34%] h-[40vh] max-h-[485px] min-h-[210px] w-auto sm:top-[32%] sm:h-[50vh] sm:min-h-[245px]"
-                style={{
-                  animation: reducedMotion
-                    ? undefined
-                    : 'shrineMaidenFloat 4.2s ease-in-out infinite',
-                }}
-              >
-                <ShrineMaidenHero />
+              <div className="absolute top-[34%] h-[40vh] max-h-[485px] min-h-[210px] w-auto sm:top-[32%] sm:h-[50vh] sm:min-h-[245px]">
+                <ShrineMaidenHero
+                  wingsGroupRef={wingsGroupRef}
+                  wingsGlitchARef={wingsGlitchARef}
+                  wingsGlitchBRef={wingsGlitchBRef}
+                />
               </div>
             </div>
           </div>
@@ -2207,17 +2223,6 @@ export function ToriiShrineIntroProvider({ children }) {
               </div>
             </div>
           </div>
-
-          <style>{`
-            @keyframes shrineMaidenFloat {
-              0%, 100% {
-                transform: translateY(0px) scale(1);
-              }
-              50% {
-                transform: translateY(-1.5px) scale(1.006);
-              }
-            }
-          `}</style>
         </div>
       )}
     </ToriiIntroContext.Provider>
