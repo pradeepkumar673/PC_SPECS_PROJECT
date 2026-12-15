@@ -5,10 +5,12 @@
  */
 
 /**
- * Symmetrical mirrored horizon & mountain contour dividing upper sky from mirrored water.
+ * Symmetrical mirrored misty temple-courtyard horizon & distant Western Ghats / Mandapam contour.
+ * Uses soft atmospheric gradient & blurred silhouette edge so it melts naturally into sky and water
+ * instead of reading like a harsh flat cutout.
  */
 export function MirroredHorizonCurves({ svgRef, actNumber = 1 }) {
-  const centerDomeY = actNumber === 3 ? 198 : actNumber === 4 ? 174 : 152;
+  const centerDomeY = actNumber === 3 ? 198 : actNumber === 4 ? 174 : 158;
   const centerDomeMirror = 420 - centerDomeY;
 
   return (
@@ -22,6 +24,18 @@ export function MirroredHorizonCurves({ svgRef, actNumber = 1 }) {
         transform: 'translate3d(0, -50%, 0)',
       }}
     >
+      <defs>
+        <linearGradient id="mistyCourtyardHorizon" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#14231B" stopOpacity="0.18" />
+          <stop offset="28%" stopColor="#16261D" stopOpacity="0.82" />
+          <stop offset="50%" stopColor="#0E1A14" stopOpacity="0.92" />
+          <stop offset="72%" stopColor="#16261D" stopOpacity="0.8" />
+          <stop offset="100%" stopColor="#14231B" stopOpacity="0.14" />
+        </linearGradient>
+        <filter id="horizonAtmosphere" x="-5%" y="-12%" width="110%" height="124%">
+          <feGaussianBlur stdDeviation="2.5" />
+        </filter>
+      </defs>
       <path
         d={[
           'M0,136',
@@ -44,20 +58,32 @@ export function MirroredHorizonCurves({ svgRef, actNumber = 1 }) {
           'C152,232 88,276 0,284',
           'Z',
         ].join(' ')}
-        fill="#050406"
+        fill="url(#mistyCourtyardHorizon)"
+        filter="url(#horizonAtmosphere)"
       />
     </svg>
   );
 }
 
+const GOPURAM_TIERS = [
+  { y: 294, h: 46, w: 380, niches: 9 },
+  { y: 248, h: 42, w: 334, niches: 7 },
+  { y: 205, h: 39, w: 288, niches: 7 },
+  { y: 165, h: 36, w: 244, niches: 5 },
+  { y: 128, h: 33, w: 200, niches: 5 },
+  { y: 95, h: 29, w: 158, niches: 3 },
+];
+
 /**
- * Towering Neon Crimson Torii Gate with authentic upturned flared eaves matching 00:00,
- * intense vertical crimson pillar illumination, and Act 3 white neon framing rails.
+ * Traditional Tamil Nadu Dravidian Rajagopuram Temple Architecture
+ * integrated seamlessly into atmospheric forest stone gradients, golden Kalasam spires,
+ * carved sanctum gateway, prakara courtyard walls, and watery reflection.
+ * Preserves the exported `MonumentalToriiTemple` symbol & Act 3 framing rails.
  */
 export function MonumentalToriiTemple({ gridRef, actNumber = 1 }) {
   return (
     <div className="relative flex h-full w-full items-center justify-center">
-      {/* Act 3 Sacred Geometric White Neon Framing Cage */}
+      {/* Act 3 Sacred Geometric Warm-Ivory Framing Cage */}
       <div
         ref={gridRef}
         aria-hidden="true"
@@ -71,30 +97,30 @@ export function MonumentalToriiTemple({ gridRef, actNumber = 1 }) {
         >
           <defs>
             <linearGradient id="railFadeV" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
-              <stop offset="16%" stopColor="#FFF5FA" stopOpacity="0.96" />
-              <stop offset="84%" stopColor="#FFF5FA" stopOpacity="0.96" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              <stop offset="0%" stopColor="#FAF6EC" stopOpacity="0" />
+              <stop offset="16%" stopColor="#FAF6EC" stopOpacity="0.92" />
+              <stop offset="84%" stopColor="#FAF6EC" stopOpacity="0.92" />
+              <stop offset="100%" stopColor="#FAF6EC" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="barFadeH" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
-              <stop offset="12%" stopColor="#FFF5FA" stopOpacity="0.96" />
-              <stop offset="88%" stopColor="#FFF5FA" stopOpacity="0.96" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              <stop offset="0%" stopColor="#FAF6EC" stopOpacity="0" />
+              <stop offset="12%" stopColor="#FAF6EC" stopOpacity="0.92" />
+              <stop offset="88%" stopColor="#FAF6EC" stopOpacity="0.92" />
+              <stop offset="100%" stopColor="#FAF6EC" stopOpacity="0" />
             </linearGradient>
             <filter id="neonLineGlow" x="-30%" y="-30%" width="160%" height="160%">
               <feDropShadow
                 dx="0"
                 dy="0"
                 stdDeviation="4"
-                floodColor="#F9A8D4"
-                floodOpacity="0.95"
+                floodColor="#E9A6B7"
+                floodOpacity="0.88"
               />
             </filter>
           </defs>
 
           <g filter="url(#neonLineGlow)">
-            {[100, 128, 156, 184].map((y, idx) => (
+            {[96, 124, 152, 180].map((y, idx) => (
               <rect
                 key={y}
                 x={120 + idx * 42}
@@ -104,17 +130,17 @@ export function MonumentalToriiTemple({ gridRef, actNumber = 1 }) {
                 fill="url(#barFadeH)"
               />
             ))}
-            {[384, 400, 416].map((x) => (
+            {[362, 378, 394].map((x) => (
               <rect key={`l-${x}`} x={x} y="150" width="2" height="710" fill="url(#railFadeV)" />
             ))}
-            {[784, 800, 816].map((x) => (
+            {[806, 822, 838].map((x) => (
               <rect key={`r-${x}`} x={x} y="150" width="2" height="710" fill="url(#railFadeV)" />
             ))}
           </g>
         </svg>
       </div>
 
-      {/* Towering Neon Crimson Torii Structure */}
+      {/* Atmospheric Tamil Nadu Dravidian Rajagopuram Temple Tower & Courtyard */}
       <svg
         viewBox="0 0 800 900"
         preserveAspectRatio="xMidYMid meet"
@@ -122,108 +148,315 @@ export function MonumentalToriiTemple({ gridRef, actNumber = 1 }) {
         aria-hidden="true"
       >
         <defs>
-          <filter id="toriiCrimsonBloom" x="-45%" y="-45%" width="190%" height="190%">
-            <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#FF2E22" floodOpacity="0.98" />
+          {/* Deep stone granite body gradient so temple feels sculpted in mist, never flat black */}
+          <linearGradient id="gopuramGraniteBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1B2E24" stopOpacity="0.92" />
+            <stop offset="38%" stopColor="#14231B" stopOpacity="0.95" />
+            <stop offset="72%" stopColor="#0E1913" stopOpacity="0.84" />
+            <stop offset="100%" stopColor="#14231B" stopOpacity="0" />
+          </linearGradient>
+
+          {/* Subtle golden sandstone & forest-mist edge sheen along stepped eaves */}
+          <linearGradient id="gopuramTierSheen" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#AA8950" stopOpacity="0.1" />
+            <stop offset="50%" stopColor="#E5D7B9" stopOpacity="0.46" />
+            <stop offset="100%" stopColor="#AA8950" stopOpacity="0.1" />
+          </linearGradient>
+
+          {/* Warm brass/gold gleam on rooftop Sala & Kalasams */}
+          <linearGradient id="kalasamGoldGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FAF6EC" />
+            <stop offset="45%" stopColor="#AA8950" />
+            <stop offset="100%" stopColor="#A94C36" />
+          </linearGradient>
+
+          {/* Sanctum inner lamp warmth (Vermilion -> Gold -> Soft Mist) */}
+          <radialGradient id="sanctumInnerLight" cx="50%" cy="60%" r="54%">
+            <stop offset="0%" stopColor="#FAF6EC" stopOpacity="0.34" />
+            <stop offset="45%" stopColor="#AA8950" stopOpacity="0.22" />
+            <stop offset="75%" stopColor="#A94C36" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#14231B" stopOpacity="0" />
+          </radialGradient>
+
+          {/* Reflection fade downward into Temple Tank (Kulam) */}
+          <linearGradient id="tankReflectionFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#0E1913" stopOpacity="0.52" />
+            <stop offset="55%" stopColor="#14231B" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#14231B" stopOpacity="0" />
+          </linearGradient>
+
+          {/* Courtyard base mist blending the temple cleanly into the environment */}
+          <linearGradient id="templeBaseMistFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#14231B" stopOpacity="0" />
+            <stop offset="50%" stopColor="#203B2B" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#14231B" stopOpacity="0" />
+          </linearGradient>
+
+          <filter id="kalasamSoftGlow" x="-40%" y="-40%" width="180%" height="180%">
             <feDropShadow
               dx="0"
               dy="0"
-              stdDeviation="20"
-              floodColor="#DC2626"
+              stdDeviation="3.5"
+              floodColor="#AA8950"
               floodOpacity="0.82"
             />
           </filter>
-          <linearGradient id="pillarRimFade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FF3B30" stopOpacity="0.98" />
-            <stop offset="68%" stopColor="#FF2820" stopOpacity="0.92" />
-            <stop offset="100%" stopColor="#DC2626" stopOpacity="0.1" />
-          </linearGradient>
-          <linearGradient id="pillarBodyFade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#050203" stopOpacity="1" />
-            <stop offset="72%" stopColor="#050203" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#050203" stopOpacity="0" />
-          </linearGradient>
         </defs>
 
-        <g opacity={actNumber >= 3 ? 0.34 : 0.22}>
-          <rect x="250" y="454" width="32" height="446" fill="url(#pillarBodyFade)" />
-          <rect x="518" y="454" width="32" height="446" fill="url(#pillarBodyFade)" />
-        </g>
-
-        <g filter="url(#toriiCrimsonBloom)">
-          <rect x="248" y="108" width="34" height="796" fill="url(#pillarBodyFade)" />
-          <line
-            x1="248"
-            y1="108"
-            x2="248"
-            y2="904"
-            stroke="url(#pillarRimFade)"
-            strokeWidth="3.2"
-          />
-          <line
-            x1="282"
-            y1="108"
-            x2="282"
-            y2="904"
-            stroke="url(#pillarRimFade)"
-            strokeWidth="2.4"
-          />
-
-          <rect x="518" y="108" width="34" height="796" fill="url(#pillarBodyFade)" />
-          <line
-            x1="518"
-            y1="108"
-            x2="518"
-            y2="904"
-            stroke="url(#pillarRimFade)"
-            strokeWidth="2.4"
-          />
-          <line
-            x1="552"
-            y1="108"
-            x2="552"
-            y2="904"
-            stroke="url(#pillarRimFade)"
-            strokeWidth="3.2"
-          />
-
-          {/* Secondary Nuki Crossbeam */}
-          <rect
-            x="202"
-            y="156"
-            width="396"
-            height="22"
-            fill="#050203"
-            stroke="#FF2B22"
-            strokeWidth="2.2"
-          />
-
-          {/* Center Gakuzuka Strut */}
-          <rect
-            x="386"
-            y="112"
-            width="28"
-            height="46"
-            fill="#050203"
-            stroke="#FF2B22"
-            strokeWidth="2"
-          />
-
-          {/* Swept Upper Kasagi Cap with Integrated Geometric Wing Flares (matching 00:00 corners) */}
+        {/* Soft Distant Atmospheric Courtyard Wall / Mandapam Silhouette (left & right wings fading out) */}
+        <g opacity={actNumber >= 3 ? 0.56 : 0.68}>
           <path
-            d="M116,46 L176,66 L624,66 L684,46 L650,112 C535,126 265,126 150,112 Z"
-            fill="#050203"
-            stroke="#FF3328"
-            strokeWidth="3"
-            strokeLinejoin="round"
+            d="M40,455 L40,398 L72,398 L72,384 L124,384 L124,398 L174,398 L174,455 Z"
+            fill="url(#gopuramGraniteBody)"
+            opacity="0.45"
           />
           <path
-            d="M126,52 L176,72 L624,72 L674,52"
-            fill="none"
-            stroke="#FF6358"
-            strokeWidth="1.6"
-            opacity="0.88"
+            d="M626,455 L626,398 L676,398 L676,384 L728,384 L728,398 L760,398 L760,455 Z"
+            fill="url(#gopuramGraniteBody)"
+            opacity="0.45"
+          />
+          {/* Subtle Prakara stepped compound wall top molding */}
+          <line
+            x1="20"
+            y1="408"
+            x2="205"
+            y2="408"
+            stroke="#AA8950"
+            strokeWidth="1"
+            opacity="0.24"
+          />
+          <line
+            x1="595"
+            y1="408"
+            x2="780"
+            y2="408"
+            stroke="#AA8950"
+            strokeWidth="1"
+            opacity="0.24"
           />
         </g>
+
+        {/* Soft Reflected Gopuram Pillars in Lower Temple Tank (Kulam) */}
+        <g opacity={actNumber >= 3 ? 0.42 : 0.34}>
+          <path
+            d="M210,458 L590,458 L556,740 L480,740 L480,478 C460,468 340,468 320,478 L320,740 L244,740 Z"
+            fill="url(#tankReflectionFade)"
+          />
+          <path
+            d="M262,580 L538,580 L504,760 L296,760 Z"
+            fill="url(#tankReflectionFade)"
+            opacity="0.45"
+          />
+        </g>
+
+        {/* Subtle Inner Sanctum Lamp Radiance Behind Opening */}
+        <ellipse cx="400" cy="400" rx="145" ry="175" fill="url(#sanctumInnerLight)" />
+
+        {/* Massive Carved Stone Adhisthana Base Plinth Flanking the Open Central Sanctum Gateway */}
+        <g>
+          {/* Left Stone Adhisthana Wing & Mouldings */}
+          <path
+            d="M188,458 L196,422 L196,356 L208,342 L318,342 L318,458 Z"
+            fill="url(#gopuramGraniteBody)"
+          />
+          {/* Right Stone Adhisthana Wing & Mouldings */}
+          <path
+            d="M482,458 L482,342 L592,342 L604,356 L604,422 L612,458 Z"
+            fill="url(#gopuramGraniteBody)"
+          />
+          {/* Carved Upper Architrave / Gateway Lintel & Ornamental Corbels */}
+          <path
+            d="M204,342 L596,342 L590,362 L492,362 C472,382 448,392 400,392 C352,392 328,382 308,362 L210,362 Z"
+            fill="url(#gopuramGraniteBody)"
+          />
+          {/* Inner Sanctum Carved Pilasters Framing Maiden */}
+          <rect
+            x="304"
+            y="358"
+            width="18"
+            height="102"
+            fill="#111C16"
+            stroke="#AA8950"
+            strokeWidth="0.9"
+            strokeOpacity="0.35"
+          />
+          <rect
+            x="478"
+            y="358"
+            width="18"
+            height="102"
+            fill="#111C16"
+            stroke="#AA8950"
+            strokeWidth="0.9"
+            strokeOpacity="0.35"
+          />
+          {/* Subtle horizontal plinth stone bands & edge light */}
+          {[344, 362, 418].map((bandY) => (
+            <line
+              key={bandY}
+              x1="202"
+              y1={bandY}
+              x2="598"
+              y2={bandY}
+              stroke="url(#gopuramTierSheen)"
+              strokeWidth="1.2"
+            />
+          ))}
+        </g>
+
+        {/* 6 Ascending Dravidian Talas (Pyramidal Tiered Stories with Corner Kutas, Central Sala & Kudu Niches) */}
+        <g>
+          {GOPURAM_TIERS.map((tier, idx) => {
+            const left = 400 - tier.w / 2;
+            const right = 400 + tier.w / 2;
+            const inset = 10 + idx * 0.5;
+            const bayCount = tier.niches;
+            const baySpan = tier.w / (bayCount + 1);
+
+            return (
+              <g key={tier.y}>
+                {/* Stepped Trapezoidal Tier Mass */}
+                <path
+                  d={`M${left - 6},${tier.y + tier.h} L${left + inset},${tier.y} L${right - inset},${tier.y} L${right + 6},${tier.y + tier.h} Z`}
+                  fill="url(#gopuramGraniteBody)"
+                />
+
+                {/* Corner Kuta Dome Silhouette (Left & Right) */}
+                <path
+                  d={`M${left + inset - 4},${tier.y + 4} Q${left + inset + 6},${tier.y - 11} ${left + inset + 16},${tier.y + 4} Z`}
+                  fill="#17281F"
+                  stroke="#AA8950"
+                  strokeWidth="0.7"
+                  strokeOpacity="0.38"
+                />
+                <path
+                  d={`M${right - inset - 16},${tier.y + 4} Q${right - inset - 6},${tier.y - 11} ${right - inset + 4},${tier.y + 4} Z`}
+                  fill="#17281F"
+                  stroke="#AA8950"
+                  strokeWidth="0.7"
+                  strokeOpacity="0.38"
+                />
+
+                {/* Central Sculpted Sala Shrine Projection Along Vertical Spine */}
+                <path
+                  d={`M${400 - 24 + idx * 1.8},${tier.y + tier.h} L${400 - 20 + idx * 1.5},${tier.y - 5} L${400 + 20 - idx * 1.5},${tier.y - 5} L${400 + 24 - idx * 1.8},${tier.y + tier.h} Z`}
+                  fill="#121F18"
+                  stroke="#AA8950"
+                  strokeWidth="0.85"
+                  strokeOpacity="0.42"
+                />
+                {/* Ornate Central Kudu Horseshoe Arch Niche */}
+                <path
+                  d={`M${400 - 9},${tier.y + tier.h - 4} L${400 - 9},${tier.y + 12} A9,10 0 0 1 ${400 + 9},${tier.y + 12} L${400 + 9},${tier.y + tier.h - 4} Z`}
+                  fill="#0B130F"
+                  stroke="#A94C36"
+                  strokeWidth="0.8"
+                  strokeOpacity="0.5"
+                />
+
+                {/* Flanking Sculpted Pavilion Pilasters & Mini Arches Across Tier */}
+                {Array.from({ length: bayCount }).map((_, bIdx) => {
+                  const nx = left + baySpan * (bIdx + 1);
+                  if (Math.abs(nx - 400) < 28) return null;
+                  return (
+                    <g key={bIdx} opacity="0.65">
+                      <rect
+                        x={nx - 5}
+                        y={tier.y + 8}
+                        width="10"
+                        height={tier.h - 12}
+                        rx="4"
+                        fill="#0C1510"
+                        stroke="#AA8950"
+                        strokeWidth="0.55"
+                        strokeOpacity="0.32"
+                      />
+                    </g>
+                  );
+                })}
+
+                {/* Overhanging Kapotam Stone Eave Rim Catching Warm Moonlight/Gold */}
+                <line
+                  x1={left - 8}
+                  y1={tier.y + tier.h}
+                  x2={right + 8}
+                  y2={tier.y + tier.h}
+                  stroke="url(#gopuramTierSheen)"
+                  strokeWidth="1.5"
+                />
+                <line
+                  x1={left + inset}
+                  y1={tier.y}
+                  x2={right - inset}
+                  y2={tier.y}
+                  stroke="#AA8950"
+                  strokeWidth="0.7"
+                  strokeOpacity="0.28"
+                />
+              </g>
+            );
+          })}
+        </g>
+
+        {/* Crowning Barrel-Vaulted Sala-Shikhara Roof & Sculpted Gables */}
+        <g>
+          {/* Roof Neck (Griva) */}
+          <rect
+            x="336"
+            y="82"
+            width="128"
+            height="14"
+            fill="#14231B"
+            stroke="#AA8950"
+            strokeWidth="0.9"
+            strokeOpacity="0.45"
+          />
+          {/* Iconic Dravidian Swept Sala-Shikhara Dome Crest */}
+          <path
+            d="M322,84 C320,56 346,42 400,42 C454,42 480,56 478,84 C456,88 344,88 322,84 Z"
+            fill="#172A20"
+            stroke="#AA8950"
+            strokeWidth="1.4"
+            strokeOpacity="0.68"
+          />
+          {/* Sculpted Side Gables (Mahanasika Flared Finials at Ends of Roof Ridge) */}
+          <path
+            d="M312,86 C318,68 326,56 332,48 C332,62 336,74 334,86 Z"
+            fill="#1A2E23"
+            stroke="#AA8950"
+            strokeWidth="1"
+            strokeOpacity="0.6"
+          />
+          <path
+            d="M488,86 C482,68 474,56 468,48 C468,62 464,74 466,86 Z"
+            fill="#1A2E23"
+            stroke="#AA8950"
+            strokeWidth="1"
+            strokeOpacity="0.6"
+          />
+
+          {/* 7 Golden Kalasam Sacred Spire Finials Crowing the Roof Ridge */}
+          <g filter="url(#kalasamSoftGlow)">
+            {[344, 362, 381, 400, 419, 438, 456].map((kx, i) => {
+              const isCenter = i === 3;
+              const topY = isCenter ? 16 : 23;
+              const baseR = isCenter ? 4.2 : 3.2;
+              return (
+                <g key={kx}>
+                  <ellipse cx={kx} cy={39} rx={baseR * 1.15} ry="3" fill="url(#kalasamGoldGrad)" />
+                  <path
+                    d={`M${kx - baseR * 0.72},38 Q${kx},${(38 + topY) / 2} ${kx},${topY} Q${kx},${(38 + topY) / 2} ${kx + baseR * 0.72},38 Z`}
+                    fill="url(#kalasamGoldGrad)"
+                  />
+                  <circle cx={kx} cy={topY} r={isCenter ? 1.8 : 1.3} fill="#FAF6EC" />
+                </g>
+              );
+            })}
+          </g>
+        </g>
+
+        {/* Soft Volumetric Fog Wash Across Temple Courtyard & Waterline so Base Never Looks Pasted */}
+        <ellipse cx="400" cy="456" rx="340" ry="38" fill="url(#templeBaseMistFade)" />
       </svg>
     </div>
   );
@@ -243,27 +476,27 @@ export function ShrineMaidenHero() {
     >
       <defs>
         <radialGradient id="maidenHalo" cx="50%" cy="46%" r="52%">
-          <stop offset="0%" stopColor="#FFF8FB" stopOpacity="0.52" />
-          <stop offset="48%" stopColor="#FF9EC0" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#FF2820" stopOpacity="0" />
+          <stop offset="0%" stopColor="#FAF6EC" stopOpacity="0.52" />
+          <stop offset="48%" stopColor="#E9A6B7" stopOpacity="0.24" />
+          <stop offset="100%" stopColor="#A94C36" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="kimonoBrightSilk" x1="0.1" y1="0" x2="0.9" y2="1">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="56%" stopColor="#FFF3F7" />
-          <stop offset="100%" stopColor="#F9C9DA" />
+          <stop offset="0%" stopColor="#FAF6EC" />
+          <stop offset="56%" stopColor="#F4C8D2" />
+          <stop offset="100%" stopColor="#E9A6B7" />
         </linearGradient>
         <linearGradient id="kimonoRoseFold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#F4B6CB" />
-          <stop offset="100%" stopColor="#CA7B97" />
+          <stop offset="0%" stopColor="#E9A6B7" />
+          <stop offset="100%" stopColor="#A94C36" />
         </linearGradient>
         <linearGradient id="fluteJadeBeam" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#22D3EE" />
-          <stop offset="45%" stopColor="#ECFEFF" />
-          <stop offset="100%" stopColor="#14B8A6" />
+          <stop offset="0%" stopColor="#AA8950" />
+          <stop offset="48%" stopColor="#FAF6EC" />
+          <stop offset="100%" stopColor="#718A5D" />
         </linearGradient>
         <filter id="fluteCyanBloom" x="-45%" y="-90%" width="190%" height="280%">
-          <feDropShadow dx="0" dy="0" stdDeviation="6.5" floodColor="#22D3EE" floodOpacity="0.98" />
-          <feDropShadow dx="0" dy="0" stdDeviation="16" floodColor="#5EEAD4" floodOpacity="0.72" />
+          <feDropShadow dx="0" dy="0" stdDeviation="6.5" floodColor="#E5D7B9" floodOpacity="0.96" />
+          <feDropShadow dx="0" dy="0" stdDeviation="16" floodColor="#AA8950" floodOpacity="0.78" />
         </filter>
       </defs>
 
@@ -329,10 +562,10 @@ export function ShrineMaidenHero() {
       <g opacity="0.86">
         <path
           d="M204,152 C224,170 246,190 272,208 M236,182 C248,204 252,228 244,254 M160,174 C174,192 188,214 202,238"
-          stroke="#9F1239"
+          stroke="#A94C36"
           strokeWidth="0.95"
           fill="none"
-          opacity="0.58"
+          opacity="0.62"
         />
         {[
           [214, 156, 4.4],
@@ -356,7 +589,7 @@ export function ShrineMaidenHero() {
               cy={-r * 0.45}
               rx={r * 0.34}
               ry={r * 0.48}
-              fill="#E11D48"
+              fill="#A94C36"
               opacity="0.58"
             />
             <ellipse
@@ -365,8 +598,8 @@ export function ShrineMaidenHero() {
               rx={r * 0.34}
               ry={r * 0.48}
               transform="rotate(72)"
-              fill="#FB7185"
-              opacity="0.62"
+              fill="#E9A6B7"
+              opacity="0.68"
             />
             <ellipse
               cx={r * 0.26}
@@ -374,8 +607,8 @@ export function ShrineMaidenHero() {
               rx={r * 0.34}
               ry={r * 0.48}
               transform="rotate(144)"
-              fill="#F43F5E"
-              opacity="0.56"
+              fill="#AA8950"
+              opacity="0.54"
             />
             <ellipse
               cx={-r * 0.26}
@@ -383,8 +616,8 @@ export function ShrineMaidenHero() {
               rx={r * 0.34}
               ry={r * 0.48}
               transform="rotate(-144)"
-              fill="#FDA4AF"
-              opacity="0.64"
+              fill="#F4C8D2"
+              opacity="0.7"
             />
             <ellipse
               cx={-r * 0.42}
@@ -392,10 +625,10 @@ export function ShrineMaidenHero() {
               rx={r * 0.34}
               ry={r * 0.48}
               transform="rotate(-72)"
-              fill="#FB7185"
-              opacity="0.6"
+              fill="#E9A6B7"
+              opacity="0.65"
             />
-            <circle cx="0" cy="0" r={r * 0.18} fill="#FFFBEB" />
+            <circle cx="0" cy="0" r={r * 0.18} fill="#FAF6EC" />
           </g>
         ))}
       </g>
@@ -426,23 +659,23 @@ export function ShrineMaidenHero() {
             rx="4.4"
             ry="6.5"
             transform={`rotate(${deg})`}
-            fill="#F472B6"
+            fill="#E9A6B7"
           />
         ))}
-        <circle cx="0" cy="0" r="2.8" fill="#FFFBEB" />
+        <circle cx="0" cy="0" r="2.8" fill="#AA8950" />
       </g>
 
       {/* Slender Delicate Arms Holding Glowing Horizontal Flute */}
       <path
         d="M162,120 C148,118 139,108 132,96"
-        stroke="#FFE8DC"
+        stroke="#FAF0E4"
         strokeWidth="4"
         strokeLinecap="round"
         fill="none"
       />
       <path
         d="M185,122 C175,114 168,104 162,95"
-        stroke="#FFE8DC"
+        stroke="#FAF0E4"
         strokeWidth="3.8"
         strokeLinecap="round"
         fill="none"
@@ -450,8 +683,8 @@ export function ShrineMaidenHero() {
 
       <g filter="url(#fluteCyanBloom)" transform="rotate(-4 148 94)">
         <rect x="90" y="92" width="110" height="4.4" rx="2.2" fill="url(#fluteJadeBeam)" />
-        <circle cx="96" cy="94" r="6" fill="#22D3EE" opacity="0.65" />
-        <circle cx="96" cy="94" r="2.6" fill="#ECFEFF" />
+        <circle cx="96" cy="94" r="6" fill="#AA8950" opacity="0.65" />
+        <circle cx="96" cy="94" r="2.6" fill="#FAF6EC" />
       </g>
     </svg>
   );

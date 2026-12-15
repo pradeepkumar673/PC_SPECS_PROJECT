@@ -14,13 +14,13 @@ export const SHRINE_INTRO_CONFIG = {
     readyPrefix: 'Awakening Codex',
   },
   palette: {
-    act1Crimson: [214, 34, 28],
-    act2Sapphire: [24, 68, 196],
-    act3IndigoSky: [32, 42, 108],
-    act3SakuraLake: [255, 166, 212],
-    act4MonoSky: [26, 26, 28],
-    act4SilverLake: [236, 238, 242],
-    toriiNeon: '#FF2A22',
+    act1Crimson: [32, 53, 40], // Deep Forest courtyard lit by Vermilion & Gold lamps
+    act2Sapphire: [41, 76, 54], // Sacred Forest Green canopy (#294C36)
+    act3IndigoSky: [20, 35, 27], // Dark Forest night rain (#14231B)
+    act3SakuraLake: [233, 166, 183], // Blossom Pink temple tank (#E9A6B7)
+    act4MonoSky: [22, 33, 27], // Dark Forest storm slate
+    act4SilverLake: [229, 215, 185], // Aged Paper mist (#E5D7B9)
+    toriiNeon: '#AA8950',
   },
 };
 
