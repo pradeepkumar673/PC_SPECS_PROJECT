@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 /**
  * Manga & comic-book graphic accents tailored exclusively to the Gaming Intelligence Platform palette:
  * Dark Forest (#14231B), Deep Forest (#203B2B), Forest Green (#294C36), Moss (#718A5D),
@@ -343,6 +345,110 @@ export function MangaCloudBand({ position = 'bottom', surface = 'forest', classN
           fillOpacity="0.85"
           stroke={stroke}
           strokeWidth="1.4"
+        />
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * Realistic hand-torn aged-parchment section transition using the same fractal-noise paper
+ * fiber displacement and exposed inner deckle pulp lip as the global Navbar TornPaperEdge.
+ */
+export function TornPaperDivider({
+  fromColor = '#F1E8D2',
+  toColor = '#E5D7B9',
+  pulpColor = '#D2BA8A',
+  className = '',
+}) {
+  const uid = useId().replace(/:/g, '');
+  const underFilterId = `sectionTornUnder-${uid}`;
+  const frontFilterId = `sectionTornFront-${uid}`;
+
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="torn-paper-divider"
+      style={{ backgroundColor: toColor }}
+      className={`pointer-events-none relative w-full overflow-hidden select-none ${className}`}
+    >
+      <svg viewBox="0 0 1440 34" preserveAspectRatio="none" className="block h-7 w-full sm:h-9">
+        <defs>
+          <filter id={underFilterId} x="-2%" y="-15%" width="104%" height="190%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.05 0.21"
+              numOctaves="3"
+              seed="7"
+              result="underNoise"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="underNoise"
+              scale="5.5"
+              xChannelSelector="R"
+              yChannelSelector="G"
+              result="underTear"
+            />
+            <feDropShadow
+              in="underTear"
+              dx="0"
+              dy="2.5"
+              stdDeviation="2"
+              floodColor="#211F1B"
+              floodOpacity="0.22"
+            />
+          </filter>
+
+          <filter id={frontFilterId} x="-2%" y="-15%" width="104%" height="190%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.068 0.27"
+              numOctaves="4"
+              seed="15"
+              result="frontNoise"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="frontNoise"
+              scale="5.6"
+              xChannelSelector="R"
+              yChannelSelector="G"
+              result="frontTear"
+            />
+            <feDropShadow
+              in="frontTear"
+              dx="0"
+              dy="1.8"
+              stdDeviation="1.4"
+              floodColor="#211F1B"
+              floodOpacity="0.2"
+            />
+          </filter>
+        </defs>
+
+        {/* Secondary torn paper pulp deckle peeking beneath the top tear */}
+        <path
+          d="M-8,-2 L1448,-2 L1448,18 C1375,23 1300,14 1225,20 C1150,26 1070,15 995,21 C920,26 845,14 770,19 C695,24 620,14 545,20 C470,25 390,14 315,20 C240,25 165,14 90,21 C42,24 12,17 -8,19 Z"
+          fill={pulpColor}
+          filter={`url(#${underFilterId})`}
+        />
+
+        {/* Primary upper parchment surface tearing across the seam */}
+        <path
+          d="M-8,-2 L1448,-2 L1448,13 C1382,17 1312,9 1242,14 C1172,19 1100,10 1030,15 C960,20 890,10 820,15 C750,19 680,9 610,14 C540,19 470,10 400,15 C330,19 260,9 190,15 C120,19 52,11 -8,14 Z"
+          fill={fromColor}
+          filter={`url(#${frontFilterId})`}
+        />
+
+        {/* Delicate Warm Ivory torn fiber lip highlight */}
+        <path
+          d="M-8,14 C52,11 120,19 190,15 C260,9 330,19 400,15 C470,10 540,19 610,14 C680,9 750,19 820,15 C890,10 960,20 1030,15 C1100,10 1172,19 1242,14 C1312,9 1382,17 1448,13"
+          fill="none"
+          stroke="#FAF6EC"
+          strokeWidth="1.0"
+          strokeOpacity="0.72"
+          filter={`url(#${frontFilterId})`}
         />
       </svg>
     </div>

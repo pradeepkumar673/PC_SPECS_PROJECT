@@ -46,9 +46,9 @@ import {
   ComicActionBurst,
   ComicThoughtCloud,
   MangaBackdropTitle,
-  MangaCloudBand,
   MangaColorSwatchTag,
   MangaSparkleGlint,
+  TornPaperDivider,
 } from '../components/fx/MangaComicAccents.jsx';
 import {
   DEMO_LAPTOP_STORY,
@@ -433,10 +433,9 @@ export function HomePage() {
       <section
         id="game-collection"
         aria-labelledby="game-collection-heading"
-        className="parchment-surface manga-halftone relative overflow-x-clip pt-14 pb-20 text-[#211F1B]"
+        className="parchment-surface manga-halftone relative overflow-x-clip pt-14 pb-14 text-[#211F1B]"
       >
         <MangaBackdropTitle text="ARCHIVE" tone="light" className="top-6 opacity-80" />
-        <MangaCloudBand position="bottom" surface="aged-paper" className="z-0 opacity-95" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#211F1B]/25 pb-5">
             <div>
@@ -543,10 +542,12 @@ export function HomePage() {
         </div>
       </section>
 
+      <TornPaperDivider fromColor="#F1E8D2" toColor="#E5D7B9" />
+
       {/* SECTION 3 — HOW IT WORKS (Editorial Numbered Parchment Ledger, Not 3 Generic Cards) */}
       <section
         aria-labelledby="how-it-works-heading"
-        className="border-t border-[#AA8950]/30 bg-[#E5D7B9] py-16 text-[#211F1B]"
+        className="bg-[#E5D7B9] pt-12 pb-16 text-[#211F1B]"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-12">
