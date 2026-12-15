@@ -1,62 +1,167 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
-import { CherryBlossomFlower } from '../botanical/CherryBlossomCluster.jsx';
-import { MangaStarLogo } from './MangaComicAccents.jsx';
 import { syncSakugaTheme } from '../ui/sakugaFXBridge.js';
 
-const ROUTE_META = [
-  { match: /^\/games\/.+/, kicker: 'GAME DOSSIER', title: 'ENTERING SPEC SHEET' },
-  { match: /^\/games/, kicker: 'ARCHIVE INDEX', title: 'ENTERING GAME LIBRARY' },
-  { match: /^\/hardware/, kicker: 'RIG STUDIO', title: 'ENTERING LAPTOP COMPATIBILITY' },
-  { match: /^\/overview|^\/laptops/, kicker: 'SKU MATRIX', title: 'ENTERING COMPARE VIEW' },
-  { match: /^\/contribute/, kicker: 'TELEMETRY DESK', title: 'ENTERING PERFORMANCE BENCHMARKS' },
-  { match: /^\/evaluations/, kicker: 'VERDICT ENGINE', title: 'ENTERING COMPATIBILITY RESULT' },
-  { match: /^\/account/, kicker: 'SANCTUARY PROFILE', title: 'ENTERING ACCOUNT STUDIO' },
-  { match: /^\/design-system/, kicker: 'SYSTEM CODEX', title: 'ENTERING DESIGN SYSTEM' },
-  { match: /^\//, kicker: 'WOODLAND HOME', title: 'ENTERING SANCTUARY' },
-];
+const FULLSCREEN_PETALS = Array.from({ length: 22 }, (_, i) => ({
+  id: i,
+  left: `${(i * 19 + 5) % 94}%`,
+  top: `${(i * 29 + 7) % 88}%`,
+  delay: `${(i % 6) * 65}ms`,
+  scale: 0.75 + (i % 4) * 0.25,
+  rot: `${-36 + ((i * 23) % 72)}deg`,
+  tone: i % 2 === 0 ? '#E9A6B7' : '#F4C8D2',
+}));
 
-const PETAL_SPRITES = [
-  { left: '14%', top: '26%', delay: '0ms', rotate: '-18deg' },
-  { left: '28%', top: '66%', delay: '60ms', rotate: '28deg' },
-  { left: '46%', top: '20%', delay: '110ms', rotate: '-34deg' },
-  { left: '62%', top: '74%', delay: '40ms', rotate: '42deg' },
-  { left: '78%', top: '28%', delay: '90ms', rotate: '-22deg' },
-  { left: '86%', top: '60%', delay: '140ms', rotate: '16deg' },
-];
+const RADIAL_SPEED_RAYS = Array.from({ length: 24 }, (_, i) => i * 15);
 
-function describeRoute(pathname) {
-  const entry = ROUTE_META.find((item) => item.match.test(pathname));
-  return entry || { kicker: 'NAVIGATING', title: 'LOADING VIEW' };
-}
-
-function fireCenterCartoonBurst(x, y) {
+/**
+ * Fires full-viewport cartoon Sakuga VFX v2 canvas explosions (radial impact rays,
+ * billowing Yoshinari smoke plumes, Yutapon tumbling cubes, wind ribbons, star novas,
+ * and bursts) spanning all four corners, edges, and center of the screen.
+ */
+function fireFullScreenCoverVfx(clickViewX, clickViewY) {
   if (typeof window === 'undefined') return;
   syncSakugaTheme();
   const fx = window.SakugaFX;
   if (!fx || fx.calm) return;
 
   try {
-    fx.burst?.(x, y, { r: 88, spikes: 16, life: 0.48 });
-    fx.shards?.(x, y, { n: 10, speed: 250, size: 8, life: 0.72, arc: 6.28, grav: 160 });
-    fx.puff?.(x - 42, y + 10, { size: 12, n: 5, vx: -42, vy: -18, life: 0.65 });
-    fx.puff?.(x + 42, y + 10, { size: 12, n: 5, vx: 42, vy: -18, life: 0.65 });
-    fx.donut?.(x, y - 34, { r: 22, vx: 16, vy: -42, life: 0.8 });
-    fx.kira?.(x - 54, y - 38, { r: 15, life: 0.72 });
-    fx.kira?.(x + 58, y - 30, { r: 14, life: 0.72 });
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 720;
+    const sx = window.scrollX || 0;
+    const sy = window.scrollY || 0;
+    const maxDim = Math.max(vw, vh);
+
+    const originX = sx + (typeof clickViewX === 'number' ? clickViewX : vw * 0.5);
+    const originY = sy + (typeof clickViewY === 'number' ? clickViewY : vh * 0.5);
+    const midX = sx + vw * 0.5;
+    const midY = sy + vh * 0.5;
+
+    // 1. Massive full-viewport impact rays + flash blasting from clicked control
+    fx.impactFlash?.(originX, originY, { r: maxDim * 0.56, life: 0.45 });
+    fx.impactRays?.(midX, midY, {
+      innerR: 44,
+      outerR: maxDim * 0.72,
+      life: 0.65,
+    });
+    fx.auraSwirl?.(midX, midY, maxDim * 0.24, { life: 0.78 });
+
+    // 2. Five-zone bursts & Yutapon tumbling cubes across center + all four quadrants
+    const zones = [
+      { x: midX, y: midY, r: Math.min(180, maxDim * 0.16), shards: 12 },
+      { x: sx + vw * 0.16, y: sy + vh * 0.2, r: 105, shards: 8 },
+      { x: sx + vw * 0.84, y: sy + vh * 0.22, r: 105, shards: 8 },
+      { x: sx + vw * 0.18, y: sy + vh * 0.78, r: 110, shards: 8 },
+      { x: sx + vw * 0.82, y: sy + vh * 0.78, r: 110, shards: 8 },
+    ];
+
+    for (let i = 0; i < zones.length; i += 1) {
+      const z = zones[i];
+      fx.burst?.(z.x, z.y, { r: z.r, spikes: 18, life: 0.55 });
+      fx.shards?.(z.x, z.y, {
+        n: z.shards,
+        speed: 340,
+        size: 8.5,
+        life: 0.82,
+        arc: Math.PI * 2,
+        grav: 200,
+      });
+      fx.yutaponCubes?.(z.x, z.y, {
+        n: i === 0 ? 14 : 6,
+        speed: 440,
+        size: 18,
+        life: 0.9,
+        arc: Math.PI * 2,
+        grav: 220,
+      });
+      fx.starNova?.(z.x, z.y, { r: i === 0 ? 118 : 74, life: 0.56 });
+    }
+
+    // 3. Eight billowing Yoshinari smoke plumes flooding inward from every edge & corner
+    const plumes = [
+      { x: sx + vw * 0.02, y: sy + vh * 0.15, ang: 0.45 },
+      { x: sx + vw * 0.98, y: sy + vh * 0.18, ang: Math.PI - 0.45 },
+      { x: sx + vw * 0.02, y: sy + vh * 0.85, ang: -0.45 },
+      { x: sx + vw * 0.98, y: sy + vh * 0.82, ang: -Math.PI + 0.45 },
+      { x: sx + vw * 0.5, y: sy + vh * 0.02, ang: Math.PI / 2 },
+      { x: sx + vw * 0.5, y: sy + vh * 0.98, ang: -Math.PI / 2 },
+      { x: sx + vw * 0.28, y: midY, ang: -0.25 },
+      { x: sx + vw * 0.72, y: midY, ang: -Math.PI + 0.25 },
+    ];
+    for (const p of plumes) {
+      fx.smokePlume?.(p.x, p.y, {
+        ang: p.ang,
+        startR: 48,
+        len: Math.min(280, maxDim * 0.24),
+        headR: 58,
+        life: 0.88,
+      });
+    }
+
+    // 4. Sweeping wind ribbons & perimeter donuts spanning the width
+    fx.windRibbon?.(sx + vw * 0.05, sy + vh * 0.34, {
+      len: vw * 0.48,
+      ang: -0.06,
+      curl: 1.25,
+      thick: 16,
+      life: 0.64,
+    });
+    fx.windRibbon?.(sx + vw * 0.95, sy + vh * 0.66, {
+      len: vw * 0.48,
+      ang: Math.PI - 0.06,
+      curl: -1.25,
+      thick: 16,
+      life: 0.64,
+    });
+  } catch {
+    // Non-blocking canvas FX fallback
+  }
+}
+
+function fireFullScreenRevealVfx() {
+  if (typeof window === 'undefined') return;
+  syncSakugaTheme();
+  const fx = window.SakugaFX;
+  if (!fx || fx.calm) return;
+
+  try {
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 720;
+    const sx = window.scrollX || 0;
+    const sy = window.scrollY || 0;
+
+    // Corner & edge clearing puffs + sweeping wind ribbons across the newly revealed page
+    const anchors = [
+      { x: sx + vw * 0.14, y: sy + vh * 0.2, vx: -50, vy: -26 },
+      { x: sx + vw * 0.86, y: sy + vh * 0.22, vx: 50, vy: -26 },
+      { x: sx + vw * 0.16, y: sy + vh * 0.8, vx: -50, vy: 26 },
+      { x: sx + vw * 0.84, y: sy + vh * 0.78, vx: 50, vy: 26 },
+      { x: sx + vw * 0.5, y: sy + vh * 0.5, vx: 0, vy: -32 },
+    ];
+
+    for (const a of anchors) {
+      fx.puff?.(a.x, a.y, { size: 16, n: 6, vx: a.vx, vy: a.vy, life: 0.62 });
+      fx.kira?.(a.x, a.y, { r: 16, life: 0.65 });
+      fx.donut?.(a.x, a.y - 18, { r: 24, vx: a.vx * 0.4, vy: -44, life: 0.76 });
+    }
+
+    fx.windRibbon?.(sx, sy + vh * 0.45, {
+      len: vw * 0.6,
+      ang: 0,
+      curl: 1.1,
+      thick: 14,
+      life: 0.52,
+    });
   } catch {
     // Non-blocking canvas FX fallback
   }
 }
 
 /**
- * Cartoonish Sakuga post-blast page transition wrapper around React Router routes.
- * Choreography:
- *   1. Wait ~260ms so the clicked button's Sakuga blast finishes cleanly on screen.
- *   2. Expand a Dark-Forest / Antique-Gold / Blossom-Pink iris shutter from the clicked coordinates.
- *   3. Fire center cartoon star/puff VFX & navigate smoothly at full cover.
- *   4. Slowly unpeel outward to reveal the destination page with sakura petals.
+ * Full-screen cartoonish Sakuga post-blast page transition wrapper around React Router routes.
+ * Plays button blast first (~240ms), erupts across the ENTIRE viewport with multi-zone
+ * Sakuga VFX clouds/cubes/rays/petals, switches routes smoothly at cover crest, and clears edge-to-edge.
  */
 export function AnimePageTransitionProvider({ children }) {
   const location = useLocation();
@@ -65,7 +170,6 @@ export function AnimePageTransitionProvider({ children }) {
 
   const [stage, setStage] = useState('idle'); // 'idle' | 'covering' | 'holding' | 'revealing'
   const [origin, setOrigin] = useState({ x: '50%', y: '50%' });
-  const [targetMeta, setTargetMeta] = useState({ kicker: 'NAVIGATING', title: 'ENTERING' });
 
   const timersRef = useRef([]);
   const isTransitioningRef = useRef(false);
@@ -88,7 +192,7 @@ export function AnimePageTransitionProvider({ children }) {
   useEffect(() => () => clearTimers(), [clearTimers]);
 
   const startTransition = useCallback(
-    ({ to, clickX, clickY, waitForBlastMs = 260, performNavigate = true }) => {
+    ({ to, clickX, clickY, waitForBlastMs = 240, performNavigate = true }) => {
       if (reducedMotion || import.meta.env.MODE === 'test') {
         if (performNavigate) navigate(to);
         return;
@@ -97,21 +201,16 @@ export function AnimePageTransitionProvider({ children }) {
       clearTimers();
       isTransitioningRef.current = true;
 
-      const destPath = typeof to === 'string' ? to.split('?')[0].split('#')[0] || '/' : '/';
-      setTargetMeta(describeRoute(destPath));
       const ox = typeof clickX === 'number' ? `${Math.round(clickX)}px` : '50%';
       const oy = typeof clickY === 'number' ? `${Math.round(clickY)}px` : '50%';
       setOrigin({ x: ox, y: oy });
 
       const beginCover = () => {
         setStage('covering');
-        const cx = typeof window !== 'undefined' ? window.innerWidth / 2 : 640;
-        const cy = typeof window !== 'undefined' ? window.innerHeight / 2 : 360;
+        fireFullScreenCoverVfx(clickX, clickY);
 
-        // Trigger cartoon Sakuga burst at iris midpoint before route switch
         scheduleTimer(() => {
           setStage('holding');
-          fireCenterCartoonBurst(cx, cy);
           if (performNavigate) {
             skipNextPathEffectRef.current = true;
             navigate(to);
@@ -122,11 +221,12 @@ export function AnimePageTransitionProvider({ children }) {
 
           scheduleTimer(() => {
             setStage('revealing');
+            fireFullScreenRevealVfx();
             scheduleTimer(() => {
               setStage('idle');
               isTransitioningRef.current = false;
             }, 520);
-          }, 150);
+          }, 160);
         }, 320);
       };
 
@@ -184,7 +284,6 @@ export function AnimePageTransitionProvider({ children }) {
 
       const nextUrl = `${resolved.pathname}${resolved.search}${resolved.hash}`;
 
-      // Prevent instant jump so button blast finishes first (~260ms), then cartoon curtain sweeps across
       event.preventDefault();
       const rect = anchor.getBoundingClientRect();
       const clickX = event.clientX > 0 ? event.clientX : rect.left + rect.width / 2;
@@ -194,7 +293,7 @@ export function AnimePageTransitionProvider({ children }) {
         to: nextUrl,
         clickX,
         clickY,
-        waitForBlastMs: 260,
+        waitForBlastMs: 240,
         performNavigate: true,
       });
     };
@@ -203,7 +302,7 @@ export function AnimePageTransitionProvider({ children }) {
     return () => document.removeEventListener('click', onDocumentClickCapture, true);
   }, [location.pathname, reducedMotion, startTransition]);
 
-  // Also trigger smooth reveal wipe on programmatic navigate() calls (form submits, searches, etc.)
+  // Also trigger full-screen VFX wipe on programmatic navigate() calls
   useEffect(() => {
     if (location.pathname === lastPathnameRef.current) return;
     lastPathnameRef.current = location.pathname;
@@ -236,75 +335,55 @@ export function AnimePageTransitionProvider({ children }) {
           data-stage={stage}
           className="pointer-events-none fixed inset-0 z-[95] overflow-hidden select-none"
         >
-          {/* Expanding / Parting Iris Curtain anchored to the clicked button coordinates */}
+          {/* Full-screen Forest/Gold/Sakura Manga Speed Curtain expanding across the entire viewport */}
           <div
-            className={`anime-iris-curtain anime-iris-${stage} manga-speedlines absolute inset-0 flex flex-col items-center justify-center bg-[#14231B]`}
+            className={`anime-iris-curtain anime-iris-${stage} manga-speedlines absolute inset-0 bg-[#14231B]/95`}
             style={{
               '--iris-x': origin.x,
               '--iris-y': origin.y,
             }}
           >
-            {/* Inner Gold + Blossom Rim Vignette */}
+            {/* Full-viewport atmospheric depth wash */}
             <div
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at center, rgba(233, 166, 183, 0.14) 0%, rgba(32, 59, 43, 0.55) 45%, rgba(12, 22, 16, 0.96) 100%)',
+                  'radial-gradient(circle at center, rgba(233, 166, 183, 0.16) 0%, rgba(41, 76, 54, 0.42) 48%, rgba(12, 22, 16, 0.94) 100%)',
               }}
             />
 
-            {/* Floating Sakura Petals across the Curtain */}
-            {PETAL_SPRITES.map((petal, idx) => (
+            {/* Full-screen Comic Manga Speed Rays reaching every edge and corner */}
+            <svg
+              viewBox="0 0 1000 1000"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+            >
+              {RADIAL_SPEED_RAYS.map((angle, idx) => (
+                <polygon
+                  key={angle}
+                  points="500,500 494,-120 506,-120"
+                  transform={`rotate(${angle} 500 500)`}
+                  fill={idx % 3 === 0 ? '#E9A6B7' : idx % 3 === 1 ? '#AA8950' : '#FAF6EC'}
+                  opacity={idx % 2 === 0 ? '0.28' : '0.16'}
+                />
+              ))}
+            </svg>
+
+            {/* Full-viewport Sakura Blossom Petals blanketing all quadrants */}
+            {FULLSCREEN_PETALS.map((petal) => (
               <span
-                key={idx}
+                key={petal.id}
                 style={{
                   left: petal.left,
                   top: petal.top,
                   animationDelay: petal.delay,
-                  '--petal-rot': petal.rotate,
+                  backgroundColor: petal.tone,
+                  '--petal-rot': petal.rot,
+                  transform: `scale(${petal.scale})`,
                 }}
-                className="anime-transition-petal pointer-events-none absolute h-3.5 w-5 rounded-tl-full rounded-br-full border border-[#C97B90] bg-[#E9A6B7]/90 shadow-[0_0_12px_rgba(244,200,210,0.55)]"
+                className="anime-transition-petal pointer-events-none absolute h-3.5 w-5 rounded-tl-full rounded-br-full border border-[#C97B90] shadow-[0_0_10px_rgba(244,200,210,0.6)]"
               />
             ))}
-
-            {/* Cartoon Anime Center Emblem & Destination Banner */}
-            <div className="anime-transition-crest relative z-10 flex flex-col items-center px-6 text-center">
-              <div className="relative mb-4 flex items-center justify-center gap-4">
-                <svg viewBox="0 0 60 60" className="h-10 w-10 -rotate-12">
-                  <CherryBlossomFlower x={30} y={30} scale={1.1} tone="soft" />
-                </svg>
-
-                <div className="relative flex h-20 w-20 items-center justify-center rounded-full border-3 border-[#211F1B] bg-[#FAF6EC] shadow-[5px_6px_0_#AA8950]">
-                  <MangaStarLogo
-                    color="#E9A6B7"
-                    stroke="#211F1B"
-                    className="h-12 w-12 animate-[spin_2.4s_linear_infinite]"
-                  />
-                </div>
-
-                <svg viewBox="0 0 60 60" className="h-10 w-10 rotate-12">
-                  <CherryBlossomFlower x={30} y={30} scale={1.1} tone="blossom" />
-                </svg>
-              </div>
-
-              <div className="inline-flex items-center gap-2 border-2 border-[#211F1B] bg-[#FAF6EC] px-3 py-1 shadow-[3px_3px_0_#AA8950]">
-                <span className="h-2 w-2 bg-[#A94C36]" />
-                <span className="font-anime text-[11px] font-bold tracking-[0.2em] text-[#211F1B] uppercase italic">
-                  {targetMeta.kicker}
-                </span>
-              </div>
-
-              <div className="font-display mt-3 text-xl font-bold tracking-wider text-[#FAF6EC] uppercase italic drop-shadow-[2px_3px_0_#211F1B] sm:text-3xl">
-                {targetMeta.title}
-              </div>
-
-              {/* Signature Horizontal Cartoon Speed Bars */}
-              <div className="mt-3 flex items-center gap-2">
-                <span className="h-1.5 w-16 rounded-full border border-[#211F1B] bg-[#AA8950]" />
-                <span className="h-2 w-32 rounded-full border border-[#211F1B] bg-[#E9A6B7]" />
-                <span className="h-1.5 w-10 rounded-full border border-[#211F1B] bg-[#FAF6EC]" />
-              </div>
-            </div>
           </div>
         </div>
       )}
