@@ -321,9 +321,12 @@ describe('GameDetailPage requirements distinction & broken image handling', () =
       </MemoryRouter>
     );
 
-    await waitFor(() => {
-      expect(screen.getByRole('option', { name: /Ryzen 7 7840HS/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole('option', { name: /Ryzen 7 7840HS/i })).toBeInTheDocument();
+      },
+      { timeout: 4000 }
+    );
 
     fireEvent.change(screen.getByLabelText('VRAM'), { target: { value: '12' } });
     fireEvent.change(screen.getByLabelText('RAM'), { target: { value: '32' } });

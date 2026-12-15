@@ -184,7 +184,9 @@ describe('Step 11 LaptopOverviewPage Playable Denominator & Comparison UI', () =
     expect(screen.getByText('Lowest Estimated FPS Games')).toBeInTheDocument();
     expect(screen.getByText('Recommended Settings Guidance')).toBeInTheDocument();
     expect(screen.getByText('Recently Analysed Games')).toBeInTheDocument();
-    expect(screen.getByText(/No synthetic overall hardware score/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText(/No synthetic overall hardware score/i)).toBeInTheDocument();
+    });
     expect(screen.getAllByText('TGP Unknown').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/Esports Arena/).length).toBeGreaterThanOrEqual(1);
 

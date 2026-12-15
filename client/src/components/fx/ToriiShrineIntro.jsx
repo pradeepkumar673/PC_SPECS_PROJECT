@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Volume2, VolumeX, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
-import { createShrineAudioController } from './toriiShrineAudio.js';
 import { SHRINE_INTRO_CONFIG, ToriiIntroContext } from './toriiIntroContext.js';
 import {
   MirroredHorizonCurves,
@@ -46,53 +45,68 @@ function mixRgb(c1, c2, t) {
 }
 
 /**
- * Generates an offscreen distressed woodblock-grunge alpha/ink texture matching the
- * horizontal brush scrapes and vertical corner shadows in the anime shrine intro.
+ * Generates an organic weathered sumi-e paper distress texture echoing the crimson/cobalt
+ * textured left and right panels of e:\Downloads\intro.mp4.
  */
-function buildWoodblockGrungeTexture() {
+function buildOrganicGrungeTexture() {
   if (typeof document === 'undefined') return null;
+  const w = 480;
+  const h = 270;
   const off = document.createElement('canvas');
-  off.width = 640;
-  off.height = 360;
+  off.width = w;
+  off.height = h;
   const octx = off.getContext('2d');
-  if (!octx || typeof octx.fillRect !== 'function') return null;
+  if (!octx || typeof octx.createImageData !== 'function') return null;
 
-  octx.clearRect(0, 0, off.width, off.height);
+  const img = octx.createImageData(w, h);
+  const data = img.data;
 
-  let seed = 1337;
+  let s = 9187;
   const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
   };
 
-  // Coarse horizontal ink scrapes concentrated along the outer 35% margins
-  for (let i = 0; i < 950; i += 1) {
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      const idx = (y * w + x) * 4;
+      const speck = rand();
+      data[idx] = 4;
+      data[idx + 1] = 2;
+      data[idx + 2] = 4;
+      data[idx + 3] = speck > 0.65 ? Math.round((speck - 0.65) * 290) : 0;
+    }
+  }
+  octx.putImageData(img, 0, 0);
+
+  // Horizontal weathered ink scrapes & dense charcoal borders
+  for (let i = 0; i < 780; i += 1) {
     const isLeft = rand() < 0.5;
-    const x = isLeft ? rand() * (off.width * 0.42) : off.width * (0.58 + rand() * 0.42);
-    const y = rand() * off.height;
-    const w = 12 + rand() * 88;
-    const h = 1 + rand() * 4.5;
-    const dark = rand() < 0.48;
-    octx.fillStyle = dark
-      ? `rgba(0, 0, 0, ${(0.22 + rand() * 0.58).toFixed(2)})`
-      : `rgba(255, 255, 255, ${(0.08 + rand() * 0.24).toFixed(2)})`;
-    octx.fillRect(x - w / 2, y - h / 2, w, h);
+    const x = isLeft ? rand() * (w * 0.42) : w * (0.58 + rand() * 0.42);
+    const y = rand() * h;
+    const bw = 8 + rand() * 54;
+    const bh = 0.9 + rand() * 2.8;
+    octx.fillStyle = `rgba(2, 1, 3, ${(0.18 + rand() * 0.48).toFixed(2)})`;
+    octx.fillRect(x - bw / 2, y, bw, bh);
   }
 
-  // Fine vertical distressed scan lines across corners
-  for (let i = 0; i < 360; i += 1) {
-    const x = rand() * off.width;
-    const y = rand() * off.height;
-    const rw = 0.8 + rand() * 2.2;
-    const rh = 18 + rand() * 84;
-    octx.fillStyle = `rgba(0, 0, 0, ${(0.2 + rand() * 0.52).toFixed(2)})`;
-    octx.fillRect(x, y, rw, rh);
+  for (let i = 0; i < 68; i += 1) {
+    const cx = rand() < 0.5 ? rand() * w * 0.36 : w * (0.64 + rand() * 0.36);
+    const cy = rand() * h;
+    const r = 20 + rand() * 68;
+    const g = octx.createRadialGradient(cx, cy, 2, cx, cy, r);
+    g.addColorStop(0, `rgba(2, 1, 3, ${(0.34 + rand() * 0.44).toFixed(2)})`);
+    g.addColorStop(1, 'rgba(2, 1, 3, 0)');
+    octx.fillStyle = g;
+    octx.beginPath();
+    octx.arc(cx, cy, r, 0, Math.PI * 2);
+    octx.fill();
   }
 
   return off;
 }
 
-function buildRainParticles(count = 155) {
+function buildRainParticles(count = 175) {
   let seed = 4209;
   const rand = () => {
     seed = (seed * 48271) % 2147483647;
@@ -101,92 +115,118 @@ function buildRainParticles(count = 155) {
   return Array.from({ length: count }, () => ({
     x: rand(),
     y: rand(),
-    len: 32 + rand() * 78,
-    speed: 0.78 + rand() * 0.96,
-    alpha: 0.16 + rand() * 0.4,
+    len: 34 + rand() * 82,
+    speed: 0.8 + rand() * 0.96,
+    alpha: 0.16 + rand() * 0.36,
     width: 0.7 + rand() * 1.15,
   }));
 }
 
-function drawSeigaihaSwirlWaves(ctx, width, horizonY, height, alpha) {
+function drawMistyWaterClouds(ctx, width, horizonY, height, alpha) {
   if (alpha <= 0.01) return;
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, horizonY, width, height - horizonY);
   ctx.clip();
 
-  ctx.strokeStyle = `rgba(115, 122, 130, ${(alpha * 0.26).toFixed(3)})`;
-  ctx.lineWidth = 1.3;
+  // Soft swirling dark silver mist puffs etched along outer lake flanks (matching 00:12)
+  for (let i = 0; i < 16; i += 1) {
+    const isLeft = i % 2 === 0;
+    const band = Math.floor(i / 2);
+    const rx = isLeft ? width * (0.04 + band * 0.045) : width * (0.96 - band * 0.045);
+    const ry = horizonY + 26 + ((band * 39) % Math.max(80, height - horizonY - 40));
+    const r = 36 + (band % 4) * 18;
 
-  const stepX = 84;
-  const stepY = 32;
-  for (let row = 0; row * stepY < height - horizonY + 80; row += 1) {
-    const y = horizonY + row * stepY;
-    const xShift = (row % 2) * (stepX / 2);
-    for (let x = -stepX; x < width + stepX; x += stepX) {
-      for (const r of [14, 24, 34]) {
-        ctx.beginPath();
-        ctx.arc(x + xShift, y, r, Math.PI, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
+    const swell = ctx.createRadialGradient(rx, ry, r * 0.15, rx, ry, r);
+    swell.addColorStop(0, `rgba(118, 124, 134, ${(alpha * 0.2).toFixed(3)})`);
+    swell.addColorStop(0.55, `rgba(154, 160, 170, ${(alpha * 0.1).toFixed(3)})`);
+    swell.addColorStop(1, 'rgba(240, 242, 246, 0)');
+    ctx.fillStyle = swell;
+    ctx.beginPath();
+    ctx.arc(rx, ry, r, 0, Math.PI * 2);
+    ctx.fill();
   }
+
+  // Luminous radiant mist along horizon midline
+  const haze = ctx.createLinearGradient(0, horizonY, 0, height);
+  haze.addColorStop(0, `rgba(255, 255, 255, ${(alpha * 0.55).toFixed(2)})`);
+  haze.addColorStop(0.65, `rgba(255, 255, 255, ${(alpha * 0.18).toFixed(2)})`);
+  haze.addColorStop(1, `rgba(255, 255, 255, ${(alpha * 0.42).toFixed(2)})`);
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, horizonY, width, height - horizonY);
+
   ctx.restore();
 }
 
-function drawMultiLineFluteRibbon(ctx, cx, horizonY, height, shrineScale, sec, alpha) {
+/**
+ * Calligraphic 5-score silk ribbon curling up out of the maiden's flute & crown,
+ * transitioning smoothly from a wide oval loop (00:00-00:06) to an upward-left sweep (00:08).
+ */
+function drawTrebleSilkRibbon(ctx, cx, horizonY, shrineScale, p, sec, alpha) {
   if (alpha <= 0.02) return;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
 
-  const startX = cx - 26 * shrineScale;
-  const startY = horizonY - 76 * shrineScale;
-  const riseSpan = Math.min(height * 0.49, 440);
-  const steps = 60;
+  const startX = cx + 2 * shrineScale;
+  const startY = horizonY - 116 * shrineScale;
+  const topY = -28;
+  const spanY = Math.max(150, startY - topY);
+  const sweepLeftBias = smoothstep(0.45, 0.78, p) * 120 * shrineScale;
 
-  // Build centerline spline rising out of the flute with dramatic double S-coil loop
-  const centerPts = [];
+  const samplePoint = (u) => {
+    const sCurve = Math.sin(u * Math.PI * 1.15 - sec * 0.8) * 72 * shrineScale;
+    const loopCenter = lerp(0.48, 0.62, clamp01(p * 1.4));
+    const upperLoop =
+      Math.exp(-Math.pow((u - loopCenter) / 0.21, 2)) *
+      Math.cos((u - loopCenter) * Math.PI * 4.0) *
+      108 *
+      shrineScale;
+    const x = startX + sCurve - upperLoop - sweepLeftBias * Math.pow(u, 1.3);
+    const yLoop =
+      Math.exp(-Math.pow((u - loopCenter) / 0.18, 2)) *
+      Math.sin((u - loopCenter) * Math.PI * 3.5) *
+      44 *
+      shrineScale;
+    const y = startY - u * spanY + yLoop + Math.sin(sec * 1.2 + u * 2) * 5 * shrineScale;
+    return [x, y];
+  };
+
+  const steps = 92;
+  const pts = [];
   for (let s = 0; s <= steps; s += 1) {
     const u = s / steps;
-    const loopEnvelope = Math.sin(u * Math.PI * 0.96);
-    const coil =
-      Math.sin(u * Math.PI * 3.35 - sec * 2.1) * (58 + u * 64) * loopEnvelope +
-      Math.cos(u * Math.PI * 1.4 - sec * 1.2) * 26 * u;
-    const px = startX + coil;
-    const py = startY - u * riseSpan - Math.sin(u * 5.2 - sec * 1.4) * 10 * (1 - u);
-    centerPts.push([px, py, u]);
+    const [px, py] = samplePoint(u);
+    pts.push([px, py, u]);
   }
 
-  // Draw 5 crisp parallel ribbon lines forming the luminous white-cyan silk sheet
-  const offsets = [-8, -4, 0, 4, 8];
+  const offsets = [-6.5, -3.2, 0, 3.2, 6.5];
   for (let l = 0; l < offsets.length; l += 1) {
     const baseOffset = offsets[l];
     ctx.beginPath();
-    for (let s = 0; s < centerPts.length; s += 1) {
-      const [px, py, u] = centerPts[s];
-      const next = centerPts[Math.min(s + 1, centerPts.length - 1)];
-      const prev = centerPts[Math.max(s - 1, 0)];
+    for (let s = 0; s < pts.length; s += 1) {
+      const [px, py, u] = pts[s];
+      const next = pts[Math.min(s + 1, pts.length - 1)];
+      const prev = pts[Math.max(s - 1, 0)];
       const dx = next[0] - prev[0];
       const dy = next[1] - prev[1];
       const mag = Math.hypot(dx, dy) || 1;
       const nx = -dy / mag;
       const ny = dx / mag;
 
-      // Taper ribbon smoothly at entry from flute
-      const widthEnv = Math.min(1, u * 3.6);
-      const rx = px + nx * baseOffset * widthEnv;
-      const ry = py + ny * baseOffset * widthEnv;
+      const widthEnv = lerp(0.22, 1.15, smoothstep(0.0, 0.25, u));
+      const rx = px + nx * baseOffset * widthEnv * shrineScale;
+      const ry = py + ny * baseOffset * widthEnv * shrineScale;
       if (s === 0) ctx.moveTo(rx, ry);
       else ctx.lineTo(rx, ry);
     }
 
-    const isCore = l === 2;
-    ctx.strokeStyle = isCore
-      ? `rgba(240, 254, 255, ${(alpha * 0.94).toFixed(2)})`
-      : `rgba(125, 249, 240, ${(alpha * (Math.abs(baseOffset) > 5 ? 0.42 : 0.68)).toFixed(2)})`;
-    ctx.lineWidth = isCore ? 2.4 : 1.3;
+    const isCenter = l === 2;
+    ctx.strokeStyle = isCenter
+      ? `rgba(245, 254, 255, ${(alpha * 0.96).toFixed(2)})`
+      : `rgba(130, 248, 238, ${(alpha * (Math.abs(baseOffset) > 4 ? 0.42 : 0.7)).toFixed(2)})`;
+    ctx.lineWidth = isCenter ? 2.1 : 1.1;
     ctx.shadowColor = '#22D3EE';
-    ctx.shadowBlur = isCore ? 16 : 8;
+    ctx.shadowBlur = isCenter ? 14 : 7;
     ctx.stroke();
   }
 
@@ -221,20 +261,27 @@ function drawClickRipples(ctx, stateRef, now) {
 }
 
 /**
- * Pure code (Canvas + SVG + CSS + Web Audio) interactive replica of the Torii Shrine cinema preloader.
- * Customizable via SHRINE_INTRO_CONFIG in ToriiShrineArtwork.jsx.
+ * 60/120fps GPU-driven silent replica of e:\Downloads\intro.mp4.
+ * Exact story word cadence, weathered crimson/cobalt walls, luminous sakura lake,
+ * twin crimson beams shooting upward, and clean white-out reveal into the main app.
  */
 export function ToriiShrineIntroProvider({ children }) {
   const reducedMotion = usePrefersReducedMotion();
   const [isOpen, setIsOpen] = useState(shouldShowInitialIntro);
   const [runId, setRunId] = useState(0);
   const [appLoaded, setAppLoaded] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [audioActive, setAudioActive] = useState(false);
+  const [actNumber, setActNumber] = useState(1);
   const [closingFlash, setClosingFlash] = useState(false);
 
   const canvasRef = useRef(null);
-  const audioRef = useRef(null);
+  const horizonSvgRef = useRef(null);
+  const shrineStageRef = useRef(null);
+  const gridOverlayRef = useRef(null);
+  const leftTextRef = useRef(null);
+  const rightTextRef = useRef(null);
+  const climaxTextRef = useRef(null);
+  const progressBarRef = useRef(null);
+  const progressLabelRef = useRef(null);
   const appLoadedRef = useRef(appLoaded);
 
   useEffect(() => {
@@ -245,7 +292,7 @@ export function ToriiShrineIntroProvider({ children }) {
     startTime: 0,
     boostOffsetMs: 0,
     ripples: [],
-    climaxAudioPlayed: false,
+    lastAct: 1,
     dismissed: false,
   });
 
@@ -262,8 +309,6 @@ export function ToriiShrineIntroProvider({ children }) {
     if (stateRef.current.dismissed) return;
     stateRef.current.dismissed = true;
     markSessionDone();
-    audioRef.current?.stop();
-    setAudioActive(false);
     setClosingFlash(true);
 
     window.setTimeout(() => {
@@ -273,25 +318,19 @@ export function ToriiShrineIntroProvider({ children }) {
   }, [markSessionDone]);
 
   const replayIntro = useCallback(() => {
-    audioRef.current?.stop();
-    audioRef.current = createShrineAudioController();
-    audioRef.current.startMelodyLoop();
-    setAudioActive(audioRef.current.isActive());
-
     stateRef.current = {
       startTime: performance.now(),
       boostOffsetMs: 0,
       ripples: [],
-      climaxAudioPlayed: false,
+      lastAct: 1,
       dismissed: false,
     };
-    setProgress(0);
+    setActNumber(1);
     setClosingFlash(false);
     setRunId((n) => n + 1);
     setIsOpen(true);
   }, []);
 
-  // Track real page & font readiness while intro animates
   useEffect(() => {
     if (!isOpen) return undefined;
     let active = true;
@@ -328,7 +367,6 @@ export function ToriiShrineIntroProvider({ children }) {
     };
   }, [isOpen, runId]);
 
-  // Keyboard Escape exit
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKeyDown = (e) => {
@@ -341,7 +379,6 @@ export function ToriiShrineIntroProvider({ children }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, dismissIntro]);
 
-  // Simplified reduced-motion entrance
   useEffect(() => {
     if (!isOpen || !reducedMotion) return undefined;
     if (!appLoaded) return undefined;
@@ -349,7 +386,7 @@ export function ToriiShrineIntroProvider({ children }) {
     return () => window.clearTimeout(timer);
   }, [isOpen, reducedMotion, appLoaded, dismissIntro]);
 
-  // Primary 60fps Programmable Visual Choreography Loop
+  // GPU-driven 60/120fps Loop
   useEffect(() => {
     if (!isOpen || reducedMotion) return undefined;
 
@@ -364,22 +401,12 @@ export function ToriiShrineIntroProvider({ children }) {
       return undefined;
     }
 
-    if (!audioRef.current) {
-      audioRef.current = createShrineAudioController();
-    }
-
-    const { palette, durationMs } = SHRINE_INTRO_CONFIG;
-    const grungeTex = buildWoodblockGrungeTexture();
-    const rainDrops = buildRainParticles(155);
-    const sparkleMotes = Array.from({ length: 30 }, (_, idx) => ({
-      offset: idx * 0.21,
-      amp: 16 + (idx % 5) * 9,
-      speed: 0.72 + (idx % 4) * 0.24,
-      size: 1.4 + (idx % 3) * 1.1,
-    }));
+    const { palette, text, durationMs } = SHRINE_INTRO_CONFIG;
+    const grungeTex = buildOrganicGrungeTexture();
+    const rainDrops = buildRainParticles(175);
 
     stateRef.current.startTime = performance.now();
-    stateRef.current.climaxAudioPlayed = false;
+    stateRef.current.lastAct = 1;
 
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -407,140 +434,176 @@ export function ToriiShrineIntroProvider({ children }) {
         p = 0.78 + Math.sin(now * 0.003) * 0.008;
       }
       p = clamp01(p);
-      setProgress(p);
 
-      if (p >= 0.8 && !stateRef.current.climaxAudioPlayed && audioRef.current?.isActive()) {
-        stateRef.current.climaxAudioPlayed = true;
-        audioRef.current.triggerClimaxBloom();
+      const nextAct = p < 0.28 ? 1 : p < 0.56 ? 2 : p < 0.8 ? 3 : 4;
+      if (nextAct !== stateRef.current.lastAct) {
+        stateRef.current.lastAct = nextAct;
+        setActNumber(nextAct);
       }
 
       const cx = width * 0.5;
       const horizonY = height * 0.5;
 
       const toBlue = smoothstep(0.24, 0.34, p);
-      const toPinkStorm = smoothstep(0.52, 0.62, p);
+      const toPinkStorm = smoothstep(0.5, 0.6, p);
       const toMonoClimax = smoothstep(0.79, 0.86, p);
       const cameraZoomOut = smoothstep(0.8, 0.94, p);
-      const shrineScale = lerp(1.0, 0.31, cameraZoomOut);
+      const shrineScale = lerp(1.0, 0.3, cameraZoomOut);
 
-      // 1. Dynamic Multi-Act Upper Sky & Lower Reflection Fill
-      let topSideColor = mixRgb(palette.act1Crimson, palette.act2Sapphire, toBlue);
-      topSideColor = mixRgb(topSideColor, palette.act3IndigoSky, toPinkStorm);
-      topSideColor = mixRgb(topSideColor, palette.act4MonoSky, toMonoClimax);
+      // 1. Saturated Sky & Neon Sakura Lake
+      let skyColor = mixRgb(palette.act1Crimson, palette.act2Sapphire, toBlue);
+      skyColor = mixRgb(skyColor, palette.act3IndigoSky, toPinkStorm);
+      skyColor = mixRgb(skyColor, palette.act4MonoSky, toMonoClimax);
 
-      let lakeColor = mixRgb([12, 2, 3], [14, 34, 96], toBlue);
-      lakeColor = mixRgb(lakeColor, palette.act3SakuraLake, toPinkStorm);
-      lakeColor = mixRgb(lakeColor, palette.act4SilverLake, toMonoClimax);
-
-      // Pitch-black center base + upper gradient
-      const skyBase = ctx.createLinearGradient(0, 0, 0, horizonY);
-      skyBase.addColorStop(0, '#020203');
-      skyBase.addColorStop(
-        0.52,
-        `rgb(${Math.round(topSideColor[0] * 0.45)}, ${Math.round(topSideColor[1] * 0.45)}, ${Math.round(topSideColor[2] * 0.45)})`
-      );
-      skyBase.addColorStop(
-        1,
-        toPinkStorm > 0.2
-          ? `rgba(${mixRgb([186, 136, 182], [176, 178, 184], toMonoClimax).join(',')}, 0.88)`
-          : '#060304'
-      );
-      ctx.fillStyle = skyBase;
+      ctx.fillStyle = `rgb(${skyColor.join(',')})`;
       ctx.fillRect(0, 0, width, horizonY + 1);
 
-      // Lower luminous lake water reflection
+      // Vibrant luminous magenta-pink neon lake in Act 3 -> silver-white mist in Act 4
+      const lakeStart = mixRgb(
+        mixRgb(palette.act1Crimson, palette.act2Sapphire, toBlue),
+        [244, 114, 182],
+        toPinkStorm
+      );
+      const lakeMid = mixRgb(lakeStart, [255, 198, 232], toPinkStorm);
+      const lakeCore = mixRgb(lakeMid, [255, 240, 249], toPinkStorm);
+
+      const finalStart = mixRgb(lakeStart, palette.act4SilverLake, toMonoClimax);
+      const finalMid = mixRgb(lakeMid, [244, 246, 249], toMonoClimax);
+      const finalCore = mixRgb(lakeCore, [255, 255, 255], toMonoClimax);
+
       const lakeGrad = ctx.createLinearGradient(0, horizonY, 0, height);
-      lakeGrad.addColorStop(0, `rgb(${lakeColor.join(',')})`);
-      lakeGrad.addColorStop(
-        0.48,
-        toPinkStorm > 0.35
-          ? `rgb(${mixRgb([252, 160, 210], [244, 245, 248], toMonoClimax).join(',')})`
-          : `rgb(${Math.max(0, lakeColor[0] - 8)}, ${Math.max(0, lakeColor[1] - 6)}, ${Math.max(0, lakeColor[2] - 8)})`
-      );
-      lakeGrad.addColorStop(
-        1,
-        toPinkStorm > 0.35
-          ? `rgb(${mixRgb([255, 224, 240], [255, 255, 255], toMonoClimax).join(',')})`
-          : '#030203'
-      );
+      lakeGrad.addColorStop(0, `rgb(${finalStart.join(',')})`);
+      lakeGrad.addColorStop(0.55, `rgb(${finalMid.join(',')})`);
+      lakeGrad.addColorStop(1, `rgb(${finalCore.join(',')})`);
       ctx.fillStyle = lakeGrad;
       ctx.fillRect(0, horizonY, width, height - horizonY);
 
-      // 2. High-Contrast Outer Crimson & Sapphire Distressed Ink Flanks (Act 1 -> Act 2 -> Act 3)
-      const sideFlankStrength = 1 - smoothstep(0.68, 0.84, p);
-      if (sideFlankStrength > 0.01) {
-        ctx.save();
-        const flankRgb = mixRgb(palette.act1Crimson, palette.act2Sapphire, toBlue);
-        const sideTint = mixRgb(flankRgb, [56, 74, 152], toPinkStorm);
-
-        // Left vivid distressed color panel fading smoothly to black center around the Torii gate
-        const leftPanel = ctx.createLinearGradient(0, 0, cx * 0.82, 0);
-        leftPanel.addColorStop(
+      // Subtle glowing center reflection bloom on Sakura lake
+      if (toPinkStorm > 0.2 && toMonoClimax < 0.95) {
+        const lakeBloom = ctx.createRadialGradient(
+          cx,
+          horizonY + (height - horizonY) * 0.45,
+          12,
+          cx,
+          horizonY + (height - horizonY) * 0.45,
+          width * 0.48
+        );
+        lakeBloom.addColorStop(
           0,
-          `rgba(${sideTint.join(',')}, ${(sideFlankStrength * 0.94).toFixed(2)})`
+          `rgba(255, 250, 254, ${(0.88 * toPinkStorm * (1 - toMonoClimax)).toFixed(2)})`
         );
-        leftPanel.addColorStop(
-          0.55,
-          `rgba(${sideTint.join(',')}, ${(sideFlankStrength * 0.72).toFixed(2)})`
-        );
-        leftPanel.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = leftPanel;
-        ctx.fillRect(0, 0, cx * 0.86, toPinkStorm > 0.4 ? horizonY : height);
+        lakeBloom.addColorStop(1, 'rgba(244, 114, 182, 0)');
+        ctx.fillStyle = lakeBloom;
+        ctx.fillRect(0, horizonY, width, height - horizonY);
+      }
 
-        // Right vivid distressed color panel
-        const rightPanel = ctx.createLinearGradient(width, 0, cx * 1.18, 0);
-        rightPanel.addColorStop(
-          0,
-          `rgba(${sideTint.join(',')}, ${(sideFlankStrength * 0.94).toFixed(2)})`
-        );
-        rightPanel.addColorStop(
-          0.55,
-          `rgba(${sideTint.join(',')}, ${(sideFlankStrength * 0.72).toFixed(2)})`
-        );
-        rightPanel.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = rightPanel;
-        ctx.fillRect(cx * 1.14, 0, width - cx * 1.14, toPinkStorm > 0.4 ? horizonY : height);
-
-        if (grungeTex) {
-          ctx.globalCompositeOperation = 'multiply';
-          ctx.globalAlpha = 0.88;
+      // 2. Weathered Ink Walls, Center Corridor Shadow & Act 3 Upper Dark Arch Vignette
+      const skyGrungeAlpha = 1 - smoothstep(0.55, 0.76, p);
+      const lakeGrungeAlpha = 1 - smoothstep(0.46, 0.56, p);
+      if (grungeTex && (skyGrungeAlpha > 0.01 || lakeGrungeAlpha > 0.01)) {
+        if (skyGrungeAlpha > 0.01) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, width, horizonY + 1);
+          ctx.clip();
+          ctx.globalAlpha = skyGrungeAlpha * 0.88;
           ctx.drawImage(grungeTex, 0, 0, width, height);
+          ctx.restore();
+        }
+        if (lakeGrungeAlpha > 0.01) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, horizonY, width, height - horizonY);
+          ctx.clip();
+          ctx.globalAlpha = lakeGrungeAlpha * 0.88;
+          ctx.drawImage(grungeTex, 0, 0, width, height);
+          ctx.restore();
+        }
+
+        const corridorAlpha = Math.max(skyGrungeAlpha, lakeGrungeAlpha);
+        const centerCorridor = ctx.createLinearGradient(cx - width * 0.34, 0, cx + width * 0.34, 0);
+        centerCorridor.addColorStop(0, 'rgba(2, 2, 3, 0)');
+        centerCorridor.addColorStop(0.28, `rgba(2, 2, 3, ${(0.9 * corridorAlpha).toFixed(2)})`);
+        centerCorridor.addColorStop(0.5, `rgba(2, 2, 3, ${(0.97 * corridorAlpha).toFixed(2)})`);
+        centerCorridor.addColorStop(0.72, `rgba(2, 2, 3, ${(0.9 * corridorAlpha).toFixed(2)})`);
+        centerCorridor.addColorStop(1, 'rgba(2, 2, 3, 0)');
+        ctx.fillStyle = centerCorridor;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      // Dark dramatic top corner arches framing Act 3 sky (matching 00:08 top silhouette)
+      if (toPinkStorm > 0.15 && toMonoClimax < 0.95) {
+        const archAlpha = toPinkStorm * (1 - toMonoClimax);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, width, horizonY);
+        ctx.clip();
+        const skyArch = ctx.createRadialGradient(
+          cx,
+          horizonY * 0.85,
+          width * 0.24,
+          cx,
+          horizonY * 0.85,
+          width * 0.62
+        );
+        skyArch.addColorStop(0, 'rgba(4, 3, 8, 0)');
+        skyArch.addColorStop(1, `rgba(4, 3, 8, ${(0.72 * archAlpha).toFixed(2)})`);
+        ctx.fillStyle = skyArch;
+        ctx.fillRect(0, 0, width, horizonY);
+        ctx.restore();
+      }
+
+      // 3. Sharp Celestial Moon Disc Behind Torii
+      const moonRadius = Math.max(24, Math.min(width, height) * lerp(0.24, 0.14, cameraZoomOut));
+      const moonCenterY = horizonY - moonRadius * 0.1;
+      const moonSharpness = smoothstep(0.32, 0.56, p);
+      const moonVisible = 1 - smoothstep(0.83, 0.91, p);
+      if (moonVisible > 0.01) {
+        ctx.save();
+        if (moonSharpness > 0.2) {
+          ctx.globalAlpha = moonVisible * moonSharpness;
+          const discGrad = ctx.createRadialGradient(
+            cx,
+            moonCenterY - moonRadius * 0.15,
+            moonRadius * 0.1,
+            cx,
+            moonCenterY,
+            moonRadius
+          );
+          discGrad.addColorStop(0, '#FFF8FB');
+          discGrad.addColorStop(0.68, '#FFD2E6');
+          discGrad.addColorStop(1, '#F69EC3');
+          ctx.fillStyle = discGrad;
+          ctx.beginPath();
+          ctx.arc(cx, moonCenterY, moonRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (moonSharpness < 0.95) {
+          ctx.globalAlpha = moonVisible * (1 - moonSharpness) * 0.85;
+          const eclipseGrad = ctx.createRadialGradient(
+            cx,
+            horizonY,
+            moonRadius * 0.2,
+            cx,
+            horizonY,
+            moonRadius * 1.15
+          );
+          eclipseGrad.addColorStop(0, 'rgba(180, 18, 22, 0.65)');
+          eclipseGrad.addColorStop(0.6, 'rgba(120, 10, 14, 0.35)');
+          eclipseGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = eclipseGrad;
+          ctx.beginPath();
+          ctx.arc(cx, horizonY, moonRadius * 1.15, 0, Math.PI * 2);
+          ctx.fill();
         }
         ctx.restore();
       }
 
-      // 3. Large Celestial Lunar Eclipse / Luminous Rose Full Moon Centered Behind Torii
-      const moonRadius = Math.max(18, Math.min(width, height) * lerp(0.24, 0.16, cameraZoomOut));
-      const moonCore = mixRgb([214, 24, 30], [252, 206, 224], smoothstep(0.26, 0.56, p));
-      const moonAlpha = (1 - smoothstep(0.84, 0.94, p)) * 0.94;
-      if (moonAlpha > 0.01) {
-        const halo = ctx.createRadialGradient(
-          cx,
-          horizonY - 22,
-          moonRadius * 0.12,
-          cx,
-          horizonY - 22,
-          moonRadius * 1.35
-        );
-        halo.addColorStop(
-          0,
-          toPinkStorm > 0.2
-            ? `rgba(255, 244, 250, ${(moonAlpha * 0.96).toFixed(2)})`
-            : `rgba(220, 32, 32, ${(moonAlpha * 0.75).toFixed(2)})`
-        );
-        halo.addColorStop(0.55, `rgba(${moonCore.join(',')}, ${(moonAlpha * 0.65).toFixed(2)})`);
-        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(cx, horizonY - 22, moonRadius * 1.35, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      // 4. Misty Silver Swirl Water Clouds (Act 4 — matches 00:12)
+      drawMistyWaterClouds(ctx, width, horizonY, height, toMonoClimax);
 
-      // 4. Monochrome Seigaiha Wave Texture in Lower Water Reflection (Act 4 Climax)
-      drawSeigaihaSwirlWaves(ctx, width, horizonY, height, toMonoClimax);
-
-      // 5. Slanted Storm Rain Streaks Across Upper Sky (Act 3 & Act 4)
-      const rainStrength = smoothstep(0.54, 0.65, p) * (1 - smoothstep(0.92, 0.99, p));
+      // 5. Diagonal Rain Streaks (Acts 3 & 4)
+      const rainStrength = smoothstep(0.52, 0.62, p) * (1 - smoothstep(0.92, 0.99, p));
       if (rainStrength > 0.01) {
         ctx.save();
         ctx.lineCap = 'round';
@@ -548,104 +611,127 @@ export function ToriiShrineIntroProvider({ children }) {
         for (let i = 0; i < rainDrops.length; i += 1) {
           const drop = rainDrops[i];
           const progressY = (drop.y + sec * drop.speed * 0.95) % 1;
-          const progressX = (drop.x + sec * drop.speed * 0.28) % 1;
+          const progressX = (drop.x + sec * drop.speed * 0.26) % 1;
           const x1 = progressX * width;
           const y1 = progressY * horizonY;
           ctx.strokeStyle =
             toMonoClimax > 0.5
-              ? `rgba(240, 244, 248, ${(drop.alpha * rainStrength * 0.92).toFixed(2)})`
-              : `rgba(196, 220, 255, ${(drop.alpha * rainStrength * 0.85).toFixed(2)})`;
+              ? `rgba(242, 245, 250, ${(drop.alpha * rainStrength * 0.92).toFixed(2)})`
+              : `rgba(204, 224, 255, ${(drop.alpha * rainStrength * 0.84).toFixed(2)})`;
           ctx.lineWidth = drop.width;
           ctx.beginPath();
           ctx.moveTo(x1, y1);
-          ctx.lineTo(x1 - drop.len * 0.34, y1 + drop.len);
+          ctx.lineTo(x1 - drop.len * 0.32, y1 + drop.len);
           ctx.stroke();
         }
         ctx.restore();
       }
 
-      // 6. Mirrored Water Shimmer Bands on Lower Half
-      if (toPinkStorm > 0.1 || toMonoClimax > 0.1) {
-        ctx.save();
-        const shimmerAlpha = Math.max(toPinkStorm, toMonoClimax) * 0.22;
-        ctx.fillStyle = `rgba(255, 255, 255, ${shimmerAlpha.toFixed(2)})`;
-        for (let band = 0; band < 12; band += 1) {
-          const ry = horizonY + 14 + band * ((height * 0.45) / 12);
-          const rw = 80 + ((band * 73) % 220) + Math.sin(now * 0.002 + band) * 32;
-          const rx = cx - rw / 2 + Math.cos(now * 0.0014 + band * 1.4) * 24;
-          ctx.fillRect(rx, ry, rw, 1.5);
-        }
-        ctx.restore();
-      }
+      // 6. Calligraphic 5-Score Cyan Ribbon Flowing Up Into Top-Left Exit (Acts 1–3)
+      const ribbonAlpha = 1 - smoothstep(0.76, 0.85, p);
+      drawTrebleSilkRibbon(ctx, cx, horizonY, shrineScale, p, now * 0.0014, ribbonAlpha);
 
-      // 7. Wide Multi-Strand Glowing Cyan-White Musical Spirit Ribbon Rising From Flute (Acts 1–3)
-      const ribbonAlpha = 1 - smoothstep(0.76, 0.86, p);
-      if (ribbonAlpha > 0.02) {
-        const sec = now * 0.0015;
-        drawMultiLineFluteRibbon(ctx, cx, horizonY, height, shrineScale, sec, ribbonAlpha);
-
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        const startX = cx - 26 * shrineScale;
-        const startY = horizonY - 76 * shrineScale;
-        ctx.shadowColor = '#22D3EE';
-        ctx.shadowBlur = 10;
-        for (let m = 0; m < sparkleMotes.length; m += 1) {
-          const mote = sparkleMotes[m];
-          const u = (((sec * 0.24 * mote.speed + mote.offset) % 1) + 1) % 1;
-          const mx = startX + Math.sin(u * Math.PI * 3.1 - sec * 2 + m) * mote.amp * 2.1;
-          const my = startY - u * Math.min(height * 0.46, 380);
-          ctx.fillStyle = `rgba(165, 243, 252, ${((1 - u) * ribbonAlpha * 0.88).toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(mx, my, mote.size, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-
-      // 8. Act 4 Twin Blazing Vertical Crimson Laser Pillars + Solar Flare Behind Shrinking Torii
+      // 7. Act 4 Twin Crimson Beams Shooting Cleanly Upward + Soft Reflected Water Glow
       const beamIntensity = smoothstep(0.79, 0.87, p);
       if (beamIntensity > 0.01) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
 
-        // Intense central crimson-white light flare
-        const flareR = Math.max(24, Math.min(width, height) * 0.32 * lerp(0.5, 1.4, beamIntensity));
+        const flareR = Math.max(28, Math.min(width, height) * 0.38 * lerp(0.5, 1.5, beamIntensity));
         const flare = ctx.createRadialGradient(cx, horizonY, 8, cx, horizonY, flareR);
-        flare.addColorStop(0, `rgba(255, 242, 242, ${(beamIntensity * 0.82).toFixed(2)})`);
-        flare.addColorStop(0.35, `rgba(239, 45, 45, ${(beamIntensity * 0.72).toFixed(2)})`);
+        flare.addColorStop(0, `rgba(255, 244, 244, ${(beamIntensity * 0.92).toFixed(2)})`);
+        flare.addColorStop(0.32, `rgba(239, 45, 45, ${(beamIntensity * 0.8).toFixed(2)})`);
         flare.addColorStop(1, 'rgba(220, 38, 38, 0)');
         ctx.fillStyle = flare;
         ctx.beginPath();
         ctx.arc(cx, horizonY, flareR, 0, Math.PI * 2);
         ctx.fill();
 
-        const pillarHalfSpread = Math.min(width, height) * 0.165 * shrineScale;
+        const pillarHalfSpread = lerp(164, 52, cameraZoomOut);
         const beamW = lerp(18, 92, smoothstep(0.84, 0.94, p));
 
         for (const sign of [-1, 1]) {
           const bx = cx + sign * pillarHalfSpread;
           const beamGrad = ctx.createLinearGradient(bx - beamW, 0, bx + beamW, 0);
           beamGrad.addColorStop(0, 'rgba(220, 38, 38, 0)');
-          beamGrad.addColorStop(0.28, `rgba(239, 68, 68, ${(beamIntensity * 0.58).toFixed(2)})`);
-          beamGrad.addColorStop(0.5, `rgba(255, 242, 242, ${(beamIntensity * 0.96).toFixed(2)})`);
-          beamGrad.addColorStop(0.72, `rgba(239, 68, 68, ${(beamIntensity * 0.58).toFixed(2)})`);
+          beamGrad.addColorStop(0.28, `rgba(239, 68, 68, ${(beamIntensity * 0.65).toFixed(2)})`);
+          beamGrad.addColorStop(0.5, `rgba(255, 245, 245, ${(beamIntensity * 0.98).toFixed(2)})`);
+          beamGrad.addColorStop(0.72, `rgba(239, 68, 68, ${(beamIntensity * 0.65).toFixed(2)})`);
           beamGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
 
+          // Sharp skyward beams
           ctx.fillStyle = beamGrad;
-          ctx.fillRect(bx - beamW, 0, beamW * 2, height);
+          ctx.fillRect(bx - beamW, 0, beamW * 2, horizonY + 12);
+
+          // Soft vertical water reflection beneath horizon fading downward
+          ctx.save();
+          ctx.globalAlpha = 0.42 * (1 - smoothstep(0.88, 0.96, p));
+          ctx.fillStyle = beamGrad;
+          ctx.fillRect(bx - beamW * 1.1, horizonY, beamW * 2.2, (height - horizonY) * 0.72);
+          ctx.restore();
         }
         ctx.restore();
       }
 
-      // 9. Interactive Click Shockwave Ripples
+      // 8. Click Ripples
       drawClickRipples(ctx, stateRef, now);
 
-      // 10. Climax Optical White-Out Light Explosion (0.89 -> 1.00)
+      // 9. White-Out Flash Exit (0.89 -> 1.00)
       const whiteFlash = smoothstep(0.89, 0.965, p);
       if (whiteFlash > 0.01) {
         ctx.fillStyle = `rgba(255, 253, 250, ${whiteFlash.toFixed(3)})`;
         ctx.fillRect(0, 0, width, height);
+      }
+
+      // 10. Direct GPU Transform Updates matching e:\Downloads\intro.mp4 scroll cadence
+      const fadeOut = 1 - smoothstep(0.92, 0.98, p);
+      if (horizonSvgRef.current) {
+        horizonSvgRef.current.style.transform = `translate3d(0, -50%, 0) scaleY(${lerp(1, 0.56, cameraZoomOut).toFixed(4)})`;
+        horizonSvgRef.current.style.opacity = String(1 - smoothstep(0.93, 0.98, p));
+      }
+      if (shrineStageRef.current) {
+        shrineStageRef.current.style.transform = `scale3d(${shrineScale.toFixed(4)}, ${shrineScale.toFixed(4)}, 1)`;
+        shrineStageRef.current.style.opacity = String(fadeOut);
+      }
+      if (gridOverlayRef.current) {
+        const gOp = smoothstep(0.55, 0.64, p) * (1 - smoothstep(0.8, 0.87, p));
+        gridOverlayRef.current.style.opacity = String(gOp);
+      }
+
+      // Left line (平和な森で魔法の笛を見つけた少女): continuous smooth upward flow from bottom (00:01 -> 00:07)
+      if (leftTextRef.current) {
+        const lt = clamp01((p - 0.02) / 0.48);
+        const yVh = lerp(98, -98, lt);
+        const op = lt >= 1 ? 0 : Math.max(0.28, Math.sin(clamp01(lt + 0.05) * Math.PI));
+        leftTextRef.current.style.transform = `translate3d(0, ${yVh.toFixed(2)}vh, 0)`;
+        leftTextRef.current.style.opacity = String(op);
+      }
+
+      // Right line (そこで彼女に秘められた才能が発揮され): seamless upward scroll (00:07 -> 00:11)
+      if (rightTextRef.current) {
+        const rt = clamp01((p - 0.44) / 0.36);
+        const yVh = lerp(98, -98, rt);
+        const op = rt <= 0 || rt >= 1 ? 0 : Math.sin(rt * Math.PI);
+        rightTextRef.current.style.transform = `translate3d(0, ${yVh.toFixed(2)}vh, 0)`;
+        rightTextRef.current.style.opacity = String(op);
+      }
+
+      // Climax Calligraphy (光の女神となる): flows powerfully up/through center beams into white flash (00:12 -> 00:15)
+      if (climaxTextRef.current) {
+        const ct = clamp01((p - 0.79) / 0.18);
+        const op = smoothstep(0.8, 0.84, p) * (1 - smoothstep(0.95, 0.99, p));
+        const yVh = lerp(34, -46, ct);
+        const cScale = lerp(0.96, 1.08, ct);
+        climaxTextRef.current.style.transform = `translate3d(0, ${yVh.toFixed(2)}vh, 0) scale(${cScale.toFixed(3)})`;
+        climaxTextRef.current.style.opacity = String(op);
+      }
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.width = `${Math.round(p * 100)}%`;
+      }
+      if (progressLabelRef.current) {
+        const prefix = appLoadedRef.current ? text.readyPrefix : text.loadingPrefix;
+        progressLabelRef.current.textContent = `${prefix} · ${Math.round(p * 100)}%`;
       }
 
       if (p >= 1 && appLoadedRef.current && !stateRef.current.dismissed) {
@@ -667,12 +753,6 @@ export function ToriiShrineIntroProvider({ children }) {
   const handleStageClick = useCallback(
     (e) => {
       if (e.target.closest('button')) return;
-
-      if (!audioRef.current) {
-        audioRef.current = createShrineAudioController();
-      }
-      audioRef.current.startMelodyLoop();
-      setAudioActive(audioRef.current.isActive());
 
       const now = performance.now();
       stateRef.current.ripples.push({
@@ -696,42 +776,6 @@ export function ToriiShrineIntroProvider({ children }) {
     },
     [dismissIntro]
   );
-
-  const toggleSound = useCallback(
-    (e) => {
-      e.stopPropagation();
-      if (!audioRef.current) {
-        audioRef.current = createShrineAudioController();
-      }
-      if (audioActive) {
-        audioRef.current.stop();
-        audioRef.current = createShrineAudioController();
-        setAudioActive(false);
-      } else {
-        audioRef.current.startMelodyLoop();
-        setAudioActive(audioRef.current.isActive());
-      }
-    },
-    [audioActive]
-  );
-
-  const actNumber = useMemo(() => {
-    if (progress < 0.28) return 1;
-    if (progress < 0.56) return 2;
-    if (progress < 0.8) return 3;
-    return 4;
-  }, [progress]);
-
-  const zoomOut = smoothstep(0.8, 0.94, progress);
-  const shrineScale = reducedMotion ? 1 : lerp(1, 0.31, zoomOut);
-  const gridOpacity = reducedMotion
-    ? 0.25
-    : smoothstep(0.55, 0.64, progress) * (1 - smoothstep(0.8, 0.87, progress));
-  const leftTextProgress = clamp01((progress - 0.02) / 0.34);
-  const rightTextProgress = clamp01((progress - 0.34) / 0.34);
-  const climaxTitleOpacity = reducedMotion
-    ? 0
-    : smoothstep(0.81, 0.87, progress) * (1 - smoothstep(0.95, 0.99, progress));
 
   const contextValue = useMemo(
     () => ({ isOpen, replayIntro, dismissIntro }),
@@ -757,33 +801,23 @@ export function ToriiShrineIntroProvider({ children }) {
           }`}
           style={{ fontFamily: '"Noto Serif JP", "Yu Mincho", serif' }}
         >
-          {/* Fullscreen Programmable 2D Canvas Engine */}
           <canvas
             ref={canvasRef}
             className="pointer-events-none absolute inset-0 block h-full w-full"
           />
 
-          {/* Exact Symmetrical Double-Hill Horizon Curves Along 50% Midline */}
-          <MirroredHorizonCurves
-            scaleY={lerp(1, 0.56, zoomOut)}
-            opacity={reducedMotion ? 0.92 : 1 - smoothstep(0.93, 0.98, progress)}
-          />
+          <MirroredHorizonCurves svgRef={horizonSvgRef} actNumber={actNumber} />
 
-          {/* Towering Monumental Crimson Torii Temple + Shrine Maiden Hero */}
           <div
+            ref={shrineStageRef}
             aria-hidden="true"
-            className="pointer-events-none relative z-[4] flex h-screen w-full items-center justify-center"
-            style={{
-              transform: `scale(${shrineScale.toFixed(3)})`,
-              opacity: 1 - smoothstep(0.92, 0.98, progress),
-            }}
+            className="pointer-events-none relative z-[4] flex h-screen w-full items-center justify-center will-change-transform"
           >
-            <div className="relative flex h-full w-full max-w-[920px] items-center justify-center">
-              <MonumentalToriiTemple gridOpacity={gridOpacity} />
+            <div className="relative flex h-full w-full max-w-[1160px] items-center justify-center">
+              <MonumentalToriiTemple gridRef={gridOverlayRef} actNumber={actNumber} />
 
-              {/* Floating Anime Shrine Maiden Centered Before the Torii Opening */}
               <div
-                className="absolute top-[25%] h-[56vh] max-h-[540px] min-h-[260px] w-auto"
+                className="absolute top-[33%] h-[50vh] max-h-[480px] min-h-[240px] w-auto"
                 style={{
                   animation: reducedMotion
                     ? undefined
@@ -795,118 +829,99 @@ export function ToriiShrineIntroProvider({ children }) {
             </div>
           </div>
 
-          {/* Left Scrolling Vertical Japanese Calligraphy (Act 1-2) */}
-          {leftTextProgress < 1 && (
+          {/* Left Column Rising Smoothly Bottom -> Top with Tight Authentic Vertical Rhythm */}
+          <div
+            ref={leftTextRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-[12%] top-0 z-[5] will-change-transform sm:left-[18%]"
+            style={{
+              writingMode: 'vertical-rl',
+              textOrientation: 'upright',
+              transform: reducedMotion ? 'translate3d(0, 12vh, 0)' : 'translate3d(0, 98vh, 0)',
+              opacity: reducedMotion ? 0.92 : 0.3,
+              WebkitTextStroke: '0.6px rgba(0, 0, 0, 0.85)',
+              textShadow: '0 2px 10px rgba(0, 0, 0, 0.95)',
+            }}
+          >
+            <span className="text-xl font-semibold tracking-[0.06em] text-[#FAF6EC] sm:text-2xl md:text-3xl">
+              {text.leftScroll}
+            </span>
+          </div>
+
+          {/* Right Column Rising Smoothly Bottom -> Top with Tight Authentic Vertical Rhythm */}
+          <div
+            ref={rightTextRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute right-[12%] top-0 z-[5] will-change-transform sm:right-[18%]"
+            style={{
+              writingMode: 'vertical-rl',
+              textOrientation: 'upright',
+              transform: 'translate3d(0, 98vh, 0)',
+              opacity: 0,
+              WebkitTextStroke: '0.6px rgba(0, 0, 0, 0.85)',
+              textShadow: '0 2px 10px rgba(0, 0, 0, 0.95)',
+            }}
+          >
+            <span className="text-xl font-semibold tracking-[0.06em] text-[#FAF6EC] sm:text-2xl md:text-3xl">
+              {text.rightScroll}
+            </span>
+          </div>
+
+          {/* Monumental Climax Calligraphy Streaming Through Twin Crimson Beams */}
+          <div
+            ref={climaxTextRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center will-change-transform"
+            style={{
+              opacity: 0,
+              transform: 'translate3d(0, 34vh, 0)',
+            }}
+          >
             <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-[7%] top-0 z-[5] sm:left-[15%]"
               style={{
                 writingMode: 'vertical-rl',
                 textOrientation: 'upright',
-                transform: `translateY(${lerp(82, -34, leftTextProgress)}vh)`,
-                opacity: reducedMotion
-                  ? 0.92
-                  : Math.max(0.28, Math.sin(clamp01(leftTextProgress + 0.08) * Math.PI)),
-                textShadow: '0 2px 12px rgba(0, 0, 0, 0.96), 0 0 18px rgba(255, 68, 68, 0.42)',
+                textShadow: '0 0 18px rgba(255, 34, 34, 0.98), 0 0 44px rgba(239, 68, 68, 0.92)',
               }}
+              className="text-5xl font-black tracking-[0.08em] text-[#080406] sm:text-7xl md:text-8xl"
             >
-              <span className="text-xl font-semibold tracking-[0.28em] text-[#FAF6EC] sm:text-2xl md:text-3xl">
-                {text.leftScroll}
-              </span>
+              {text.climaxTitle}
             </div>
-          )}
+          </div>
 
-          {/* Right Scrolling Vertical Japanese Calligraphy (Act 2-3) */}
-          {rightTextProgress > 0 && rightTextProgress < 1 && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute right-[7%] top-0 z-[5] sm:right-[15%]"
-              style={{
-                writingMode: 'vertical-rl',
-                textOrientation: 'upright',
-                transform: `translateY(${lerp(90, -34, rightTextProgress)}vh)`,
-                opacity: Math.sin(rightTextProgress * Math.PI),
-                textShadow: '0 2px 12px rgba(0, 0, 0, 0.96), 0 0 18px rgba(147, 197, 253, 0.5)',
-              }}
-            >
-              <span className="text-xl font-semibold tracking-[0.28em] text-[#FAF6EC] sm:text-2xl md:text-3xl">
-                {text.rightScroll}
-              </span>
-            </div>
-          )}
-
-          {/* Monumental Center Climax Calligraphy During Twin Crimson Light Blast (Act 4) */}
-          {climaxTitleOpacity > 0.01 && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center"
-              style={{
-                opacity: climaxTitleOpacity,
-                transform: `translateY(${lerp(-18, 6, smoothstep(0.81, 0.94, progress))}vh) scale(${lerp(0.92, 1.08, smoothstep(0.81, 0.94, progress))})`,
-              }}
-            >
-              <div
-                style={{
-                  writingMode: 'vertical-rl',
-                  textOrientation: 'upright',
-                  textShadow: '0 0 14px rgba(255, 36, 36, 0.98), 0 0 36px rgba(239, 68, 68, 0.88)',
-                }}
-                className="text-4xl font-black tracking-[0.22em] text-[#0B0608] sm:text-6xl md:text-7xl"
-              >
-                {text.climaxTitle}
+          {/* Sleek Subtle Loading Pill at Bottom Edge */}
+          <div className="pointer-events-none fixed inset-x-0 bottom-3 z-[8] flex flex-col items-center gap-1.5 px-4 sm:bottom-5">
+            <div className="pointer-events-auto flex flex-col items-center gap-1.5 rounded-2xl border border-white/15 bg-black/80 px-3.5 py-1.5 backdrop-blur-md shadow-xl">
+              <div className="w-52 overflow-hidden rounded-full border border-white/20 bg-white/10 p-0.5 sm:w-60">
+                <div
+                  ref={progressBarRef}
+                  className="h-1 rounded-full bg-gradient-to-r from-[#EF4444] via-[#2DD4BF] to-[#F9A8D4]"
+                  style={{ width: '0%' }}
+                />
               </div>
-            </div>
-          )}
 
-          {/* Subtle Gaming Intelligence Loading Status & Sound / Skip Controls */}
-          <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[8] flex flex-col items-center gap-2.5 px-4 sm:bottom-7">
-            <div className="w-full max-w-xs overflow-hidden rounded-full border border-white/20 bg-black/60 p-0.5 backdrop-blur-sm">
-              <div
-                className="h-1 rounded-full bg-gradient-to-r from-[#EF4444] via-[#2DD4BF] to-[#F9A8D4] transition-[width] duration-75"
-                style={{ width: `${Math.round(progress * 100)}%` }}
-              />
-            </div>
+              <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] font-medium tracking-[0.16em] text-[#FAF6EC] uppercase">
+                <span className="inline-flex items-center gap-1.5 font-mono">
+                  <Sparkles className="h-3 w-3 text-[#5EEAD4]" aria-hidden="true" />
+                  <span ref={progressLabelRef}>
+                    {appLoaded ? `${text.readyPrefix} · 0%` : `${text.loadingPrefix} · 0%`}
+                  </span>
+                </span>
 
-            <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-3 text-[11px] font-medium tracking-[0.18em] text-[#FAF6EC]/90 uppercase">
-              <span className="inline-flex items-center gap-1.5 font-mono drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
-                <Sparkles className="h-3 w-3 text-[#5EEAD4]" aria-hidden="true" />
-                {appLoaded
-                  ? `${text.readyPrefix} · ${Math.round(progress * 100)}%`
-                  : `${text.loadingPrefix} · ${Math.round(progress * 100)}%`}
-              </span>
+                <span className="text-white/35">•</span>
 
-              <span className="hidden text-white/40 sm:inline">•</span>
-
-              <button
-                type="button"
-                onClick={toggleSound}
-                aria-label={audioActive ? 'Mute shrine flute audio' : 'Play shrine flute audio'}
-                className="inline-flex items-center gap-1 rounded border border-white/25 bg-black/65 px-2.5 py-0.5 text-[10px] tracking-wider text-[#FAF6EC] transition hover:border-[#5EEAD4] hover:text-[#5EEAD4]"
-              >
-                {audioActive ? (
-                  <>
-                    <Volume2 className="h-3 w-3" aria-hidden="true" />
-                    Sound On
-                  </>
-                ) : (
-                  <>
-                    <VolumeX className="h-3 w-3" aria-hidden="true" />
-                    Click Stage for Sound
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  dismissIntro();
-                }}
-                aria-label="Skip shrine intro"
-                className="rounded border border-[#F4C8D2]/45 bg-black/70 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#F4C8D2] transition hover:border-[#F4C8D2] hover:bg-[#F4C8D2] hover:text-[#14231B]"
-              >
-                Skip Intro →
-              </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    dismissIntro();
+                  }}
+                  aria-label="Skip shrine intro"
+                  className="rounded border border-[#F4C8D2]/50 bg-[#14231B]/90 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#F4C8D2] transition hover:border-[#F4C8D2] hover:bg-[#F4C8D2] hover:text-[#14231B]"
+                >
+                  Skip Intro →
+                </button>
+              </div>
             </div>
           </div>
 

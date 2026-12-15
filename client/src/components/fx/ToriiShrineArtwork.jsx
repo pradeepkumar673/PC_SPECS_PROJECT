@@ -1,42 +1,47 @@
 /**
- * Vector artwork components for the Torii Shrine Intro.
+ * Refined anime key-art vector layers matching e:\Downloads\intro.mp4.
+ * Features the mirrored soundwave/mountain horizon, glowing crimson Torii eaves & rails,
+ * and continuous sakura-kimono flute maiden without harsh boxy cutouts.
  */
 
 /**
- * Exact symmetrical mountain-and-lake horizon silhouette matching intro.mp4 (mirrored along 50% Y).
+ * Symmetrical mirrored horizon & mountain contour dividing upper sky from mirrored water.
  */
-export function MirroredHorizonCurves({ scaleY = 1, opacity = 1 }) {
+export function MirroredHorizonCurves({ svgRef, actNumber = 1 }) {
+  const centerDomeY = actNumber === 3 ? 198 : actNumber === 4 ? 174 : 152;
+  const centerDomeMirror = 420 - centerDomeY;
+
   return (
     <svg
+      ref={svgRef}
       viewBox="0 0 1440 420"
       preserveAspectRatio="none"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-1/2 z-[2] h-[44vh] w-full"
+      className="pointer-events-none absolute inset-x-0 top-1/2 z-[2] h-[28vh] w-full will-change-transform"
       style={{
-        opacity,
-        transform: `translateY(-50%) scaleY(${scaleY.toFixed(3)})`,
+        transform: 'translate3d(0, -50%, 0)',
       }}
     >
       <path
         d={[
-          'M0,210',
-          'C36,204 78,162 128,136',
-          'C178,110 232,110 288,140',
-          'C350,174 410,196 472,198',
-          'C542,200 606,158 720,152',
-          'C834,158 898,200 968,198',
-          'C1030,196 1090,174 1152,140',
-          'C1208,110 1262,110 1312,136',
-          'C1362,162 1404,204 1440,210',
-          // Exact mirror image across midline (y = 210)
-          'C1404,216 1362,258 1312,284',
-          'C1262,310 1208,310 1152,280',
-          'C1090,246 1030,224 968,222',
-          'C898,220 834,262 720,268',
-          'C606,262 542,220 472,222',
-          'C410,224 350,246 288,280',
-          'C232,310 178,310 128,284',
-          'C78,258 36,216 0,210',
+          'M0,136',
+          'C88,144 152,188 228,186',
+          'C304,184 366,104 446,104',
+          'C516,104 562,182 618,192',
+          `C660,198 690,${centerDomeY} 720,${centerDomeY}`,
+          `C750,${centerDomeY} 780,198 822,192`,
+          'C878,182 924,104 994,104',
+          'C1074,104 1136,184 1212,186',
+          'C1288,188 1352,144 1440,136',
+          'L1440,284',
+          'C1352,276 1288,232 1212,234',
+          'C1136,236 1074,316 994,316',
+          'C924,316 878,238 822,228',
+          `C780,222 750,${centerDomeMirror} 720,${centerDomeMirror}`,
+          `C690,${centerDomeMirror} 660,222 618,228`,
+          'C562,238 516,316 446,316',
+          'C366,316 304,236 228,234',
+          'C152,232 88,276 0,284',
           'Z',
         ].join(' ')}
         fill="#050406"
@@ -46,51 +51,70 @@ export function MirroredHorizonCurves({ scaleY = 1, opacity = 1 }) {
 }
 
 /**
- * Full-height glowing crimson Torii gate with pointed upper kasagi wing tips,
- * dark lacquered core, water-mirror reflection, and Act 3 neon framing bars.
+ * Towering Neon Crimson Torii Gate with authentic upturned flared eaves matching 00:00,
+ * intense vertical crimson pillar illumination, and Act 3 white neon framing rails.
  */
-export function MonumentalToriiTemple({ gridOpacity = 0 }) {
+export function MonumentalToriiTemple({ gridRef, actNumber = 1 }) {
   return (
     <div className="relative flex h-full w-full items-center justify-center">
-      {/* Act 3 Sacred Geometric Neon Framing Lines */}
-      {gridOpacity > 0.01 && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center"
-          style={{ opacity: gridOpacity }}
+      {/* Act 3 Sacred Geometric White Neon Framing Cage */}
+      <div
+        ref={gridRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center will-change-[opacity]"
+        style={{ opacity: 0 }}
+      >
+        <svg
+          viewBox="0 0 1200 900"
+          preserveAspectRatio="xMidYMid meet"
+          className="h-full w-full overflow-visible"
         >
-          <div className="relative h-full w-[min(94vw,860px)]">
-            {/* 4 Upper Stacked Horizontal Light Bars Behind/Across Kasagi */}
-            {[12.5, 15.8, 19.2, 22.8].map((topPct, idx) => (
-              <div
-                key={topPct}
-                className="absolute h-[1.5px] bg-gradient-to-r from-transparent via-[#FFEBF3] to-transparent shadow-[0_0_12px_rgba(249,168,212,0.92)]"
-                style={{
-                  top: `${topPct}%`,
-                  left: `${8 + idx * 3.5}%`,
-                  right: `${8 + idx * 3.5}%`,
-                }}
+          <defs>
+            <linearGradient id="railFadeV" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+              <stop offset="16%" stopColor="#FFF5FA" stopOpacity="0.96" />
+              <stop offset="84%" stopColor="#FFF5FA" stopOpacity="0.96" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="barFadeH" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+              <stop offset="12%" stopColor="#FFF5FA" stopOpacity="0.96" />
+              <stop offset="88%" stopColor="#FFF5FA" stopOpacity="0.96" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            </linearGradient>
+            <filter id="neonLineGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow
+                dx="0"
+                dy="0"
+                stdDeviation="4"
+                floodColor="#F9A8D4"
+                floodOpacity="0.95"
+              />
+            </filter>
+          </defs>
+
+          <g filter="url(#neonLineGlow)">
+            {[100, 128, 156, 184].map((y, idx) => (
+              <rect
+                key={y}
+                x={120 + idx * 42}
+                y={y}
+                width={960 - idx * 84}
+                height="2"
+                fill="url(#barFadeH)"
               />
             ))}
-
-            {/* Left & Right Triple Vertical Light Pillars Flanking Both Torii Columns */}
-            {[17, 20.5, 24].map((offsetPct) => (
-              <div key={`rail-${offsetPct}`}>
-                <div
-                  className="absolute top-[11%] bottom-[26%] w-[1.5px] bg-gradient-to-b from-transparent via-[#FFEBF3] to-transparent shadow-[0_0_10px_rgba(249,168,212,0.85)]"
-                  style={{ left: `${offsetPct}%` }}
-                />
-                <div
-                  className="absolute top-[11%] bottom-[26%] w-[1.5px] bg-gradient-to-b from-transparent via-[#FFEBF3] to-transparent shadow-[0_0_10px_rgba(249,168,212,0.85)]"
-                  style={{ right: `${offsetPct}%` }}
-                />
-              </div>
+            {[384, 400, 416].map((x) => (
+              <rect key={`l-${x}`} x={x} y="150" width="2" height="710" fill="url(#railFadeV)" />
             ))}
-          </div>
-        </div>
-      )}
+            {[784, 800, 816].map((x) => (
+              <rect key={`r-${x}`} x={x} y="150" width="2" height="710" fill="url(#railFadeV)" />
+            ))}
+          </g>
+        </svg>
+      </div>
 
-      {/* Full-Height Neon Crimson Torii Gate */}
+      {/* Towering Neon Crimson Torii Structure */}
       <svg
         viewBox="0 0 800 900"
         preserveAspectRatio="xMidYMid meet"
@@ -99,103 +123,105 @@ export function MonumentalToriiTemple({ gridOpacity = 0 }) {
       >
         <defs>
           <filter id="toriiCrimsonBloom" x="-45%" y="-45%" width="190%" height="190%">
-            <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#FF2820" floodOpacity="0.96" />
+            <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#FF2E22" floodOpacity="0.98" />
             <feDropShadow
               dx="0"
               dy="0"
-              stdDeviation="18"
+              stdDeviation="20"
               floodColor="#DC2626"
-              floodOpacity="0.68"
+              floodOpacity="0.82"
             />
           </filter>
-          <linearGradient id="toriiColumnFill" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#140506" />
-            <stop offset="30%" stopColor="#050203" />
-            <stop offset="70%" stopColor="#050203" />
-            <stop offset="100%" stopColor="#140506" />
+          <linearGradient id="pillarRimFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FF3B30" stopOpacity="0.98" />
+            <stop offset="68%" stopColor="#FF2820" stopOpacity="0.92" />
+            <stop offset="100%" stopColor="#DC2626" stopOpacity="0.1" />
+          </linearGradient>
+          <linearGradient id="pillarBodyFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#050203" stopOpacity="1" />
+            <stop offset="72%" stopColor="#050203" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#050203" stopOpacity="0" />
           </linearGradient>
         </defs>
 
-        {/* Mirrored Dark Water Reflection of Pillars Beneath Horizon */}
-        <g opacity="0.32">
-          <rect x="234" y="470" width="24" height="420" fill="#0B0304" />
-          <rect x="542" y="470" width="24" height="420" fill="#0B0304" />
+        <g opacity={actNumber >= 3 ? 0.34 : 0.22}>
+          <rect x="250" y="454" width="32" height="446" fill="url(#pillarBodyFade)" />
+          <rect x="518" y="454" width="32" height="446" fill="url(#pillarBodyFade)" />
         </g>
 
-        {/* Towering Lacquered Black & Razor Neon-Red Torii Structure */}
         <g filter="url(#toriiCrimsonBloom)">
-          {/* Twin Tall Hashira Columns Extending Cleanly to Bottom Edge */}
-          <rect
-            x="232"
-            y="144"
-            width="28"
-            height="760"
-            fill="url(#toriiColumnFill)"
-            stroke="#FF2B22"
-            strokeWidth="2.8"
-          />
-          <rect
-            x="540"
-            y="144"
-            width="28"
-            height="760"
-            fill="url(#toriiColumnFill)"
-            stroke="#FF2B22"
-            strokeWidth="2.8"
-          />
-
-          {/* Secondary Horizontal Nuki Crossbar */}
-          <rect
-            x="170"
-            y="196"
-            width="460"
-            height="22"
-            rx="2"
-            fill="#070304"
-            stroke="#FF2B22"
-            strokeWidth="2.4"
-          />
-
-          {/* Central Gakuzuka Strut Tablet */}
-          <rect
-            x="384"
-            y="134"
-            width="32"
-            height="64"
-            fill="#070304"
-            stroke="#FF2B22"
-            strokeWidth="2.4"
-          />
-
-          {/* Iconic Flared Upward Kasagi Wing Horns (matches frame 00:00 corner triangles!) */}
-          <polygon
-            points="92,42 152,66 130,96 76,56"
-            fill="#090304"
-            stroke="#FF3128"
-            strokeWidth="2.8"
-            strokeLinejoin="round"
-          />
-          <polygon
-            points="708,42 648,66 670,96 724,56"
-            fill="#090304"
-            stroke="#FF3128"
-            strokeWidth="2.8"
-            strokeLinejoin="round"
-          />
-
-          {/* Massive Swept Upper Kasagi Lintel Beam */}
-          <path
-            d="M110,72 Q400,96 690,72 L674,118 Q400,138 126,118 Z"
-            fill="#070304"
-            stroke="#FF2B22"
+          <rect x="248" y="108" width="34" height="796" fill="url(#pillarBodyFade)" />
+          <line
+            x1="248"
+            y1="108"
+            x2="248"
+            y2="904"
+            stroke="url(#pillarRimFade)"
             strokeWidth="3.2"
-            strokeLinejoin="round"
           />
-          <path
-            d="M148,120 L652,120 L646,144 Q400,154 154,144 Z"
-            fill="#060203"
+          <line
+            x1="282"
+            y1="108"
+            x2="282"
+            y2="904"
+            stroke="url(#pillarRimFade)"
+            strokeWidth="2.4"
+          />
+
+          <rect x="518" y="108" width="34" height="796" fill="url(#pillarBodyFade)" />
+          <line
+            x1="518"
+            y1="108"
+            x2="518"
+            y2="904"
+            stroke="url(#pillarRimFade)"
+            strokeWidth="2.4"
+          />
+          <line
+            x1="552"
+            y1="108"
+            x2="552"
+            y2="904"
+            stroke="url(#pillarRimFade)"
+            strokeWidth="3.2"
+          />
+
+          {/* Secondary Nuki Crossbeam */}
+          <rect
+            x="202"
+            y="156"
+            width="396"
+            height="22"
+            fill="#050203"
             stroke="#FF2B22"
             strokeWidth="2.2"
+          />
+
+          {/* Center Gakuzuka Strut */}
+          <rect
+            x="386"
+            y="112"
+            width="28"
+            height="46"
+            fill="#050203"
+            stroke="#FF2B22"
+            strokeWidth="2"
+          />
+
+          {/* Swept Upper Kasagi Cap with Integrated Geometric Wing Flares (matching 00:00 corners) */}
+          <path
+            d="M116,46 L176,66 L624,66 L684,46 L650,112 C535,126 265,126 150,112 Z"
+            fill="#050203"
+            stroke="#FF3328"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M126,52 L176,72 L624,72 L674,52"
+            fill="none"
+            stroke="#FF6358"
+            strokeWidth="1.6"
+            opacity="0.88"
           />
         </g>
       </svg>
@@ -204,130 +230,127 @@ export function MonumentalToriiTemple({ gridOpacity = 0 }) {
 }
 
 /**
- * High-detail vector anime Shrine Maiden hovering in center Torii frame,
- * wearing glowing white kimono painted with crimson-pink cherry blossoms,
- * bent knee & trailing dark hakama, and holding a luminous cyan-jade flute.
+ * Radiant floating anime Shrine Maiden matching e:\Downloads\intro.mp4 (00:01–00:10):
+ * continuous glowing white-and-sakura furisode silk cascading cleanly to the right,
+ * sleek crossed legs, luminous cyan flute held gracefully at lip level, and cascading dark hair.
  */
 export function ShrineMaidenHero() {
   return (
     <svg
       viewBox="0 0 360 440"
-      className="h-full w-full overflow-visible drop-shadow-[0_14px_34px_rgba(0,0,0,0.9)]"
+      className="h-full w-full overflow-visible drop-shadow-[0_14px_34px_rgba(0,0,0,0.94)]"
       aria-hidden="true"
     >
       <defs>
-        <radialGradient id="maidenAura" cx="50%" cy="46%" r="52%">
-          <stop offset="0%" stopColor="#FFF5F8" stopOpacity="0.48" />
-          <stop offset="55%" stopColor="#FF96B8" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#FF2A22" stopOpacity="0" />
+        <radialGradient id="maidenHalo" cx="50%" cy="46%" r="52%">
+          <stop offset="0%" stopColor="#FFF8FB" stopOpacity="0.52" />
+          <stop offset="48%" stopColor="#FF9EC0" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#FF2820" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="kimonoWhiteSakura" x1="0.1" y1="0" x2="0.9" y2="1">
+        <linearGradient id="kimonoBrightSilk" x1="0.1" y1="0" x2="0.9" y2="1">
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="48%" stopColor="#FFF0F5" />
-          <stop offset="100%" stopColor="#FAD2DF" />
+          <stop offset="56%" stopColor="#FFF3F7" />
+          <stop offset="100%" stopColor="#F9C9DA" />
         </linearGradient>
-        <linearGradient id="kimonoFoldShade" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#F8C8D8" />
-          <stop offset="100%" stopColor="#D68CA6" />
+        <linearGradient id="kimonoRoseFold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#F4B6CB" />
+          <stop offset="100%" stopColor="#CA7B97" />
         </linearGradient>
-        <linearGradient id="hakamaDrape" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1E181E" />
-          <stop offset="70%" stopColor="#090709" />
-          <stop offset="100%" stopColor="#020202" />
-        </linearGradient>
-        <linearGradient id="fluteCyanGlow" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#2DD4BF" />
-          <stop offset="35%" stopColor="#E0FFFF" />
+        <linearGradient id="fluteJadeBeam" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#22D3EE" />
+          <stop offset="45%" stopColor="#ECFEFF" />
           <stop offset="100%" stopColor="#14B8A6" />
         </linearGradient>
-        <filter id="cyanFluteBloom" x="-40%" y="-80%" width="180%" height="260%">
-          <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#22D3EE" floodOpacity="0.95" />
-          <feDropShadow dx="0" dy="0" stdDeviation="14" floodColor="#5EEAD4" floodOpacity="0.7" />
+        <filter id="fluteCyanBloom" x="-45%" y="-90%" width="190%" height="280%">
+          <feDropShadow dx="0" dy="0" stdDeviation="6.5" floodColor="#22D3EE" floodOpacity="0.98" />
+          <feDropShadow dx="0" dy="0" stdDeviation="16" floodColor="#5EEAD4" floodOpacity="0.72" />
         </filter>
       </defs>
 
-      {/* Subtle Luminous Halo Around Maiden Silhouette */}
-      <ellipse cx="182" cy="195" rx="145" ry="160" fill="url(#maidenAura)" />
+      <ellipse cx="182" cy="196" rx="130" ry="148" fill="url(#maidenHalo)" />
 
-      {/* Trailing Dark Indigo Hair Flowing to Lower Left Behind Waist */}
+      {/* Cascading Glossy Dark Indigo Hair Trailing Gracefully Left Behind Waist */}
       <path
-        d="M172,72 C142,82 126,118 118,162 C110,192 94,218 70,236 C96,232 120,214 134,188 C132,208 118,230 98,244 C126,238 148,214 158,184 L196,174 C210,138 206,86 184,70 Z"
-        fill="#140F17"
+        d="M174,56 C148,68 134,104 124,148 C114,182 98,210 78,228 C104,222 126,204 138,176 C136,202 120,224 102,240 C128,234 148,208 158,178 L194,166 C206,128 202,72 182,56 Z"
+        fill="#110D14"
       />
 
-      {/* Lower Pleated Black Hakama & Poised Suspended Legs (matching 00:01–00:10 silhouette) */}
+      {/* Dark Shadow Pleats Behind Skirt Hem */}
       <path
-        d="M142,230 C134,270 132,320 144,370 C156,374 166,386 168,396 C174,380 180,350 182,318 C186,352 178,390 172,418 C188,410 202,386 212,350 C226,306 226,256 208,224 Z"
-        fill="url(#hakamaDrape)"
+        d="M150,234 C142,276 144,328 158,376 C168,362 178,334 186,304 C192,340 190,378 186,406 C200,392 212,362 218,324 C226,282 222,242 204,218 Z"
+        fill="#0D0A0F"
       />
 
-      {/* Bent Left Knee & Calf Silhouetted Gracefully in Front of Flowing Robes */}
+      {/* Slender Crossed Porcelain Legs Dipping Lightly Below White Kimono Hem (matches 00:04!) */}
       <path
-        d="M150,226 C128,250 118,274 134,300 L152,324 C156,310 162,292 156,274 C166,254 182,240 198,232 Z"
-        fill="#FFF7FA"
-        stroke="#DCA0B5"
+        d="M168,236 C164,264 166,294 176,322 C180,334 185,342 188,338 C191,326 189,302 184,274 Z"
+        fill="#FCE9F0"
+      />
+      <path
+        d="M160,220 C148,242 146,262 154,284 C162,302 170,320 174,334 C178,326 178,308 174,290 C178,268 186,248 196,232 Z"
+        fill="#FFF9FB"
+      />
+
+      {/* Continuous Luminous White-Sakura Kimono & Sweeping Triangular Wing Sleeve */}
+      <path
+        d="M162,114 C142,124 128,150 122,184 C138,206 160,226 184,242 C204,272 228,298 260,308 C278,274 290,234 298,194 C272,176 248,152 226,124 C208,110 186,106 162,114 Z"
+        fill="url(#kimonoBrightSilk)"
+      />
+
+      {/* Fluid Inner Silk Folds & Soft Rose Shading (zero ugly black waist rectangle!) */}
+      <path
+        d="M196,136 C222,170 246,208 264,256 C246,276 224,282 202,266 C188,236 184,184 196,136 Z"
+        fill="url(#kimonoRoseFold)"
+        opacity="0.38"
+      />
+      <path
+        d="M150,180 C174,208 206,234 246,252"
+        stroke="#D28EA7"
         strokeWidth="1.2"
-      />
-      <path d="M145,314 C144,326 146,336 152,340 C158,334 160,322 156,314 Z" fill="#FFFDF9" />
-
-      {/* Massive Billowing White Sakura-Patterned Furisode Cape / Sleeve Flowing Right */}
-      <path
-        d="M168,128 C140,142 116,174 102,216 C120,238 144,248 164,254 C178,274 202,294 236,312 C264,282 288,244 308,210 C282,190 258,170 236,144 C216,128 192,120 168,128 Z"
-        fill="url(#kimonoWhiteSakura)"
-        stroke="#E6ADC1"
-        strokeWidth="1.4"
-      />
-
-      {/* Inner Layered Silk Shadow Folds on Sweeping Sleeve */}
-      <path
-        d="M190,152 C214,176 238,210 258,256 C236,274 214,282 192,268 C178,242 174,198 190,152 Z"
-        fill="url(#kimonoFoldShade)"
-        opacity="0.48"
-      />
-      <path
-        d="M142,202 C164,228 196,246 238,256"
-        stroke="#CE88A2"
-        strokeWidth="1.4"
         fill="none"
-        opacity="0.55"
+        opacity="0.52"
       />
-
-      {/* Flowing Upper-Left Sleeve Draped Toward Held Flute */}
+      {/* Delicate thin pink-red obi trim cord instead of solid block */}
       <path
-        d="M156,126 C130,132 106,142 94,160 C114,178 140,188 164,174 Z"
-        fill="url(#kimonoWhiteSakura)"
-        stroke="#E6ADC1"
-        strokeWidth="1.2"
+        d="M156,184 C174,193 194,191 212,182"
+        stroke="#E11D48"
+        strokeWidth="2.2"
+        fill="none"
+        opacity="0.72"
       />
 
-      {/* Deep Crimson & Ink Obi Waist Sash */}
+      {/* Left Silk Sleeve Lifting Smoothly Around Upper Forearm */}
       <path
-        d="M154,196 C174,206 196,204 214,194 L210,224 C190,234 166,232 148,220 Z"
-        fill="#181216"
+        d="M162,114 C146,118 138,132 136,152 C148,164 164,164 176,150 Z"
+        fill="url(#kimonoBrightSilk)"
       />
-      <path d="M156,198 C174,206 196,205 212,197" stroke="#DC2626" strokeWidth="2.8" fill="none" />
 
-      {/* Painted Vermilion-Pink Sakura Blossom Branches & Petals Across White Furisode */}
-      <g opacity="0.88">
+      {/* Delicate Scattered Crimson-Pink Sakura Twigs Painted Across Glowing Kimono */}
+      <g opacity="0.86">
         <path
-          d="M210,168 C228,186 248,204 274,220 M240,196 C252,216 254,238 242,264 M154,180 C168,200 182,222 196,248"
-          stroke="#7F1D1D"
-          strokeWidth="1.5"
+          d="M204,152 C224,170 246,190 272,208 M236,182 C248,204 252,228 244,254 M160,174 C174,192 188,214 202,238"
+          stroke="#9F1239"
+          strokeWidth="0.95"
           fill="none"
-          opacity="0.65"
+          opacity="0.58"
         />
         {[
-          [222, 174, 11],
-          [246, 198, 12.5],
-          [268, 214, 9.5],
-          [238, 240, 11.5],
-          [206, 232, 10],
-          [176, 194, 8.5],
-          [134, 186, 9],
-          [184, 260, 9.5],
-          [258, 246, 8],
+          [214, 156, 4.4],
+          [232, 172, 4.8],
+          [250, 190, 4.5],
+          [268, 204, 4.0],
+          [246, 218, 4.6],
+          [228, 224, 4.2],
+          [244, 242, 4.3],
+          [208, 214, 4.2],
+          [188, 196, 3.8],
+          [170, 182, 4.0],
+          [148, 190, 3.8],
+          [184, 246, 4.0],
+          [218, 258, 3.8],
+          [262, 226, 3.6],
         ].map(([cx, cy, r], idx) => (
-          <g key={idx} transform={`translate(${cx}, ${cy}) rotate(${idx * 24})`}>
+          <g key={idx} transform={`translate(${cx}, ${cy}) rotate(${idx * 31})`}>
             <ellipse
               cx="0"
               cy={-r * 0.45}
@@ -361,7 +384,7 @@ export function ShrineMaidenHero() {
               ry={r * 0.48}
               transform="rotate(-144)"
               fill="#FDA4AF"
-              opacity="0.65"
+              opacity="0.64"
             />
             <ellipse
               cx={-r * 0.42}
@@ -372,59 +395,63 @@ export function ShrineMaidenHero() {
               fill="#FB7185"
               opacity="0.6"
             />
-            <circle cx="0" cy="0" r={r * 0.2} fill="#FFFBEB" />
+            <circle cx="0" cy="0" r={r * 0.18} fill="#FFFBEB" />
           </g>
         ))}
       </g>
 
-      {/* Poised Neck, Tilted Pale Anime Profile & Wind-Tossed Locks */}
-      <path d="M172,102 L188,102 L190,126 L170,126 Z" fill="#FFF2E8" />
-      <ellipse cx="177" cy="87" rx="15" ry="18" fill="#FFF5EE" />
-      {/* Crown Hair, Wispy Bangs & Back Bun */}
+      {/* Graceful Anime Neck & Tilted Profile Jaw Looking Along Flute */}
+      <path d="M174,94 L186,96 L186,116 L173,116 Z" fill="#FFEFE6" />
       <path
-        d="M161,84 C160,60 182,54 198,66 C206,76 202,96 190,104 C192,86 182,74 166,82 Z"
-        fill="#130E16"
+        d="M163,72 C161,83 163,92 170,98 C175,101 182,99 188,92 C192,84 191,68 182,63 C173,59 165,64 163,72 Z"
+        fill="#FFF3EC"
       />
-      <path d="M164,82 C158,90 158,98 164,104" stroke="#130E16" strokeWidth="2.4" fill="none" />
-      <circle cx="191" cy="60" r="10" fill="#130E16" />
+      <path d="M166,79 Q170,81 174,78.5" stroke="#2B1A24" strokeWidth="1.2" fill="none" />
 
-      {/* Bright Glowing Pink Cherry Blossom Hair Pin Crown */}
-      <g transform="translate(182, 56)">
+      {/* Glossy Dark Anime Hair Framing Forehead & Crown Bun */}
+      <path
+        d="M161,76 C161,52 182,46 198,58 C206,68 202,88 190,96 C191,78 182,66 167,72 Z"
+        fill="#110D14"
+      />
+      <path d="M164,72 C158,82 159,90 164,96" stroke="#110D14" strokeWidth="2" fill="none" />
+      <circle cx="191" cy="52" r="9" fill="#110D14" />
+
+      {/* Crisp Luminous Pink 5-Petal Sakura Hair Blossom */}
+      <g transform="translate(182, 47)">
         {[0, 72, 144, 216, 288].map((deg) => (
           <ellipse
             key={deg}
             cx="0"
-            cy="-7.5"
-            rx="5.2"
-            ry="7.5"
+            cy="-6.5"
+            rx="4.4"
+            ry="6.5"
             transform={`rotate(${deg})`}
             fill="#F472B6"
           />
         ))}
-        <circle cx="0" cy="0" r="3.4" fill="#FFFBEB" />
+        <circle cx="0" cy="0" r="2.8" fill="#FFFBEB" />
       </g>
 
-      {/* Delicate Arms Raised Gently Holding the Horizontal Glowing Jade-Cyan Flute */}
+      {/* Slender Delicate Arms Holding Glowing Horizontal Flute */}
       <path
-        d="M164,132 C148,130 134,118 124,104"
+        d="M162,120 C148,118 139,108 132,96"
         stroke="#FFE8DC"
-        strokeWidth="7.5"
+        strokeWidth="4"
         strokeLinecap="round"
         fill="none"
       />
       <path
-        d="M190,134 C178,124 168,112 162,102"
+        d="M185,122 C175,114 168,104 162,95"
         stroke="#FFE8DC"
-        strokeWidth="7"
+        strokeWidth="3.8"
         strokeLinecap="round"
         fill="none"
       />
 
-      {/* Luminous Cyan Spirit Flute Across Lip Line */}
-      <g filter="url(#cyanFluteBloom)" transform="rotate(-3 148 102)">
-        <rect x="86" y="99" width="114" height="6" rx="3" fill="url(#fluteCyanGlow)" />
-        <circle cx="92" cy="102" r="7.5" fill="#22D3EE" opacity="0.62" />
-        <circle cx="92" cy="102" r="3.6" fill="#ECFEFF" />
+      <g filter="url(#fluteCyanBloom)" transform="rotate(-4 148 94)">
+        <rect x="90" y="92" width="110" height="4.4" rx="2.2" fill="url(#fluteJadeBeam)" />
+        <circle cx="96" cy="94" r="6" fill="#22D3EE" opacity="0.65" />
+        <circle cx="96" cy="94" r="2.6" fill="#ECFEFF" />
       </g>
     </svg>
   );

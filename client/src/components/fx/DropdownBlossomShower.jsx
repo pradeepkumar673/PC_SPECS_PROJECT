@@ -23,7 +23,7 @@ const DROPPED_BLOSSOMS = [
     delay: '55ms',
     size: 12,
     kind: 'petal',
-    tone: '#DC343C',
+    tone: '#F4C8D2',
   },
   {
     id: 2,
@@ -47,7 +47,7 @@ const DROPPED_BLOSSOMS = [
     delay: '85ms',
     size: 11,
     kind: 'petal',
-    tone: '#B9242E',
+    tone: '#FAF6EC',
   },
   {
     id: 4,
@@ -71,7 +71,7 @@ const DROPPED_BLOSSOMS = [
     delay: '105ms',
     size: 12,
     kind: 'petal',
-    tone: '#A94C36',
+    tone: '#E9A6B7',
   },
   {
     id: 6,

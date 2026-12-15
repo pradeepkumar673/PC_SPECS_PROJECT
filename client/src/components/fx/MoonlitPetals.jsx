@@ -19,7 +19,7 @@ function supportsOriginKitScene() {
 
 /**
  * Official OriginKit MoonlitPetals (@originkit moonlit-petals --base) wrapped for full responsive fit,
- * Forest/Sakura theme harmony (#14231B background + #E9A6B7 blossoms + crimson red drifting petals),
+ * Forest/Sakura theme harmony (#14231B background + #E9A6B7 / #F4C8D2 pink blossoms),
  * pointer-events isolation, and JSDOM fallback safety.
  */
 export function MoonlitPetals({
@@ -62,7 +62,7 @@ export function MoonlitPetals({
         scale={100}
         advanced={{
           branchColor: '#2E261F',
-          petalColor: '#DC343C',
+          petalColor: '#F4C8D2',
           highlight: 72,
           crownReach: 100,
           hazeColor: '#203B2B',

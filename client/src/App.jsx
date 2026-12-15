@@ -5,9 +5,9 @@ import { ToastProvider } from './components/ui/Toast.jsx';
 import { ErrorBoundary } from './components/ui/ErrorBoundary.jsx';
 import { AnimePageTransitionProvider } from './components/fx/AnimePageTransition.jsx';
 import { ToriiShrineIntroProvider } from './components/fx/ToriiShrineIntro.jsx';
+import { HomePage } from './pages/HomePage.jsx';
 import { Loading } from './components/ui/Loading.jsx';
 
-const HomePage = lazy(() => import('./pages/HomePage.jsx').then((m) => ({ default: m.HomePage })));
 const GameLibraryPage = lazy(() =>
   import('./pages/GameLibraryPage.jsx').then((m) => ({ default: m.GameLibraryPage }))
 );

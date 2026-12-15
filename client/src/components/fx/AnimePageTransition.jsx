@@ -10,7 +10,7 @@ const FULLSCREEN_PETALS = Array.from({ length: 22 }, (_, i) => ({
   delay: `${(i % 6) * 65}ms`,
   scale: 0.75 + (i % 4) * 0.25,
   rot: `${-36 + ((i * 23) % 72)}deg`,
-  tone: i % 2 === 0 ? '#DC343C' : '#B9242E',
+  tone: i % 2 === 0 ? '#E9A6B7' : '#F4C8D2',
 }));
 
 const RADIAL_SPEED_RAYS = Array.from({ length: 24 }, (_, i) => i * 15);
@@ -381,7 +381,7 @@ export function AnimePageTransitionProvider({ children }) {
                   '--petal-rot': petal.rot,
                   transform: `scale(${petal.scale})`,
                 }}
-                className="anime-transition-petal pointer-events-none absolute h-3.5 w-5 rounded-tl-full rounded-br-full border border-[#7F1D1D] shadow-[0_0_10px_rgba(220,52,60,0.6)]"
+                className="anime-transition-petal pointer-events-none absolute h-3.5 w-5 rounded-tl-full rounded-br-full border border-[#C97B90] shadow-[0_0_10px_rgba(244,200,210,0.6)]"
               />
             ))}
           </div>

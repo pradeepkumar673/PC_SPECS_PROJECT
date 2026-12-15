@@ -421,7 +421,7 @@ export function Navbar({ extraLinks = [], transparentOverHero = false }) {
 
             <HeaderSakugaItem
               align="right"
-              hint="Awaken the Crimson Torii Shrine loading cinematic with flute sound."
+              hint="Awaken the Crimson Torii Shrine loading cinematic."
             >
               <button
                 type="button"

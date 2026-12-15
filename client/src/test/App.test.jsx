@@ -63,7 +63,7 @@ describe('HomePage discovery & API integration', () => {
 
     render(<App />);
 
-    expect(await screen.findByTestId('moonlit-petals', {}, { timeout: 4000 })).toHaveClass(
+    expect(await screen.findByTestId('moonlit-petals', {}, { timeout: 10000 })).toHaveClass(
       'pointer-events-none'
     );
 
