@@ -25,11 +25,7 @@ import { useHealthStore } from '../store/useHealthStore.js';
 import { PageShell } from '../components/layout/PageShell.jsx';
 import { MoonlitPetals } from '../components/fx/MoonlitPetals.jsx';
 import { TamilAsciiRain } from '../components/fx/TamilAsciiRain.jsx';
-import {
-  BlossomCanopy,
-  BotanicalHeroBranches,
-  BotanicalSectionDivider,
-} from '../components/botanical/index.js';
+import { BotanicalHeroBranches, BotanicalSectionDivider } from '../components/botanical/index.js';
 import { Badge } from '../components/ui/Badge.jsx';
 import { RPGStatPanel } from '../components/ui/RPGStatPanel.jsx';
 import { GameCard } from '../components/ui/GameCard.jsx';
@@ -883,7 +879,6 @@ export function HomePage() {
         className="relative overflow-hidden bg-[#030805] py-28 sm:py-32"
       >
         <TamilAsciiRain className="absolute inset-0 z-0 opacity-100" columnWidth={24} fadeEdges />
-        <BlossomCanopy intensity="subtle" />
 
         <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="relative rounded-2xl border-2 border-[#AA8950] bg-[#060E09]/88 p-7 text-center shadow-[6px_6px_0_#211F1B] backdrop-blur-sm sm:p-10">
