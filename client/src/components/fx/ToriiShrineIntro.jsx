@@ -2,11 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX, Sparkles } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 import { createShrineAudioController } from './toriiShrineAudio.js';
-import { ToriiIntroContext } from './toriiIntroContext.js';
+import { SHRINE_INTRO_CONFIG, ToriiIntroContext } from './toriiIntroContext.js';
+import {
+  MirroredHorizonCurves,
+  MonumentalToriiTemple,
+  ShrineMaidenHero,
+} from './ToriiShrineArtwork.jsx';
 
 const INTRO_SESSION_KEY = 'gip_torii_intro_done';
-const FALLBACK_DURATION_MS = 11400;
-const VIDEO_SRC = '/media/shrine-intro.mp4';
 
 function shouldShowInitialIntro() {
   if (typeof window === 'undefined') return false;
@@ -16,20 +19,6 @@ function shouldShowInitialIntro() {
     if (params.get('intro') === '1') return true;
     if (window.location.pathname !== '/') return false;
     return window.sessionStorage.getItem(INTRO_SESSION_KEY) !== '1';
-  } catch {
-    return false;
-  }
-}
-
-function canAttemptMp4Playback() {
-  if (typeof document === 'undefined' || import.meta.env.MODE === 'test') return false;
-  try {
-    const probe = document.createElement('video');
-    if (typeof probe.canPlayType !== 'function') return false;
-    return (
-      probe.canPlayType('video/mp4; codecs="avc1.42E01E"') !== '' ||
-      probe.canPlayType('video/mp4') !== ''
-    );
   } catch {
     return false;
   }
@@ -56,11 +45,15 @@ function mixRgb(c1, c2, t) {
   ];
 }
 
-function buildInkGrungeTexture() {
+/**
+ * Generates an offscreen distressed woodblock-grunge alpha/ink texture matching the
+ * horizontal brush scrapes and vertical corner shadows in the anime shrine intro.
+ */
+function buildWoodblockGrungeTexture() {
   if (typeof document === 'undefined') return null;
   const off = document.createElement('canvas');
-  off.width = 480;
-  off.height = 270;
+  off.width = 640;
+  off.height = 360;
   const octx = off.getContext('2d');
   if (!octx || typeof octx.fillRect !== 'function') return null;
 
@@ -72,30 +65,34 @@ function buildInkGrungeTexture() {
     return (seed - 1) / 2147483646;
   };
 
-  for (let i = 0; i < 640; i += 1) {
-    const sideBias = rand() < 0.5 ? rand() * 0.36 : 0.64 + rand() * 0.36;
-    const x = sideBias * off.width;
+  // Coarse horizontal ink scrapes concentrated along the outer 35% margins
+  for (let i = 0; i < 950; i += 1) {
+    const isLeft = rand() < 0.5;
+    const x = isLeft ? rand() * (off.width * 0.42) : off.width * (0.58 + rand() * 0.42);
     const y = rand() * off.height;
-    const w = 8 + rand() * 58;
-    const h = 1.2 + rand() * 6.5;
-    const alpha = 0.08 + rand() * 0.32;
-    octx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+    const w = 12 + rand() * 88;
+    const h = 1 + rand() * 4.5;
+    const dark = rand() < 0.48;
+    octx.fillStyle = dark
+      ? `rgba(0, 0, 0, ${(0.22 + rand() * 0.58).toFixed(2)})`
+      : `rgba(255, 255, 255, ${(0.08 + rand() * 0.24).toFixed(2)})`;
     octx.fillRect(x - w / 2, y - h / 2, w, h);
   }
 
-  for (let i = 0; i < 220; i += 1) {
+  // Fine vertical distressed scan lines across corners
+  for (let i = 0; i < 360; i += 1) {
     const x = rand() * off.width;
     const y = rand() * off.height;
-    const rw = 1 + rand() * 3;
-    const rh = 12 + rand() * 55;
-    octx.fillStyle = `rgba(0, 0, 0, ${(0.18 + rand() * 0.45).toFixed(2)})`;
+    const rw = 0.8 + rand() * 2.2;
+    const rh = 18 + rand() * 84;
+    octx.fillStyle = `rgba(0, 0, 0, ${(0.2 + rand() * 0.52).toFixed(2)})`;
     octx.fillRect(x, y, rw, rh);
   }
 
   return off;
 }
 
-function buildRainParticles(count = 135) {
+function buildRainParticles(count = 155) {
   let seed = 4209;
   const rand = () => {
     seed = (seed * 48271) % 2147483647;
@@ -104,36 +101,95 @@ function buildRainParticles(count = 135) {
   return Array.from({ length: count }, () => ({
     x: rand(),
     y: rand(),
-    len: 28 + rand() * 68,
-    speed: 0.75 + rand() * 0.95,
-    alpha: 0.14 + rand() * 0.38,
-    width: 0.6 + rand() * 1.1,
+    len: 32 + rand() * 78,
+    speed: 0.78 + rand() * 0.96,
+    alpha: 0.16 + rand() * 0.4,
+    width: 0.7 + rand() * 1.15,
   }));
 }
 
-function drawSeigaihaWaves(ctx, width, horizonY, height, alpha) {
+function drawSeigaihaSwirlWaves(ctx, width, horizonY, height, alpha) {
   if (alpha <= 0.01) return;
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, horizonY, width, height - horizonY);
   ctx.clip();
 
-  ctx.strokeStyle = `rgba(120, 128, 134, ${(alpha * 0.22).toFixed(3)})`;
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = `rgba(115, 122, 130, ${(alpha * 0.26).toFixed(3)})`;
+  ctx.lineWidth = 1.3;
 
-  const stepX = 88;
-  const stepY = 34;
+  const stepX = 84;
+  const stepY = 32;
   for (let row = 0; row * stepY < height - horizonY + 80; row += 1) {
     const y = horizonY + row * stepY;
     const xShift = (row % 2) * (stepX / 2);
     for (let x = -stepX; x < width + stepX; x += stepX) {
-      for (const r of [16, 28, 40]) {
+      for (const r of [14, 24, 34]) {
         ctx.beginPath();
         ctx.arc(x + xShift, y, r, Math.PI, Math.PI * 2);
         ctx.stroke();
       }
     }
   }
+  ctx.restore();
+}
+
+function drawMultiLineFluteRibbon(ctx, cx, horizonY, height, shrineScale, sec, alpha) {
+  if (alpha <= 0.02) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+
+  const startX = cx - 26 * shrineScale;
+  const startY = horizonY - 76 * shrineScale;
+  const riseSpan = Math.min(height * 0.49, 440);
+  const steps = 60;
+
+  // Build centerline spline rising out of the flute with dramatic double S-coil loop
+  const centerPts = [];
+  for (let s = 0; s <= steps; s += 1) {
+    const u = s / steps;
+    const loopEnvelope = Math.sin(u * Math.PI * 0.96);
+    const coil =
+      Math.sin(u * Math.PI * 3.35 - sec * 2.1) * (58 + u * 64) * loopEnvelope +
+      Math.cos(u * Math.PI * 1.4 - sec * 1.2) * 26 * u;
+    const px = startX + coil;
+    const py = startY - u * riseSpan - Math.sin(u * 5.2 - sec * 1.4) * 10 * (1 - u);
+    centerPts.push([px, py, u]);
+  }
+
+  // Draw 5 crisp parallel ribbon lines forming the luminous white-cyan silk sheet
+  const offsets = [-8, -4, 0, 4, 8];
+  for (let l = 0; l < offsets.length; l += 1) {
+    const baseOffset = offsets[l];
+    ctx.beginPath();
+    for (let s = 0; s < centerPts.length; s += 1) {
+      const [px, py, u] = centerPts[s];
+      const next = centerPts[Math.min(s + 1, centerPts.length - 1)];
+      const prev = centerPts[Math.max(s - 1, 0)];
+      const dx = next[0] - prev[0];
+      const dy = next[1] - prev[1];
+      const mag = Math.hypot(dx, dy) || 1;
+      const nx = -dy / mag;
+      const ny = dx / mag;
+
+      // Taper ribbon smoothly at entry from flute
+      const widthEnv = Math.min(1, u * 3.6);
+      const rx = px + nx * baseOffset * widthEnv;
+      const ry = py + ny * baseOffset * widthEnv;
+      if (s === 0) ctx.moveTo(rx, ry);
+      else ctx.lineTo(rx, ry);
+    }
+
+    const isCore = l === 2;
+    ctx.strokeStyle = isCore
+      ? `rgba(240, 254, 255, ${(alpha * 0.94).toFixed(2)})`
+      : `rgba(125, 249, 240, ${(alpha * (Math.abs(baseOffset) > 5 ? 0.42 : 0.68)).toFixed(2)})`;
+    ctx.lineWidth = isCore ? 2.4 : 1.3;
+    ctx.shadowColor = '#22D3EE';
+    ctx.shadowBlur = isCore ? 16 : 8;
+    ctx.stroke();
+  }
+
   ctx.restore();
 }
 
@@ -144,7 +200,7 @@ function drawClickRipples(ctx, stateRef, now) {
     const age = Math.max(0, (now - r.t0) / 760);
     if (age >= 1) continue;
     nextRipples.push(r);
-    const radius = Math.max(1, 14 + age * 155);
+    const radius = Math.max(1, 14 + age * 165);
     const alpha = (1 - age) * 0.78;
 
     ctx.save();
@@ -165,74 +221,8 @@ function drawClickRipples(ctx, stateRef, now) {
 }
 
 /**
- * Fallback procedural artwork displayed only if H.264 video cannot decode or reduced-motion is active.
- */
-function ShrineMaidenFallbackArtwork() {
-  return (
-    <svg
-      viewBox="0 0 260 320"
-      className="h-full w-full overflow-visible drop-shadow-[0_10px_28px_rgba(0,0,0,0.85)]"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="kimonoIvory" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FFFDF9" />
-          <stop offset="55%" stopColor="#FBE7ED" />
-          <stop offset="100%" stopColor="#F3B8C8" />
-        </linearGradient>
-        <linearGradient id="hakamaShadow" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1B191C" />
-          <stop offset="100%" stopColor="#09080A" />
-        </linearGradient>
-        <linearGradient id="jadeFlute" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#5EEAD4" />
-          <stop offset="55%" stopColor="#ECFEFF" />
-          <stop offset="100%" stopColor="#2DD4BF" />
-        </linearGradient>
-      </defs>
-
-      <path
-        d="M126,68 C102,74 88,100 84,132 C80,152 72,166 56,178 C78,175 94,164 104,148 L142,140 C150,115 152,82 138,68 Z"
-        fill="#131018"
-      />
-      <path
-        d="M112,174 C96,204 82,232 96,262 C110,248 124,230 132,214 C134,238 128,266 122,292 C134,284 146,266 152,240 C162,216 158,186 146,168 Z"
-        fill="url(#hakamaShadow)"
-      />
-      <path
-        d="M124,108 C92,126 68,154 64,196 C82,216 118,236 168,252 C188,224 202,196 218,178 C192,150 172,118 144,104 Z"
-        fill="url(#kimonoIvory)"
-        stroke="#DC98AC"
-        strokeWidth="1.2"
-      />
-      <path
-        d="M115,152 C126,158 144,158 156,148 L152,168 C138,174 122,172 112,166 Z"
-        fill="#B91C1C"
-      />
-      <path d="M126,90 L138,90 L139,106 L125,106 Z" fill="#FFF2E8" />
-      <ellipse cx="131" cy="79" rx="11" ry="13" fill="#FFF4EC" />
-      <path
-        d="M118,74 C118,58 134,54 146,64 C150,74 146,88 138,90 C138,78 130,70 120,76 Z"
-        fill="#131018"
-      />
-      <circle cx="132" cy="57" r="6" fill="#F472B6" />
-      <rect
-        x="68"
-        y="86"
-        width="74"
-        height="4.4"
-        rx="2.2"
-        transform="rotate(-4 105 88)"
-        fill="url(#jadeFlute)"
-      />
-    </svg>
-  );
-}
-
-/**
- * Exact Torii Shrine Cinema Preloader (`/media/shrine-intro.mp4`) with live loading synchronization,
- * click-to-unmute & shockwave FX, smooth Act 4 white-out blast transition into the main website,
- * and automatic Canvas/SVG fallback if video codecs are unavailable.
+ * Pure code (Canvas + SVG + CSS + Web Audio) interactive replica of the Torii Shrine cinema preloader.
+ * Customizable via SHRINE_INTRO_CONFIG in ToriiShrineArtwork.jsx.
  */
 export function ToriiShrineIntroProvider({ children }) {
   const reducedMotion = usePrefersReducedMotion();
@@ -240,14 +230,10 @@ export function ToriiShrineIntroProvider({ children }) {
   const [runId, setRunId] = useState(0);
   const [appLoaded, setAppLoaded] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [videoMode, setVideoMode] = useState(canAttemptMp4Playback);
-  const [isMuted, setIsMuted] = useState(true);
   const [audioActive, setAudioActive] = useState(false);
   const [closingFlash, setClosingFlash] = useState(false);
 
-  const videoRef = useRef(null);
-  const rippleCanvasRef = useRef(null);
-  const fallbackCanvasRef = useRef(null);
+  const canvasRef = useRef(null);
   const audioRef = useRef(null);
   const appLoadedRef = useRef(appLoaded);
 
@@ -276,14 +262,6 @@ export function ToriiShrineIntroProvider({ children }) {
     if (stateRef.current.dismissed) return;
     stateRef.current.dismissed = true;
     markSessionDone();
-
-    if (videoRef.current) {
-      try {
-        videoRef.current.pause();
-      } catch {
-        // Ignore pause errors
-      }
-    }
     audioRef.current?.stop();
     setAudioActive(false);
     setClosingFlash(true);
@@ -295,20 +273,10 @@ export function ToriiShrineIntroProvider({ children }) {
   }, [markSessionDone]);
 
   const replayIntro = useCallback(() => {
-    const useMp4 = canAttemptMp4Playback() && !reducedMotion;
-    setVideoMode(useMp4);
-
     audioRef.current?.stop();
-    if (!useMp4) {
-      audioRef.current = createShrineAudioController();
-      audioRef.current.startMelodyLoop();
-      setAudioActive(audioRef.current.isActive());
-      setIsMuted(false);
-    } else {
-      // Replay triggered from user click can immediately play video with soundtrack
-      setIsMuted(false);
-      setAudioActive(true);
-    }
+    audioRef.current = createShrineAudioController();
+    audioRef.current.startMelodyLoop();
+    setAudioActive(audioRef.current.isActive());
 
     stateRef.current = {
       startTime: performance.now(),
@@ -321,9 +289,9 @@ export function ToriiShrineIntroProvider({ children }) {
     setClosingFlash(false);
     setRunId((n) => n + 1);
     setIsOpen(true);
-  }, [reducedMotion]);
+  }, []);
 
-  // Track real page / font readiness while the Torii portal animates
+  // Track real page & font readiness while intro animates
   useEffect(() => {
     if (!isOpen) return undefined;
     let active = true;
@@ -360,7 +328,7 @@ export function ToriiShrineIntroProvider({ children }) {
     };
   }, [isOpen, runId]);
 
-  // Escape key exits intro cleanly for keyboard accessibility
+  // Keyboard Escape exit
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKeyDown = (e) => {
@@ -373,7 +341,7 @@ export function ToriiShrineIntroProvider({ children }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, dismissIntro]);
 
-  // Reduced-motion simplified exit
+  // Simplified reduced-motion entrance
   useEffect(() => {
     if (!isOpen || !reducedMotion) return undefined;
     if (!appLoaded) return undefined;
@@ -381,95 +349,11 @@ export function ToriiShrineIntroProvider({ children }) {
     return () => window.clearTimeout(timer);
   }, [isOpen, reducedMotion, appLoaded, dismissIntro]);
 
-  // Primary Video Playback Sync & Interactive Ripple Overlay Loop
+  // Primary 60fps Programmable Visual Choreography Loop
   useEffect(() => {
-    if (!isOpen || reducedMotion || !videoMode) return undefined;
+    if (!isOpen || reducedMotion) return undefined;
 
-    const video = videoRef.current;
-    const canvas = rippleCanvasRef.current;
-    if (!video || !canvas) return undefined;
-
-    const ctx = canvas.getContext('2d');
-    let rafId = 0;
-    let stallTimer = 0;
-
-    const syncSize = () => {
-      if (!ctx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    syncSize();
-    window.addEventListener('resize', syncSize);
-
-    video.currentTime = 0;
-    video.muted = isMuted;
-    video.volume = 0.85;
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Fallback safely to muted autoplay if browser blocked unmuted start
-        video.muted = true;
-        setIsMuted(true);
-        setAudioActive(false);
-        video.play().catch(() => {
-          setVideoMode(false);
-        });
-      });
-    }
-
-    // Safety fallback if Chromium environment stalls without decoding frames
-    stallTimer = window.setTimeout(() => {
-      if (video.readyState < 2 && video.currentTime === 0) {
-        setVideoMode(false);
-      }
-    }, 1800);
-
-    const tick = (now) => {
-      if (video.duration && Number.isFinite(video.duration)) {
-        const p = clamp01(video.currentTime / video.duration);
-        setProgress(p);
-
-        // Hold seamlessly just before white flash ends until initial bundle/fonts settle
-        if (!appLoadedRef.current && p >= 0.86) {
-          video.pause();
-        } else if (video.paused && !video.ended && !stateRef.current.dismissed) {
-          video.play().catch(() => {});
-        }
-      }
-
-      if (ctx) {
-        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-        drawClickRipples(ctx, stateRef, now);
-      }
-
-      if (!stateRef.current.dismissed) {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    };
-
-    rafId = window.requestAnimationFrame(tick);
-
-    return () => {
-      window.clearTimeout(stallTimer);
-      window.removeEventListener('resize', syncSize);
-      window.cancelAnimationFrame(rafId);
-    };
-    // Intentionally keep video restart scoped cleanly to open/runId/mode rather than mute toggles
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, reducedMotion, videoMode, runId]);
-
-  // Fallback Procedural 60fps Canvas & Choreography Loop (only when video mode is unavailable)
-  useEffect(() => {
-    if (!isOpen || reducedMotion || videoMode) return undefined;
-
-    const canvas = fallbackCanvasRef.current;
+    const canvas = canvasRef.current;
     if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
     if (
@@ -484,12 +368,13 @@ export function ToriiShrineIntroProvider({ children }) {
       audioRef.current = createShrineAudioController();
     }
 
-    const grungeTex = buildInkGrungeTexture();
-    const rainDrops = buildRainParticles(135);
-    const sparkleMotes = Array.from({ length: 28 }, (_, idx) => ({
-      offset: idx * 0.23,
-      amp: 14 + (idx % 5) * 9,
-      speed: 0.7 + (idx % 4) * 0.25,
+    const { palette, durationMs } = SHRINE_INTRO_CONFIG;
+    const grungeTex = buildWoodblockGrungeTexture();
+    const rainDrops = buildRainParticles(155);
+    const sparkleMotes = Array.from({ length: 30 }, (_, idx) => ({
+      offset: idx * 0.21,
+      amp: 16 + (idx % 5) * 9,
+      speed: 0.72 + (idx % 4) * 0.24,
       size: 1.4 + (idx % 3) * 1.1,
     }));
 
@@ -516,7 +401,7 @@ export function ToriiShrineIntroProvider({ children }) {
 
     const drawFrame = (now) => {
       const elapsed = now - stateRef.current.startTime + stateRef.current.boostOffsetMs;
-      let p = elapsed / FALLBACK_DURATION_MS;
+      let p = elapsed / durationMs;
 
       if (!appLoadedRef.current && p > 0.78) {
         p = 0.78 + Math.sin(now * 0.003) * 0.008;
@@ -531,97 +416,130 @@ export function ToriiShrineIntroProvider({ children }) {
 
       const cx = width * 0.5;
       const horizonY = height * 0.5;
+
       const toBlue = smoothstep(0.24, 0.34, p);
       const toPinkStorm = smoothstep(0.52, 0.62, p);
       const toMonoClimax = smoothstep(0.79, 0.86, p);
       const cameraZoomOut = smoothstep(0.8, 0.94, p);
-      const shrineScale = lerp(1.0, 0.34, cameraZoomOut);
+      const shrineScale = lerp(1.0, 0.31, cameraZoomOut);
 
-      let topColor = mixRgb([12, 3, 5], [13, 36, 98], toBlue);
-      topColor = mixRgb(topColor, [30, 34, 86], toPinkStorm);
-      topColor = mixRgb(topColor, [24, 24, 26], toMonoClimax);
+      // 1. Dynamic Multi-Act Upper Sky & Lower Reflection Fill
+      let topSideColor = mixRgb(palette.act1Crimson, palette.act2Sapphire, toBlue);
+      topSideColor = mixRgb(topSideColor, palette.act3IndigoSky, toPinkStorm);
+      topSideColor = mixRgb(topSideColor, palette.act4MonoSky, toMonoClimax);
 
-      let botColor = mixRgb([10, 2, 4], [10, 24, 68], toBlue);
-      botColor = mixRgb(botColor, [247, 174, 206], toPinkStorm);
-      botColor = mixRgb(botColor, [215, 218, 222], toMonoClimax);
+      let lakeColor = mixRgb([12, 2, 3], [14, 34, 96], toBlue);
+      lakeColor = mixRgb(lakeColor, palette.act3SakuraLake, toPinkStorm);
+      lakeColor = mixRgb(lakeColor, palette.act4SilverLake, toMonoClimax);
 
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-      skyGrad.addColorStop(0, '#020203');
-      skyGrad.addColorStop(0.55, `rgb(${topColor.join(',')})`);
-      skyGrad.addColorStop(
+      // Pitch-black center base + upper gradient
+      const skyBase = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyBase.addColorStop(0, '#020203');
+      skyBase.addColorStop(
+        0.52,
+        `rgb(${Math.round(topSideColor[0] * 0.45)}, ${Math.round(topSideColor[1] * 0.45)}, ${Math.round(topSideColor[2] * 0.45)})`
+      );
+      skyBase.addColorStop(
         1,
         toPinkStorm > 0.2
-          ? `rgba(${mixRgb([180, 120, 165], [160, 162, 168], toMonoClimax).join(',')}, 0.85)`
-          : `rgb(${Math.min(255, topColor[0] + 22)}, ${Math.min(255, topColor[1] + 18)}, ${Math.min(255, topColor[2] + 26)})`
+          ? `rgba(${mixRgb([186, 136, 182], [176, 178, 184], toMonoClimax).join(',')}, 0.88)`
+          : '#060304'
       );
-      ctx.fillStyle = skyGrad;
+      ctx.fillStyle = skyBase;
       ctx.fillRect(0, 0, width, horizonY + 1);
 
+      // Lower luminous lake water reflection
       const lakeGrad = ctx.createLinearGradient(0, horizonY, 0, height);
-      lakeGrad.addColorStop(0, `rgb(${botColor.join(',')})`);
+      lakeGrad.addColorStop(0, `rgb(${lakeColor.join(',')})`);
       lakeGrad.addColorStop(
-        0.5,
+        0.48,
         toPinkStorm > 0.35
-          ? `rgb(${mixRgb([244, 148, 192], [238, 240, 244], toMonoClimax).join(',')})`
-          : `rgb(${Math.max(0, botColor[0] - 8)}, ${Math.max(0, botColor[1] - 6)}, ${Math.max(0, botColor[2] - 8)})`
+          ? `rgb(${mixRgb([252, 160, 210], [244, 245, 248], toMonoClimax).join(',')})`
+          : `rgb(${Math.max(0, lakeColor[0] - 8)}, ${Math.max(0, lakeColor[1] - 6)}, ${Math.max(0, lakeColor[2] - 8)})`
       );
       lakeGrad.addColorStop(
         1,
         toPinkStorm > 0.35
-          ? `rgb(${mixRgb([255, 226, 238], [250, 250, 252], toMonoClimax).join(',')})`
+          ? `rgb(${mixRgb([255, 224, 240], [255, 255, 255], toMonoClimax).join(',')})`
           : '#030203'
       );
       ctx.fillStyle = lakeGrad;
       ctx.fillRect(0, horizonY, width, height - horizonY);
 
-      const grungeVisibility = 1 - smoothstep(0.55, 0.72, p);
-      if (grungeTex && grungeVisibility > 0.01) {
+      // 2. High-Contrast Outer Crimson & Sapphire Distressed Ink Flanks (Act 1 -> Act 2 -> Act 3)
+      const sideFlankStrength = 1 - smoothstep(0.68, 0.84, p);
+      if (sideFlankStrength > 0.01) {
         ctx.save();
-        ctx.globalAlpha = grungeVisibility * 0.72;
-        const flankTint = mixRgb([196, 24, 30], [28, 78, 208], toBlue);
-        const sideGradL = ctx.createLinearGradient(0, 0, width * 0.42, 0);
-        sideGradL.addColorStop(0, `rgba(${flankTint.join(',')}, 0.85)`);
-        sideGradL.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = sideGradL;
-        ctx.fillRect(0, 0, width * 0.44, height);
+        const flankRgb = mixRgb(palette.act1Crimson, palette.act2Sapphire, toBlue);
+        const sideTint = mixRgb(flankRgb, [56, 74, 152], toPinkStorm);
 
-        const sideGradR = ctx.createLinearGradient(width, 0, width * 0.58, 0);
-        sideGradR.addColorStop(0, `rgba(${flankTint.join(',')}, 0.85)`);
-        sideGradR.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = sideGradR;
-        ctx.fillRect(width * 0.56, 0, width * 0.44, height);
+        // Left vivid distressed color panel fading smoothly to black center around the Torii gate
+        const leftPanel = ctx.createLinearGradient(0, 0, cx * 0.82, 0);
+        leftPanel.addColorStop(
+          0,
+          `rgba(${sideTint.join(',')}, ${(sideFlankStrength * 0.94).toFixed(2)})`
+        );
+        leftPanel.addColorStop(
+          0.55,
+          `rgba(${sideTint.join(',')}, ${(sideFlankStrength * 0.72).toFixed(2)})`
+        );
+        leftPanel.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = leftPanel;
+        ctx.fillRect(0, 0, cx * 0.86, toPinkStorm > 0.4 ? horizonY : height);
 
-        ctx.globalCompositeOperation = 'multiply';
-        ctx.drawImage(grungeTex, 0, 0, width, height);
+        // Right vivid distressed color panel
+        const rightPanel = ctx.createLinearGradient(width, 0, cx * 1.18, 0);
+        rightPanel.addColorStop(
+          0,
+          `rgba(${sideTint.join(',')}, ${(sideFlankStrength * 0.94).toFixed(2)})`
+        );
+        rightPanel.addColorStop(
+          0.55,
+          `rgba(${sideTint.join(',')}, ${(sideFlankStrength * 0.72).toFixed(2)})`
+        );
+        rightPanel.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = rightPanel;
+        ctx.fillRect(cx * 1.14, 0, width - cx * 1.14, toPinkStorm > 0.4 ? horizonY : height);
+
+        if (grungeTex) {
+          ctx.globalCompositeOperation = 'multiply';
+          ctx.globalAlpha = 0.88;
+          ctx.drawImage(grungeTex, 0, 0, width, height);
+        }
         ctx.restore();
       }
 
-      const moonRadius = Math.max(
-        12,
-        Math.min(width, height) * 0.21 * lerp(1, 0.72, cameraZoomOut)
-      );
-      const moonColor = mixRgb([198, 24, 32], [249, 178, 206], smoothstep(0.26, 0.44, p));
-      const moonAlpha = (1 - smoothstep(0.84, 0.94, p)) * 0.92;
+      // 3. Large Celestial Lunar Eclipse / Luminous Rose Full Moon Centered Behind Torii
+      const moonRadius = Math.max(18, Math.min(width, height) * lerp(0.24, 0.16, cameraZoomOut));
+      const moonCore = mixRgb([214, 24, 30], [252, 206, 224], smoothstep(0.26, 0.56, p));
+      const moonAlpha = (1 - smoothstep(0.84, 0.94, p)) * 0.94;
       if (moonAlpha > 0.01) {
         const halo = ctx.createRadialGradient(
           cx,
-          horizonY - 12,
-          moonRadius * 0.15,
+          horizonY - 22,
+          moonRadius * 0.12,
           cx,
-          horizonY - 12,
-          moonRadius * 1.45
+          horizonY - 22,
+          moonRadius * 1.35
         );
-        halo.addColorStop(0, `rgba(255, 244, 248, ${(moonAlpha * 0.92).toFixed(2)})`);
-        halo.addColorStop(0.45, `rgba(${moonColor.join(',')}, ${(moonAlpha * 0.65).toFixed(2)})`);
-        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        halo.addColorStop(
+          0,
+          toPinkStorm > 0.2
+            ? `rgba(255, 244, 250, ${(moonAlpha * 0.96).toFixed(2)})`
+            : `rgba(220, 32, 32, ${(moonAlpha * 0.75).toFixed(2)})`
+        );
+        halo.addColorStop(0.55, `rgba(${moonCore.join(',')}, ${(moonAlpha * 0.65).toFixed(2)})`);
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(cx, horizonY - 12, moonRadius * 1.45, 0, Math.PI * 2);
+        ctx.arc(cx, horizonY - 22, moonRadius * 1.35, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      drawSeigaihaWaves(ctx, width, horizonY, height, toMonoClimax);
+      // 4. Monochrome Seigaiha Wave Texture in Lower Water Reflection (Act 4 Climax)
+      drawSeigaihaSwirlWaves(ctx, width, horizonY, height, toMonoClimax);
 
+      // 5. Slanted Storm Rain Streaks Across Upper Sky (Act 3 & Act 4)
       const rainStrength = smoothstep(0.54, 0.65, p) * (1 - smoothstep(0.92, 0.99, p));
       if (rainStrength > 0.01) {
         ctx.save();
@@ -635,8 +553,8 @@ export function ToriiShrineIntroProvider({ children }) {
           const y1 = progressY * horizonY;
           ctx.strokeStyle =
             toMonoClimax > 0.5
-              ? `rgba(235, 240, 245, ${(drop.alpha * rainStrength * 0.9).toFixed(2)})`
-              : `rgba(186, 214, 255, ${(drop.alpha * rainStrength * 0.85).toFixed(2)})`;
+              ? `rgba(240, 244, 248, ${(drop.alpha * rainStrength * 0.92).toFixed(2)})`
+              : `rgba(196, 220, 255, ${(drop.alpha * rainStrength * 0.85).toFixed(2)})`;
           ctx.lineWidth = drop.width;
           ctx.beginPath();
           ctx.moveTo(x1, y1);
@@ -646,44 +564,38 @@ export function ToriiShrineIntroProvider({ children }) {
         ctx.restore();
       }
 
+      // 6. Mirrored Water Shimmer Bands on Lower Half
+      if (toPinkStorm > 0.1 || toMonoClimax > 0.1) {
+        ctx.save();
+        const shimmerAlpha = Math.max(toPinkStorm, toMonoClimax) * 0.22;
+        ctx.fillStyle = `rgba(255, 255, 255, ${shimmerAlpha.toFixed(2)})`;
+        for (let band = 0; band < 12; band += 1) {
+          const ry = horizonY + 14 + band * ((height * 0.45) / 12);
+          const rw = 80 + ((band * 73) % 220) + Math.sin(now * 0.002 + band) * 32;
+          const rx = cx - rw / 2 + Math.cos(now * 0.0014 + band * 1.4) * 24;
+          ctx.fillRect(rx, ry, rw, 1.5);
+        }
+        ctx.restore();
+      }
+
+      // 7. Wide Multi-Strand Glowing Cyan-White Musical Spirit Ribbon Rising From Flute (Acts 1–3)
       const ribbonAlpha = 1 - smoothstep(0.76, 0.86, p);
       if (ribbonAlpha > 0.02) {
+        const sec = now * 0.0015;
+        drawMultiLineFluteRibbon(ctx, cx, horizonY, height, shrineScale, sec, ribbonAlpha);
+
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        const sec = now * 0.0015;
-        const startX = cx - 22 * shrineScale;
-        const startY = horizonY - 56 * shrineScale;
-
-        for (let strand = 0; strand < 3; strand += 1) {
-          const phase = strand * 0.42;
-          ctx.beginPath();
-          const steps = 46;
-          for (let s = 0; s <= steps; s += 1) {
-            const u = s / steps;
-            const sway = Math.sin(u * Math.PI * 3.1 - sec * 2.1 + phase) * (48 + u * 52);
-            const curlX = startX + sway * Math.sin(u * Math.PI * 0.92) + (strand - 1) * 3.5;
-            const curlY = startY - u * Math.min(height * 0.48, 360) - Math.sin(u * 6) * 8;
-            if (s === 0) ctx.moveTo(curlX, curlY);
-            else ctx.lineTo(curlX, curlY);
-          }
-
-          ctx.strokeStyle =
-            strand === 1
-              ? `rgba(236, 254, 255, ${(ribbonAlpha * 0.9).toFixed(2)})`
-              : `rgba(45, 212, 191, ${(ribbonAlpha * 0.42).toFixed(2)})`;
-          ctx.lineWidth = strand === 1 ? 3.2 : 8.5;
-          ctx.shadowColor = '#22D3EE';
-          ctx.shadowBlur = strand === 1 ? 14 : 24;
-          ctx.stroke();
-        }
-
+        const startX = cx - 26 * shrineScale;
+        const startY = horizonY - 76 * shrineScale;
+        ctx.shadowColor = '#22D3EE';
         ctx.shadowBlur = 10;
         for (let m = 0; m < sparkleMotes.length; m += 1) {
           const mote = sparkleMotes[m];
-          const u = (((sec * 0.25 * mote.speed + mote.offset) % 1) + 1) % 1;
-          const mx = startX + Math.sin(u * Math.PI * 3 - sec * 2 + m) * mote.amp * 2.2;
-          const my = startY - u * Math.min(height * 0.46, 350);
-          ctx.fillStyle = `rgba(165, 243, 252, ${((1 - u) * ribbonAlpha * 0.85).toFixed(2)})`;
+          const u = (((sec * 0.24 * mote.speed + mote.offset) % 1) + 1) % 1;
+          const mx = startX + Math.sin(u * Math.PI * 3.1 - sec * 2 + m) * mote.amp * 2.1;
+          const my = startY - u * Math.min(height * 0.46, 380);
+          ctx.fillStyle = `rgba(165, 243, 252, ${((1 - u) * ribbonAlpha * 0.88).toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(mx, my, mote.size, 0, Math.PI * 2);
           ctx.fill();
@@ -691,20 +603,33 @@ export function ToriiShrineIntroProvider({ children }) {
         ctx.restore();
       }
 
+      // 8. Act 4 Twin Blazing Vertical Crimson Laser Pillars + Solar Flare Behind Shrinking Torii
       const beamIntensity = smoothstep(0.79, 0.87, p);
       if (beamIntensity > 0.01) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        const pillarHalfSpread = Math.min(width, height) * 0.145 * shrineScale;
-        const beamW = lerp(18, 84, smoothstep(0.84, 0.94, p));
+
+        // Intense central crimson-white light flare
+        const flareR = Math.max(24, Math.min(width, height) * 0.32 * lerp(0.5, 1.4, beamIntensity));
+        const flare = ctx.createRadialGradient(cx, horizonY, 8, cx, horizonY, flareR);
+        flare.addColorStop(0, `rgba(255, 242, 242, ${(beamIntensity * 0.82).toFixed(2)})`);
+        flare.addColorStop(0.35, `rgba(239, 45, 45, ${(beamIntensity * 0.72).toFixed(2)})`);
+        flare.addColorStop(1, 'rgba(220, 38, 38, 0)');
+        ctx.fillStyle = flare;
+        ctx.beginPath();
+        ctx.arc(cx, horizonY, flareR, 0, Math.PI * 2);
+        ctx.fill();
+
+        const pillarHalfSpread = Math.min(width, height) * 0.165 * shrineScale;
+        const beamW = lerp(18, 92, smoothstep(0.84, 0.94, p));
 
         for (const sign of [-1, 1]) {
           const bx = cx + sign * pillarHalfSpread;
           const beamGrad = ctx.createLinearGradient(bx - beamW, 0, bx + beamW, 0);
           beamGrad.addColorStop(0, 'rgba(220, 38, 38, 0)');
-          beamGrad.addColorStop(0.28, `rgba(239, 68, 68, ${(beamIntensity * 0.52).toFixed(2)})`);
-          beamGrad.addColorStop(0.5, `rgba(255, 240, 240, ${(beamIntensity * 0.95).toFixed(2)})`);
-          beamGrad.addColorStop(0.72, `rgba(239, 68, 68, ${(beamIntensity * 0.52).toFixed(2)})`);
+          beamGrad.addColorStop(0.28, `rgba(239, 68, 68, ${(beamIntensity * 0.58).toFixed(2)})`);
+          beamGrad.addColorStop(0.5, `rgba(255, 242, 242, ${(beamIntensity * 0.96).toFixed(2)})`);
+          beamGrad.addColorStop(0.72, `rgba(239, 68, 68, ${(beamIntensity * 0.58).toFixed(2)})`);
           beamGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
 
           ctx.fillStyle = beamGrad;
@@ -713,11 +638,13 @@ export function ToriiShrineIntroProvider({ children }) {
         ctx.restore();
       }
 
+      // 9. Interactive Click Shockwave Ripples
       drawClickRipples(ctx, stateRef, now);
 
-      const whiteFlash = smoothstep(0.89, 0.96, p);
+      // 10. Climax Optical White-Out Light Explosion (0.89 -> 1.00)
+      const whiteFlash = smoothstep(0.89, 0.965, p);
       if (whiteFlash > 0.01) {
-        ctx.fillStyle = `rgba(255, 252, 248, ${whiteFlash.toFixed(3)})`;
+        ctx.fillStyle = `rgba(255, 253, 250, ${whiteFlash.toFixed(3)})`;
         ctx.fillRect(0, 0, width, height);
       }
 
@@ -735,11 +662,17 @@ export function ToriiShrineIntroProvider({ children }) {
       window.removeEventListener('resize', syncSize);
       window.cancelAnimationFrame(rafId);
     };
-  }, [isOpen, reducedMotion, videoMode, runId, dismissIntro]);
+  }, [isOpen, reducedMotion, runId, dismissIntro]);
 
   const handleStageClick = useCallback(
     (e) => {
       if (e.target.closest('button')) return;
+
+      if (!audioRef.current) {
+        audioRef.current = createShrineAudioController();
+      }
+      audioRef.current.startMelodyLoop();
+      setAudioActive(audioRef.current.isActive());
 
       const now = performance.now();
       stateRef.current.ripples.push({
@@ -748,42 +681,12 @@ export function ToriiShrineIntroProvider({ children }) {
         t0: now,
       });
 
-      if (videoMode && videoRef.current) {
-        const video = videoRef.current;
-        if (video.muted) {
-          video.muted = false;
-          video.volume = 0.85;
-          setIsMuted(false);
-          setAudioActive(true);
-          video.play().catch(() => {});
-          return;
-        }
-
-        // Second click surges cleanly to Act 4 climax once loaded
-        if (video.duration && Number.isFinite(video.duration)) {
-          const climaxMark = video.duration * 0.8;
-          if (video.currentTime < climaxMark) {
-            video.currentTime = climaxMark;
-          } else if (appLoadedRef.current) {
-            dismissIntro();
-          }
-        }
-        return;
-      }
-
-      // Fallback Canvas/SVG audio & stage advancement
-      if (!audioRef.current) {
-        audioRef.current = createShrineAudioController();
-      }
-      audioRef.current.startMelodyLoop();
-      setIsMuted(false);
-      setAudioActive(audioRef.current.isActive());
-
+      const { durationMs } = SHRINE_INTRO_CONFIG;
       const currentElapsed = now - stateRef.current.startTime + stateRef.current.boostOffsetMs;
-      const currentP = clamp01(currentElapsed / FALLBACK_DURATION_MS);
+      const currentP = clamp01(currentElapsed / durationMs);
       if (currentP < 0.82) {
         const targetProgress = currentP < 0.56 ? 0.58 : 0.82;
-        const neededElapsed = targetProgress * FALLBACK_DURATION_MS;
+        const neededElapsed = targetProgress * durationMs;
         if (neededElapsed > currentElapsed) {
           stateRef.current.boostOffsetMs += neededElapsed - currentElapsed;
         }
@@ -791,40 +694,25 @@ export function ToriiShrineIntroProvider({ children }) {
         dismissIntro();
       }
     },
-    [videoMode, dismissIntro]
+    [dismissIntro]
   );
 
   const toggleSound = useCallback(
     (e) => {
       e.stopPropagation();
-
-      if (videoMode && videoRef.current) {
-        const nextMuted = !isMuted;
-        videoRef.current.muted = nextMuted;
-        if (!nextMuted) {
-          videoRef.current.volume = 0.85;
-          videoRef.current.play().catch(() => {});
-        }
-        setIsMuted(nextMuted);
-        setAudioActive(!nextMuted);
-        return;
-      }
-
       if (!audioRef.current) {
         audioRef.current = createShrineAudioController();
       }
       if (audioActive) {
         audioRef.current.stop();
         audioRef.current = createShrineAudioController();
-        setIsMuted(true);
         setAudioActive(false);
       } else {
         audioRef.current.startMelodyLoop();
-        setIsMuted(false);
         setAudioActive(audioRef.current.isActive());
       }
     },
-    [videoMode, isMuted, audioActive]
+    [audioActive]
   );
 
   const actNumber = useMemo(() => {
@@ -835,12 +723,12 @@ export function ToriiShrineIntroProvider({ children }) {
   }, [progress]);
 
   const zoomOut = smoothstep(0.8, 0.94, progress);
-  const shrineScale = reducedMotion ? 1 : lerp(1, 0.34, zoomOut);
+  const shrineScale = reducedMotion ? 1 : lerp(1, 0.31, zoomOut);
   const gridOpacity = reducedMotion
     ? 0.25
     : smoothstep(0.55, 0.64, progress) * (1 - smoothstep(0.8, 0.87, progress));
-  const leftTextProgress = clamp01((progress - 0.03) / 0.32);
-  const rightTextProgress = clamp01((progress - 0.36) / 0.32);
+  const leftTextProgress = clamp01((progress - 0.02) / 0.34);
+  const rightTextProgress = clamp01((progress - 0.34) / 0.34);
   const climaxTitleOpacity = reducedMotion
     ? 0
     : smoothstep(0.81, 0.87, progress) * (1 - smoothstep(0.95, 0.99, progress));
@@ -849,6 +737,8 @@ export function ToriiShrineIntroProvider({ children }) {
     () => ({ isOpen, replayIntro, dismissIntro }),
     [isOpen, replayIntro, dismissIntro]
   );
+
+  const { text } = SHRINE_INTRO_CONFIG;
 
   return (
     <ToriiIntroContext.Provider value={contextValue}>
@@ -867,261 +757,106 @@ export function ToriiShrineIntroProvider({ children }) {
           }`}
           style={{ fontFamily: '"Noto Serif JP", "Yu Mincho", serif' }}
         >
-          {/* Ambient Crimson/Obsidian backdrop for portrait video framing */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_48%,rgba(196,24,30,0.22),#030203_72%)]"
+          {/* Fullscreen Programmable 2D Canvas Engine */}
+          <canvas
+            ref={canvasRef}
+            className="pointer-events-none absolute inset-0 block h-full w-full"
           />
 
-          {videoMode && !reducedMotion ? (
-            <>
-              {/* Exact Pixel-Perfect Torii Shrine Intro Cinema Video */}
-              <video
-                key={runId}
-                ref={videoRef}
-                data-testid="torii-intro-video"
-                src={VIDEO_SRC}
-                autoPlay
-                muted={isMuted}
-                playsInline
-                preload="auto"
-                onError={() => setVideoMode(false)}
-                onEnded={() => dismissIntro()}
-                className="pointer-events-none relative z-[1] h-full w-full object-contain md:object-cover"
-              />
+          {/* Exact Symmetrical Double-Hill Horizon Curves Along 50% Midline */}
+          <MirroredHorizonCurves
+            scaleY={lerp(1, 0.56, zoomOut)}
+            opacity={reducedMotion ? 0.92 : 1 - smoothstep(0.93, 0.98, progress)}
+          />
 
-              {/* Subtle Interactive Click Shockwave Canvas Over Video */}
-              <canvas
-                ref={rippleCanvasRef}
-                className="pointer-events-none fixed inset-0 z-[4] block h-full w-full"
-              />
+          {/* Towering Monumental Crimson Torii Temple + Shrine Maiden Hero */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none relative z-[4] flex h-screen w-full items-center justify-center"
+            style={{
+              transform: `scale(${shrineScale.toFixed(3)})`,
+              opacity: 1 - smoothstep(0.92, 0.98, progress),
+            }}
+          >
+            <div className="relative flex h-full w-full max-w-[920px] items-center justify-center">
+              <MonumentalToriiTemple gridOpacity={gridOpacity} />
 
-              {/* Screen-reader narrative equivalent while video paints the calligraphy visually */}
-              <span className="sr-only">
-                平和な森で魔法の笛を見つけた少女 · そこで彼女に秘められた才能が発揮され ·
-                光の女神となる
-              </span>
-            </>
-          ) : (
-            <>
-              {/* Procedural Canvas & Vector Fallback (for JSDOM / reduced-motion / non-MP4 builds) */}
-              <canvas
-                ref={fallbackCanvasRef}
-                className="pointer-events-none absolute inset-0 block h-full w-full"
-              />
-
-              <svg
-                viewBox="0 0 1440 360"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-1/2 z-[2] h-[38vh] w-full -translate-y-1/2"
-                style={{
-                  opacity: reducedMotion ? 0.92 : 1 - smoothstep(0.93, 0.98, progress),
-                  transform: `translateY(-50%) scaleY(${lerp(1, 0.56, zoomOut)})`,
-                }}
-              >
-                <path
-                  d="M0,180 C110,176 210,116 335,112 C445,108 530,164 625,176 C680,180 760,180 815,176 C910,164 995,108 1105,112 C1230,116 1330,176 1440,180 C1330,184 1230,244 1105,248 C995,252 910,196 815,184 C760,180 680,180 625,184 C530,196 445,252 335,248 C210,244 110,184 0,180 Z"
-                  fill="#070507"
-                />
-              </svg>
-
-              {gridOpacity > 0.01 && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-[3] flex items-center justify-center"
-                  style={{ opacity: gridOpacity }}
-                >
-                  <div className="relative h-[86vh] w-[min(92vw,760px)]">
-                    {[12, 18, 24, 30].map((topPct, idx) => (
-                      <div
-                        key={topPct}
-                        className="absolute inset-x-[12%] h-[1.5px] bg-gradient-to-r from-transparent via-[#FFE4EE] to-transparent shadow-[0_0_12px_rgba(249,168,212,0.9)]"
-                        style={{
-                          top: `${topPct}%`,
-                          insetInline: `${8 + idx * 4}%`,
-                        }}
-                      />
-                    ))}
-                    {[6, 10, 14].map((offsetPct) => (
-                      <div key={`pair-${offsetPct}`}>
-                        <div
-                          className="absolute inset-y-[10%] w-[1.5px] bg-gradient-to-b from-transparent via-[#FFE4EE] to-transparent shadow-[0_0_12px_rgba(249,168,212,0.85)]"
-                          style={{ left: `${offsetPct}%` }}
-                        />
-                        <div
-                          className="absolute inset-y-[10%] w-[1.5px] bg-gradient-to-b from-transparent via-[#FFE4EE] to-transparent shadow-[0_0_12px_rgba(249,168,212,0.85)]"
-                          style={{ right: `${offsetPct}%` }}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
+              {/* Floating Anime Shrine Maiden Centered Before the Torii Opening */}
               <div
-                aria-hidden="true"
-                className="pointer-events-none relative z-[4] flex items-center justify-center"
+                className="absolute top-[25%] h-[56vh] max-h-[540px] min-h-[260px] w-auto"
                 style={{
-                  transform: `scale(${shrineScale.toFixed(3)})`,
-                  opacity: 1 - smoothstep(0.92, 0.98, progress),
+                  animation: reducedMotion
+                    ? undefined
+                    : 'shrineMaidenFloat 4.2s ease-in-out infinite',
                 }}
               >
-                <div className="relative flex flex-col items-center">
-                  <svg
-                    viewBox="0 0 420 520"
-                    className="h-[88vh] max-h-[820px] min-h-[380px] w-auto overflow-visible"
-                  >
-                    <defs>
-                      <filter id="toriiCrimsonGlow" x="-40%" y="-40%" width="180%" height="180%">
-                        <feDropShadow
-                          dx="0"
-                          dy="0"
-                          stdDeviation="6"
-                          floodColor="#FF2424"
-                          floodOpacity="0.95"
-                        />
-                        <feDropShadow
-                          dx="0"
-                          dy="0"
-                          stdDeviation="16"
-                          floodColor="#DC2626"
-                          floodOpacity="0.68"
-                        />
-                      </filter>
-                    </defs>
-
-                    <g filter="url(#toriiCrimsonGlow)">
-                      <rect
-                        x="94"
-                        y="112"
-                        width="24"
-                        height="400"
-                        fill="#0A0405"
-                        stroke="#FF2A2A"
-                        strokeWidth="2.6"
-                      />
-                      <rect
-                        x="302"
-                        y="112"
-                        width="24"
-                        height="400"
-                        fill="#0A0405"
-                        stroke="#FF2A2A"
-                        strokeWidth="2.6"
-                      />
-                      <rect
-                        x="60"
-                        y="142"
-                        width="300"
-                        height="18"
-                        rx="2"
-                        fill="#0A0405"
-                        stroke="#FF2A2A"
-                        strokeWidth="2.4"
-                      />
-                      <rect
-                        x="198"
-                        y="94"
-                        width="24"
-                        height="48"
-                        fill="#0A0405"
-                        stroke="#FF2A2A"
-                        strokeWidth="2.2"
-                      />
-                      <path
-                        d="M12,48 L72,82 L348,82 L408,48 L384,96 Q210,118 36,96 Z"
-                        fill="#0A0405"
-                        stroke="#FF2A2A"
-                        strokeWidth="3"
-                        strokeLinejoin="round"
-                      />
-                    </g>
-                  </svg>
-
-                  <div
-                    className="absolute top-[28%] h-[42%] w-[46%]"
-                    style={{
-                      animation: reducedMotion
-                        ? undefined
-                        : 'shrineMaidenFloat 4.2s ease-in-out infinite',
-                    }}
-                  >
-                    <ShrineMaidenFallbackArtwork />
-                  </div>
-                </div>
+                <ShrineMaidenHero />
               </div>
+            </div>
+          </div>
 
-              {leftTextProgress < 1 && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-[7%] top-0 z-[5] sm:left-[15%]"
-                  style={{
-                    writingMode: 'vertical-rl',
-                    textOrientation: 'upright',
-                    transform: `translateY(${lerp(82, -32, leftTextProgress)}vh)`,
-                    opacity: reducedMotion
-                      ? 0.92
-                      : Math.max(0.28, Math.sin(clamp01(leftTextProgress + 0.08) * Math.PI)),
-                    textShadow: '0 2px 12px rgba(0, 0, 0, 0.96), 0 0 18px rgba(255, 68, 68, 0.42)',
-                  }}
-                >
-                  <span className="text-xl font-semibold tracking-[0.28em] text-[#FAF6EC] sm:text-2xl md:text-3xl">
-                    平和な森で魔法の笛を見つけた少女
-                  </span>
-                </div>
-              )}
-
-              {rightTextProgress > 0 && rightTextProgress < 1 && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-[7%] top-0 z-[5] sm:right-[15%]"
-                  style={{
-                    writingMode: 'vertical-rl',
-                    textOrientation: 'upright',
-                    transform: `translateY(${lerp(92, -32, rightTextProgress)}vh)`,
-                    opacity: Math.sin(rightTextProgress * Math.PI),
-                    textShadow: '0 2px 12px rgba(0, 0, 0, 0.96), 0 0 18px rgba(147, 197, 253, 0.5)',
-                  }}
-                >
-                  <span className="text-xl font-semibold tracking-[0.28em] text-[#FAF6EC] sm:text-2xl md:text-3xl">
-                    そこで彼女に秘められた才能が発揮され
-                  </span>
-                </div>
-              )}
-
-              {climaxTitleOpacity > 0.01 && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center"
-                  style={{
-                    opacity: climaxTitleOpacity,
-                    transform: `translateY(${lerp(-18, 6, smoothstep(0.81, 0.94, progress))}vh) scale(${lerp(0.92, 1.08, smoothstep(0.81, 0.94, progress))})`,
-                  }}
-                >
-                  <div
-                    style={{
-                      writingMode: 'vertical-rl',
-                      textOrientation: 'upright',
-                      textShadow:
-                        '0 0 14px rgba(255, 36, 36, 0.98), 0 0 34px rgba(239, 68, 68, 0.88)',
-                    }}
-                    className="text-4xl font-black tracking-[0.22em] text-[#0B0608] sm:text-6xl md:text-7xl"
-                  >
-                    光の女神となる
-                  </div>
-                </div>
-              )}
-            </>
+          {/* Left Scrolling Vertical Japanese Calligraphy (Act 1-2) */}
+          {leftTextProgress < 1 && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[7%] top-0 z-[5] sm:left-[15%]"
+              style={{
+                writingMode: 'vertical-rl',
+                textOrientation: 'upright',
+                transform: `translateY(${lerp(82, -34, leftTextProgress)}vh)`,
+                opacity: reducedMotion
+                  ? 0.92
+                  : Math.max(0.28, Math.sin(clamp01(leftTextProgress + 0.08) * Math.PI)),
+                textShadow: '0 2px 12px rgba(0, 0, 0, 0.96), 0 0 18px rgba(255, 68, 68, 0.42)',
+              }}
+            >
+              <span className="text-xl font-semibold tracking-[0.28em] text-[#FAF6EC] sm:text-2xl md:text-3xl">
+                {text.leftScroll}
+              </span>
+            </div>
           )}
 
-          {/* White-Out Optical Blast Curtain During Exit */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none fixed inset-0 z-[7] bg-white transition-opacity duration-500 ${
-              closingFlash || (videoMode && progress >= 0.94) ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
+          {/* Right Scrolling Vertical Japanese Calligraphy (Act 2-3) */}
+          {rightTextProgress > 0 && rightTextProgress < 1 && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-[7%] top-0 z-[5] sm:right-[15%]"
+              style={{
+                writingMode: 'vertical-rl',
+                textOrientation: 'upright',
+                transform: `translateY(${lerp(90, -34, rightTextProgress)}vh)`,
+                opacity: Math.sin(rightTextProgress * Math.PI),
+                textShadow: '0 2px 12px rgba(0, 0, 0, 0.96), 0 0 18px rgba(147, 197, 253, 0.5)',
+              }}
+            >
+              <span className="text-xl font-semibold tracking-[0.28em] text-[#FAF6EC] sm:text-2xl md:text-3xl">
+                {text.rightScroll}
+              </span>
+            </div>
+          )}
+
+          {/* Monumental Center Climax Calligraphy During Twin Crimson Light Blast (Act 4) */}
+          {climaxTitleOpacity > 0.01 && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center"
+              style={{
+                opacity: climaxTitleOpacity,
+                transform: `translateY(${lerp(-18, 6, smoothstep(0.81, 0.94, progress))}vh) scale(${lerp(0.92, 1.08, smoothstep(0.81, 0.94, progress))})`,
+              }}
+            >
+              <div
+                style={{
+                  writingMode: 'vertical-rl',
+                  textOrientation: 'upright',
+                  textShadow: '0 0 14px rgba(255, 36, 36, 0.98), 0 0 36px rgba(239, 68, 68, 0.88)',
+                }}
+                className="text-4xl font-black tracking-[0.22em] text-[#0B0608] sm:text-6xl md:text-7xl"
+              >
+                {text.climaxTitle}
+              </div>
+            </div>
+          )}
 
           {/* Subtle Gaming Intelligence Loading Status & Sound / Skip Controls */}
           <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[8] flex flex-col items-center gap-2.5 px-4 sm:bottom-7">
@@ -1136,8 +871,8 @@ export function ToriiShrineIntroProvider({ children }) {
               <span className="inline-flex items-center gap-1.5 font-mono drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
                 <Sparkles className="h-3 w-3 text-[#5EEAD4]" aria-hidden="true" />
                 {appLoaded
-                  ? `Awakening Codex · ${Math.round(progress * 100)}%`
-                  : `Loading World · ${Math.round(progress * 100)}%`}
+                  ? `${text.readyPrefix} · ${Math.round(progress * 100)}%`
+                  : `${text.loadingPrefix} · ${Math.round(progress * 100)}%`}
               </span>
 
               <span className="hidden text-white/40 sm:inline">•</span>
@@ -1145,14 +880,10 @@ export function ToriiShrineIntroProvider({ children }) {
               <button
                 type="button"
                 onClick={toggleSound}
-                aria-label={
-                  audioActive || (videoMode && !isMuted)
-                    ? 'Mute shrine flute audio'
-                    : 'Play shrine flute audio'
-                }
+                aria-label={audioActive ? 'Mute shrine flute audio' : 'Play shrine flute audio'}
                 className="inline-flex items-center gap-1 rounded border border-white/25 bg-black/65 px-2.5 py-0.5 text-[10px] tracking-wider text-[#FAF6EC] transition hover:border-[#5EEAD4] hover:text-[#5EEAD4]"
               >
-                {audioActive || (videoMode && !isMuted) ? (
+                {audioActive ? (
                   <>
                     <Volume2 className="h-3 w-3" aria-hidden="true" />
                     Sound On
