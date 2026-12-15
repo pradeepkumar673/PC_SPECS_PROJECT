@@ -643,6 +643,95 @@ function splitVerticalGraphemes(str, locale) {
   return Array.from(str);
 }
 
+function updateVerticalTrainPair(
+  leadRef,
+  descendRef,
+  p,
+  height,
+  fadeOut,
+  heights,
+  unifiedTriggerP
+) {
+  const leadH = heights.lead;
+  const dH = heights.descend;
+  const leadSpanPx = Math.max(height * 1.6, height * 0.96 + heights.maxLead + 36);
+  const leadStartPx = height * 0.96;
+  const leadDuration = 0.68;
+  const lt = clamp01((p - 0.01) / leadDuration);
+
+  if (leadRef.current) {
+    const yPx = leadStartPx - leadSpanPx * lt;
+    const isGone = yPx < -(leadH + 36) || lt >= 1;
+    const op = isGone ? 0 : fadeOut;
+    leadRef.current.style.transform = `translate3d(0, ${yPx.toFixed(2)}px, 0)`;
+    leadRef.current.style.opacity = String(op);
+  }
+
+  const triggerP = unifiedTriggerP;
+  const secSpanPx = Math.max(height * 1.6, height * 1.04 + heights.maxDescend + 36);
+  const secDuration = Math.max(0.24, 0.92 - triggerP);
+
+  if (descendRef.current) {
+    if (p < triggerP) {
+      descendRef.current.style.transform = `translate3d(0, ${(-dH - 12).toFixed(2)}px, 0)`;
+      descendRef.current.style.opacity = '0';
+    } else {
+      const dt = clamp01((p - triggerP) / secDuration);
+      const dYPx = -dH + secSpanPx * dt;
+      const dOp =
+        dt >= 1 || dYPx > height + 36
+          ? 0
+          : Math.min(1, smoothstep(0, 0.04, dt)) * (1 - smoothstep(0.86, 0.97, dt)) * fadeOut;
+      descendRef.current.style.transform = `translate3d(0, ${dYPx.toFixed(2)}px, 0)`;
+      descendRef.current.style.opacity = String(dOp);
+    }
+  }
+}
+
+function VerticalTrainColumn({
+  trainRef,
+  testId,
+  text,
+  graphemes,
+  fontFamily,
+  initialTransform,
+  initialOpacity = 0,
+  bright = false,
+}) {
+  return (
+    <div
+      ref={trainRef}
+      data-testid={testId}
+      aria-label={text}
+      className="flex flex-col items-center will-change-transform"
+      style={{
+        fontFamily,
+        transform: initialTransform,
+        opacity: initialOpacity,
+        color: '#FFFFFF',
+        textShadow: bright
+          ? '0 0 8px rgba(255, 255, 255, 0.84), 0 0 18px rgba(255, 255, 255, 0.48), 0 2px 5px rgba(0, 0, 0, 0.72)'
+          : '0 0 6px rgba(255, 255, 255, 0.55), 0 1px 4px rgba(0, 0, 0, 0.85), 0 2px 12px rgba(20, 35, 27, 0.75)',
+      }}
+    >
+      <span className="sr-only">{text}</span>
+      {graphemes.map((glyph, idx) =>
+        glyph.trim() === '' ? (
+          <span key={`${testId}-sp-${idx}`} aria-hidden="true" className="h-1.5 sm:h-2" />
+        ) : (
+          <span
+            key={`${testId}-${idx}`}
+            aria-hidden="true"
+            className="text-xs leading-[1.04] font-bold text-white sm:text-sm md:text-base lg:text-[17px]"
+          >
+            {glyph}
+          </span>
+        )
+      )}
+    </div>
+  );
+}
+
 /**
  * 60/120fps GPU-driven silent replica of e:\Downloads\intro.mp4.
  * Exact story word cadence, weathered crimson/cobalt walls, luminous sakura lake,
@@ -661,9 +750,9 @@ export function ToriiShrineIntroProvider({ children }) {
   const shrineStageRef = useRef(null);
   const gridOverlayRef = useRef(null);
   const leftTextRef = useRef(null);
-  const leftTeluguTextRef = useRef(null);
-  const leftMalayalamTextRef = useRef(null);
-  const rightTextRef = useRef(null);
+  const leftRussianTextRef = useRef(null);
+  const rightJapaneseTextRef = useRef(null);
+  const rightHebrewTextRef = useRef(null);
   const climaxTextRef = useRef(null);
   const progressBarRef = useRef(null);
   const progressLabelRef = useRef(null);
@@ -802,6 +891,21 @@ export function ToriiShrineIntroProvider({ children }) {
     let height = window.innerHeight;
     let rafId = 0;
 
+    // Cache train DOM heights once on mount/resize/font load — zero forced reflows during 60/120fps playback
+    const cachedHeights = {
+      leftLead: 780,
+      leftDescend: 780,
+      rightLead: 540,
+      rightDescend: 780,
+    };
+
+    const measureTrainHeights = () => {
+      cachedHeights.leftLead = leftTextRef.current?.offsetHeight || height * 1.1;
+      cachedHeights.leftDescend = leftRussianTextRef.current?.offsetHeight || height * 1.1;
+      cachedHeights.rightLead = rightJapaneseTextRef.current?.offsetHeight || height * 0.75;
+      cachedHeights.rightDescend = rightHebrewTextRef.current?.offsetHeight || height * 1.1;
+    };
+
     const syncSize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
@@ -811,9 +915,13 @@ export function ToriiShrineIntroProvider({ children }) {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      measureTrainHeights();
     };
 
     syncSize();
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(measureTrainHeights).catch(() => {});
+    }
     window.addEventListener('resize', syncSize);
 
     const drawFrame = (now) => {
@@ -1256,74 +1364,40 @@ export function ToriiShrineIntroProvider({ children }) {
         gridOverlayRef.current.style.opacity = String(gOp);
       }
 
-      // Left straight Tamil line: bright pure white flow bottom -> top
-      const leftH = leftTextRef.current?.offsetHeight || height * 2.1;
-      const leftHeightVh = Math.max(22, (leftH / Math.max(1, height)) * 100);
-      const leftDuration = 0.64;
-      const lt = clamp01((p - 0.01) / leftDuration);
-      const leftStartY = 96;
-      const leftEndY = -leftHeightVh - 6;
-      if (leftTextRef.current) {
-        const yVh = lerp(leftStartY, leftEndY, lt);
-        const op = lt >= 1 ? 0 : fadeOut;
-        leftTextRef.current.style.transform = `translate3d(0, ${yVh.toFixed(2)}vh, 0)`;
-        leftTextRef.current.style.opacity = String(op);
-      }
+      // Synchronized deterministic 4-train motion (Left: Tamil ↑ + Russian ↓, Right: Japanese ↑ + Hebrew ↓)
+      const maxLeadH = Math.max(cachedHeights.leftLead, cachedHeights.rightLead);
+      const maxDescendH = Math.max(cachedHeights.leftDescend, cachedHeights.rightDescend);
+      const leadSpanPx = Math.max(height * 1.6, height * 0.96 + maxLeadH + 36);
+      const unifiedTriggerP = 0.01 + 0.68 * clamp01((height * 0.96 - height * 0.25) / leadSpanPx);
 
-      // Trigger both Telugu (top -> down) and Malayalam (bottom -> top) beside Tamil
-      // the instant the Tamil train reaches the top 25% of the screen (25vh)
-      const triggerLt = clamp01((leftStartY - 25) / (leftStartY - leftEndY));
-      const triggerP = 0.01 + leftDuration * triggerLt;
-
-      if (leftTeluguTextRef.current) {
-        const telH = leftTeluguTextRef.current.offsetHeight || height * 1.75;
-        const telHeightVh = Math.max(20, (telH / Math.max(1, height)) * 100);
-        if (p < triggerP) {
-          leftTeluguTextRef.current.style.transform = `translate3d(0, ${(-telHeightVh - 2).toFixed(2)}vh, 0)`;
-          leftTeluguTextRef.current.style.opacity = '0';
-        } else {
-          const telT = clamp01((p - triggerP) / Math.max(0.2, 0.92 - triggerP));
-          const telYVh = lerp(-telHeightVh, 102, telT);
-          const telOp =
-            telT >= 1
-              ? 0
-              : Math.min(1, smoothstep(0, 0.03, telT)) *
-                (1 - smoothstep(0.86, 0.97, telT)) *
-                fadeOut;
-          leftTeluguTextRef.current.style.transform = `translate3d(0, ${telYVh.toFixed(2)}vh, 0)`;
-          leftTeluguTextRef.current.style.opacity = String(telOp);
-        }
-      }
-
-      // Column 3 beside Telugu: straight Malayalam line flowing bottom -> top
-      if (leftMalayalamTextRef.current) {
-        const malH = leftMalayalamTextRef.current.offsetHeight || height * 1.85;
-        const malHeightVh = Math.max(20, (malH / Math.max(1, height)) * 100);
-        if (p < triggerP) {
-          leftMalayalamTextRef.current.style.transform = 'translate3d(0, 98vh, 0)';
-          leftMalayalamTextRef.current.style.opacity = '0';
-        } else {
-          const malT = clamp01((p - triggerP) / Math.max(0.2, 0.94 - triggerP));
-          const malYVh = lerp(96, -malHeightVh - 6, malT);
-          const malOp =
-            malT >= 1
-              ? 0
-              : Math.min(1, smoothstep(0, 0.03, malT)) *
-                (1 - smoothstep(0.86, 0.97, malT)) *
-                fadeOut;
-          leftMalayalamTextRef.current.style.transform = `translate3d(0, ${malYVh.toFixed(2)}vh, 0)`;
-          leftMalayalamTextRef.current.style.opacity = String(malOp);
-        }
-      }
-
-      // Right line (そこで彼女に秘められた才能が発揮され): seamless upward scroll (00:07 -> 00:11)
-      if (rightTextRef.current) {
-        const rt = clamp01((p - 0.44) / 0.36);
-        const yVh = lerp(98, -98, rt);
-        const op = rt <= 0 || rt >= 1 ? 0 : Math.sin(rt * Math.PI);
-        rightTextRef.current.style.transform = `translate3d(0, ${yVh.toFixed(2)}vh, 0)`;
-        rightTextRef.current.style.opacity = String(op);
-      }
+      updateVerticalTrainPair(
+        leftTextRef,
+        leftRussianTextRef,
+        p,
+        height,
+        fadeOut,
+        {
+          lead: cachedHeights.leftLead,
+          descend: cachedHeights.leftDescend,
+          maxLead: maxLeadH,
+          maxDescend: maxDescendH,
+        },
+        unifiedTriggerP
+      );
+      updateVerticalTrainPair(
+        rightJapaneseTextRef,
+        rightHebrewTextRef,
+        p,
+        height,
+        fadeOut,
+        {
+          lead: cachedHeights.rightLead,
+          descend: cachedHeights.rightDescend,
+          maxLead: maxLeadH,
+          maxDescend: maxDescendH,
+        },
+        unifiedTriggerP
+      );
 
       // Climax Calligraphy (光の女神となる): flows powerfully up/through center beams into white flash (00:12 -> 00:15)
       if (climaxTextRef.current) {
@@ -1396,13 +1470,17 @@ export function ToriiShrineIntroProvider({ children }) {
     () => splitVerticalGraphemes(text.leftScroll, 'ta'),
     [text.leftScroll]
   );
-  const teluguGraphemes = useMemo(
-    () => splitVerticalGraphemes(text.leftTeluguScroll, 'te'),
-    [text.leftTeluguScroll]
+  const russianGraphemes = useMemo(
+    () => splitVerticalGraphemes(text.leftRussianScroll, 'ru'),
+    [text.leftRussianScroll]
   );
-  const malayalamGraphemes = useMemo(
-    () => splitVerticalGraphemes(text.leftMalayalamScroll, 'ml'),
-    [text.leftMalayalamScroll]
+  const japaneseGraphemes = useMemo(
+    () => splitVerticalGraphemes(text.rightJapaneseScroll, 'ja'),
+    [text.rightJapaneseScroll]
+  );
+  const hebrewGraphemes = useMemo(
+    () => splitVerticalGraphemes(text.rightHebrewScroll, 'he'),
+    [text.rightHebrewScroll]
   );
 
   return (
@@ -1450,125 +1528,65 @@ export function ToriiShrineIntroProvider({ children }) {
             </div>
           </div>
 
-          {/* Left Side Trio: Tamil (bottom -> top), Telugu beside it (top -> down), & Malayalam beside Telugu (bottom -> top) */}
-          <div className="pointer-events-none absolute left-[4.5%] top-0 z-[5] flex items-start gap-4 sm:left-[8%] sm:gap-7">
-            {/* Straight Column 1: Luminous pure-white Tamil train rising bottom -> top */}
-            <div
-              ref={leftTextRef}
-              data-testid="intro-tamil-scroll"
-              aria-label={text.leftScroll}
-              className="flex flex-col items-center will-change-transform"
-              style={{
-                fontFamily: '"Noto Sans Tamil", "Latha", sans-serif',
-                transform: reducedMotion ? 'translate3d(0, 8vh, 0)' : 'translate3d(0, 96vh, 0)',
-                opacity: 1,
-                color: '#FFFFFF',
-                textShadow:
-                  '0 0 8px rgba(255, 255, 255, 0.78), 0 0 18px rgba(255, 255, 255, 0.42), 0 2px 5px rgba(0, 0, 0, 0.72)',
-              }}
-            >
-              <span className="sr-only">{text.leftScroll}</span>
-              {tamilGraphemes.map((glyph, idx) =>
-                glyph.trim() === '' ? (
-                  <span key={`ta-sp-${idx}`} aria-hidden="true" className="h-1.5 sm:h-2" />
-                ) : (
-                  <span
-                    key={`ta-${idx}`}
-                    aria-hidden="true"
-                    className="text-xs leading-[1.03] font-bold text-white sm:text-sm md:text-[15px]"
-                  >
-                    {glyph}
-                  </span>
-                )
-              )}
-            </div>
-
-            {/* Straight Column 2 (beside Tamil): Telugu white train flowing top -> down */}
-            <div
-              ref={leftTeluguTextRef}
-              data-testid="intro-telugu-scroll"
-              aria-label={text.leftTeluguScroll}
-              className="flex flex-col items-center will-change-transform"
-              style={{
-                fontFamily: '"Noto Sans Telugu", "Gautami", sans-serif',
-                transform: reducedMotion ? 'translate3d(0, 8vh, 0)' : 'translate3d(0, -180vh, 0)',
-                opacity: reducedMotion ? 1 : 0,
-                color: '#FFFFFF',
-                textShadow:
-                  '0 0 6px rgba(255, 255, 255, 0.45), 0 1px 4px rgba(0, 0, 0, 0.85), 0 2px 12px rgba(20, 35, 27, 0.75)',
-              }}
-            >
-              <span className="sr-only">{text.leftTeluguScroll}</span>
-              {teluguGraphemes.map((glyph, idx) =>
-                glyph.trim() === '' ? (
-                  <span key={`te-sp-${idx}`} aria-hidden="true" className="h-1.5 sm:h-2" />
-                ) : (
-                  <span
-                    key={`te-${idx}`}
-                    aria-hidden="true"
-                    className="text-xs leading-[1.03] font-bold text-white sm:text-sm md:text-[15px]"
-                  >
-                    {glyph}
-                  </span>
-                )
-              )}
-            </div>
-
-            {/* Straight Column 3 (beside Telugu): Malayalam white train rising bottom -> top */}
-            <div
-              ref={leftMalayalamTextRef}
-              data-testid="intro-malayalam-scroll"
-              aria-label={text.leftMalayalamScroll}
-              className="flex flex-col items-center will-change-transform"
-              style={{
-                fontFamily: '"Noto Sans Malayalam", "Kartika", sans-serif',
-                transform: reducedMotion ? 'translate3d(0, 8vh, 0)' : 'translate3d(0, 98vh, 0)',
-                opacity: reducedMotion ? 1 : 0,
-                color: '#FFFFFF',
-                textShadow:
-                  '0 0 6px rgba(255, 255, 255, 0.45), 0 1px 4px rgba(0, 0, 0, 0.85), 0 2px 12px rgba(20, 35, 27, 0.75)',
-              }}
-            >
-              <span className="sr-only">{text.leftMalayalamScroll}</span>
-              {malayalamGraphemes.map((glyph, idx) =>
-                glyph.trim() === '' ? (
-                  <span key={`ml-sp-${idx}`} aria-hidden="true" className="h-1.5 sm:h-2" />
-                ) : (
-                  <span
-                    key={`ml-${idx}`}
-                    aria-hidden="true"
-                    className="text-xs leading-[1.03] font-bold text-white sm:text-sm md:text-[15px]"
-                  >
-                    {glyph}
-                  </span>
-                )
-              )}
-            </div>
+          {/* Left Side Pair: Tamil (bottom -> top) & Russian beside it (top -> down) */}
+          <div className="pointer-events-none absolute left-[4.5%] top-0 z-[5] flex items-start gap-4 sm:left-[8%] sm:gap-7 md:gap-9">
+            <VerticalTrainColumn
+              trainRef={leftTextRef}
+              testId="intro-tamil-scroll"
+              text={text.leftScroll}
+              graphemes={tamilGraphemes}
+              fontFamily='"Noto Sans Tamil", "Latha", sans-serif'
+              initialTransform={
+                reducedMotion ? 'translate3d(0, 8vh, 0)' : 'translate3d(0, 96vh, 0)'
+              }
+              initialOpacity={1}
+              bright
+            />
+            <VerticalTrainColumn
+              trainRef={leftRussianTextRef}
+              testId="intro-russian-scroll"
+              text={text.leftRussianScroll}
+              graphemes={russianGraphemes}
+              fontFamily='"Noto Sans", "Segoe UI", sans-serif'
+              initialTransform={
+                reducedMotion ? 'translate3d(0, 8vh, 0)' : 'translate3d(0, -140vh, 0)'
+              }
+              initialOpacity={reducedMotion ? 1 : 0}
+            />
           </div>
 
-          {/* Right Column Rising Smoothly Bottom -> Top with Tight Authentic Vertical Rhythm */}
-          <div
-            ref={rightTextRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute right-[12%] top-0 z-[5] will-change-transform sm:right-[18%]"
-            style={{
-              writingMode: 'vertical-rl',
-              textOrientation: 'upright',
-              transform: 'translate3d(0, 98vh, 0)',
-              opacity: 0,
-              WebkitTextStroke: '0.6px rgba(0, 0, 0, 0.85)',
-              textShadow: '0 2px 10px rgba(0, 0, 0, 0.95)',
-            }}
-          >
-            <span className="text-xl font-semibold tracking-[0.06em] text-[#FAF6EC] sm:text-2xl md:text-3xl">
-              {text.rightScroll}
-            </span>
+          {/* Right Side Pair (symmetric): Japanese (bottom -> top) & Hebrew beside it (top -> down) */}
+          <div className="pointer-events-none absolute right-[4.5%] top-0 z-[5] flex flex-row-reverse items-start gap-4 sm:right-[8%] sm:gap-7 md:gap-9">
+            <VerticalTrainColumn
+              trainRef={rightJapaneseTextRef}
+              testId="intro-japanese-scroll"
+              text={text.rightJapaneseScroll}
+              graphemes={japaneseGraphemes}
+              fontFamily='"Noto Serif JP", "Yu Mincho", sans-serif'
+              initialTransform={
+                reducedMotion ? 'translate3d(0, 8vh, 0)' : 'translate3d(0, 96vh, 0)'
+              }
+              initialOpacity={1}
+              bright
+            />
+            <VerticalTrainColumn
+              trainRef={rightHebrewTextRef}
+              testId="intro-hebrew-scroll"
+              text={text.rightHebrewScroll}
+              graphemes={hebrewGraphemes}
+              fontFamily='"Noto Sans Hebrew", "Arial", sans-serif'
+              initialTransform={
+                reducedMotion ? 'translate3d(0, 8vh, 0)' : 'translate3d(0, -140vh, 0)'
+              }
+              initialOpacity={reducedMotion ? 1 : 0}
+            />
           </div>
 
           {/* Monumental Climax Calligraphy Streaming Through Twin Crimson Beams */}
           <div
             ref={climaxTextRef}
-            aria-hidden="true"
+            data-testid="intro-climax-title"
+            aria-label={text.climaxTitle}
             className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center will-change-transform"
             style={{
               opacity: 0,

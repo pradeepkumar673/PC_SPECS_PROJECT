@@ -48,9 +48,11 @@ describe('ToriiShrineIntro cinematic preloader & click replay', () => {
     const dialog = screen.getByTestId('torii-shrine-intro');
     expect(dialog).toBeInTheDocument();
     expect(dialog).toHaveAttribute('aria-modal', 'true');
-    expect(screen.getByText(/இன்று என்னுடன் இணைந்ததற்கு நன்றி/)).toBeInTheDocument();
-    expect(screen.getByText(/ఈరోజు నాతో చేరినందుకు ధన్యవాదాలు/)).toBeInTheDocument();
-    expect(screen.getByText(/ഇന്ന് എന്നോടൊപ്പം ചേർന്നതിന് നന്ദി/)).toBeInTheDocument();
+    expect(screen.getByText(/இன்று இணைந்ததற்கு நன்றி/)).toBeInTheDocument();
+    expect(screen.getByText(/Спасибо за визит/)).toBeInTheDocument();
+    expect(screen.getByText(/本日はようこそ私のサイトへ/)).toBeInTheDocument();
+    expect(screen.getByText(/תודה שהצטרפתם היום/)).toBeInTheDocument();
+    expect(screen.getByText('光の女神となる')).toBeInTheDocument();
 
     // Clicking the Torii stage triggers interactive wave / sound state without throwing
     fireEvent.click(dialog, { clientX: 320, clientY: 240 });
