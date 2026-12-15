@@ -15,6 +15,7 @@ const LEAF_COLORS = [
 const SURFACE_SELECTOR = [
   '[role="listbox"]',
   '[role="menu"]',
+  '[role="alert"]',
   '[role="dialog"]:not([data-testid="torii-shrine-intro"])',
   '[data-testid^="game-card"]',
   '[data-slot="confidential-folder"]',
@@ -33,7 +34,7 @@ function lerpVal(current, target, factor) {
 function isInsideSurfaceInterior(x, y, rects) {
   for (let i = 0; i < rects.length; i += 1) {
     const r = rects[i].rect;
-    if (x > r.left + 4 && x < r.right - 4 && y > r.top + 3 && y < r.bottom - 3) {
+    if (x >= r.left - 1 && x <= r.right + 1 && y >= r.top + 1.5 && y <= r.bottom + 1) {
       return true;
     }
   }
@@ -51,32 +52,33 @@ function drawPetalShape(ctx, x, y, size, angle, flip, color, isLeaf = false) {
   ctx.fillStyle = color;
   ctx.beginPath();
   if (isLeaf) {
-    ctx.moveTo(0, -size * 1.05);
-    ctx.bezierCurveTo(size * 0.68, -size * 0.3, size * 0.6, size * 0.65, 0, size * 1.1);
-    ctx.bezierCurveTo(-size * 0.6, size * 0.65, -size * 0.68, -size * 0.3, 0, -size * 1.05);
+    // Organic pointed forest leaf
+    ctx.moveTo(0, -size * 1.08);
+    ctx.bezierCurveTo(size * 0.66, -size * 0.34, size * 0.58, size * 0.64, 0, size * 1.12);
+    ctx.bezierCurveTo(-size * 0.58, size * 0.64, -size * 0.66, -size * 0.34, 0, -size * 1.08);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(250, 246, 236, 0.25)';
+    ctx.strokeStyle = 'rgba(250, 246, 236, 0.28)';
     ctx.lineWidth = 0.6;
     ctx.beginPath();
-    ctx.moveTo(0, -size * 0.65);
-    ctx.lineTo(0, size * 0.75);
+    ctx.moveTo(0, -size * 0.68);
+    ctx.lineTo(0, size * 0.78);
     ctx.stroke();
   } else {
-    ctx.moveTo(0, size * 0.92);
-    ctx.bezierCurveTo(
-      -size * 0.9,
-      size * 0.42,
-      -size * 0.95,
-      -size * 0.52,
-      -size * 0.2,
-      -size * 0.86
-    );
-    ctx.lineTo(0, -size * 0.6);
-    ctx.lineTo(size * 0.2, -size * 0.86);
-    ctx.bezierCurveTo(size * 0.95, -size * 0.52, size * 0.9, size * 0.42, 0, size * 0.92);
+    // Graceful leaf-like almond cherry-blossom petal (tapered tip & base, zero heart notch)
+    ctx.moveTo(0, -size * 1.06);
+    ctx.bezierCurveTo(size * 0.62, -size * 0.44, size * 0.56, size * 0.58, 0, size * 0.98);
+    ctx.bezierCurveTo(-size * 0.64, size * 0.5, -size * 0.54, -size * 0.48, 0, -size * 1.06);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(33, 31, 27, 0.28)';
-    ctx.lineWidth = 0.6;
+    ctx.strokeStyle = 'rgba(33, 31, 27, 0.24)';
+    ctx.lineWidth = 0.58;
+    ctx.stroke();
+
+    // Faint central botanical rib for delicate leaf-petal depth
+    ctx.strokeStyle = 'rgba(170, 137, 80, 0.22)';
+    ctx.lineWidth = 0.45;
+    ctx.beginPath();
+    ctx.moveTo(0, -size * 0.62);
+    ctx.quadraticCurveTo(size * 0.08, 0, 0, size * 0.66);
     ctx.stroke();
   }
   ctx.restore();
@@ -117,65 +119,17 @@ export function InteractiveSiteBlossoms() {
     };
     syncCanvas();
 
-    const makeFreeParticle = (fromEdge = false, idx = 0) => {
-      const isLeaf = idx % 8 === 0;
-      const depth = 0.4 + Math.random() * 0.75;
-      const enterFromLeft = fromEdge && idx % 4 === 1;
-      const enterFromRight = fromEdge && !enterFromLeft && idx % 3 === 0;
-      return {
-        x: !fromEdge
-          ? Math.random() * width
-          : enterFromRight
-            ? width + 8 + Math.random() * 24
-            : enterFromLeft
-              ? -14 - Math.random() * 20
-              : width * (0.06 + Math.random() * 0.94),
-        y: !fromEdge
-          ? Math.random() * height
-          : enterFromRight || enterFromLeft
-            ? 78 + Math.random() * (height * 0.72)
-            : -12 - Math.random() * 44,
-        vx: enterFromRight
-          ? -62 - Math.random() * 45
-          : enterFromLeft
-            ? 55 + Math.random() * 38
-            : -22 - Math.random() * 28,
-        vy: 42 + depth * 42,
-        size: (isLeaf ? 4.8 : 3.8) + depth * 2.6,
-        angle: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 2.2,
-        phase: Math.random() * Math.PI * 2,
-        flipFreq: 1.7 + Math.random() * 1.4,
-        isLeaf,
-        color: isLeaf
-          ? LEAF_COLORS[idx % LEAF_COLORS.length]
-          : PETAL_COLORS[idx % PETAL_COLORS.length],
-        alpha: 0.72 + Math.random() * 0.24,
-        ignoreUntil: 0,
-      };
+    const getNavBottom = () => {
+      const headerEl = document.querySelector('header');
+      return headerEl ? Math.max(0, headerEl.getBoundingClientRect().bottom) : 76;
     };
 
-    const freePetals = Array.from({ length: reducedMotion ? 16 : 44 }, (_, i) =>
-      makeFreeParticle(false, i)
-    );
-
-    // Elements tracked with landed accumulated petals
-    const landedMap = new Map();
-    const pointer = { x: -9999, y: -9999 };
-    let trackedBoxes = [];
-    let lastSurfaceScan = 0;
-    let lastScrollY = window.scrollY || 0;
-
-    const refreshBoxes = () => {
+    const getSurfaceBoxes = () => {
       if (document.querySelector('[data-testid="torii-shrine-intro"]')) {
-        trackedBoxes = [];
-        return;
+        return [];
       }
-
       const nodes = Array.from(document.querySelectorAll(SURFACE_SELECTOR));
       const nextBoxes = [];
-      const activeSet = new Set();
-
       for (const el of nodes) {
         if (el.closest('[data-testid="torii-shrine-intro"]')) continue;
         if (el.matches('button, a, input, select, textarea')) continue;
@@ -184,16 +138,78 @@ export function InteractiveSiteBlossoms() {
         const isDropdown =
           el.getAttribute('role') === 'listbox' || el.getAttribute('role') === 'menu';
         if (!isDropdown && el.parentElement?.closest(SURFACE_SELECTOR)) continue;
-        const minW = isDropdown ? 110 : 210;
-        const minH = isDropdown ? 48 : 80;
+        const minW = isDropdown ? 110 : 160;
+        const minH = isDropdown ? 42 : 44;
         if (rect.width < minW || rect.height < minH) continue;
         if (rect.bottom < 0 || rect.top > height) continue;
 
-        activeSet.add(el);
         nextBoxes.push({ el, isDropdown });
       }
+      return nextBoxes;
+    };
 
-      trackedBoxes = nextBoxes;
+    const makeFreeParticle = (fromEdge = false, idx = 0, existingRects = []) => {
+      const isLeaf = idx % 8 === 0;
+      const depth = 0.4 + Math.random() * 0.75;
+      let startX = width * (0.04 + Math.random() * 0.94);
+      let startY = -14 - Math.random() * 52;
+
+      if (!fromEdge) {
+        const navFloor = getNavBottom() + 6;
+        let placedOutsideBox = false;
+        for (let attempt = 0; attempt < 14; attempt += 1) {
+          const cx = Math.random() * width;
+          const cy = navFloor + Math.random() * Math.max(60, height - navFloor);
+          if (!isInsideSurfaceInterior(cx, cy, existingRects)) {
+            startX = cx;
+            startY = cy;
+            placedOutsideBox = true;
+            break;
+          }
+        }
+        if (!placedOutsideBox) {
+          startX = Math.random() * width;
+          startY = -12 - Math.random() * 48;
+        }
+      }
+
+      return {
+        x: startX,
+        y: startY,
+        vx: -20 - Math.random() * 26,
+        vy: 42 + depth * 42,
+        size: (isLeaf ? 4.8 : 4.1) + depth * 2.5,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 2.1,
+        phase: Math.random() * Math.PI * 2,
+        flipFreq: 1.7 + Math.random() * 1.4,
+        isLeaf,
+        color: isLeaf
+          ? LEAF_COLORS[idx % LEAF_COLORS.length]
+          : PETAL_COLORS[idx % PETAL_COLORS.length],
+        alpha: 0.74 + Math.random() * 0.22,
+        ignoreUntil: 0,
+      };
+    };
+
+    // Elements tracked with landed accumulated petals
+    const landedMap = new Map();
+    const pointer = { x: -9999, y: -9999 };
+    let trackedBoxes = getSurfaceBoxes();
+    let lastSurfaceScan = 0;
+    let lastScrollY = window.scrollY || 0;
+
+    const initialRects = trackedBoxes.map(({ el, isDropdown }) => ({
+      el,
+      isDropdown,
+      rect: el.getBoundingClientRect(),
+    }));
+    const freePetals = Array.from({ length: reducedMotion ? 16 : 44 }, (_, i) =>
+      makeFreeParticle(false, i, initialRects)
+    );
+
+    const refreshBoxes = () => {
+      trackedBoxes = getSurfaceBoxes();
 
       // Release accumulated petals cleanly if a dropdown menu closes or leaves the DOM
       for (const [hostEl, cluster] of Array.from(landedMap.entries())) {
@@ -316,6 +332,9 @@ export function InteractiveSiteBlossoms() {
       ctx.clearRect(0, 0, width, height);
 
       if (!document.querySelector('[data-testid="torii-shrine-intro"]')) {
+        const navBottom = getNavBottom();
+        const minLandingTop = Math.max(24, navBottom + 2);
+
         // Precompute exact live rects for visible ledges
         const liveRects = trackedBoxes.map(({ el, isDropdown }) => ({
           el,
@@ -332,7 +351,7 @@ export function InteractiveSiteBlossoms() {
             p.x += (p.vx + windX) * dt;
             p.y += p.vy * dt - scrollDelta * 0.78;
             p.vy = lerpVal(p.vy, 56 + (i % 4) * 14, dt * 1.4);
-            p.vx = lerpVal(p.vx, -22, dt * 0.9);
+            p.vx = lerpVal(p.vx, -20, dt * 0.9);
             p.angle += p.spin * dt;
 
             // Gentle pointer breeze
@@ -350,11 +369,11 @@ export function InteractiveSiteBlossoms() {
               let caught = false;
               for (let b = 0; b < liveRects.length; b += 1) {
                 const { el, isDropdown, rect } = liveRects[b];
-                if (rect.top < 78 || rect.top > height - 24) continue;
+                if (rect.top < minLandingTop || rect.top > height - 20) continue;
                 if (p.x < rect.left + 8 || p.x > rect.right - 8) continue;
 
                 const crossedLedge =
-                  prevY <= rect.top + 8 && p.y >= rect.top - 4 && p.y <= rect.top + 16;
+                  prevY <= rect.top + 10 && p.y >= rect.top - 4 && p.y <= rect.top + 18;
                 if (!crossedLedge) continue;
 
                 const cluster = landedMap.get(el) || [];
@@ -391,7 +410,7 @@ export function InteractiveSiteBlossoms() {
               if (caught) continue;
             }
 
-            // Recycle off-screen petals cleanly (wraps vertical scroll cleanly too)
+            // Recycle off-screen petals cleanly
             if (p.y > height + 36) {
               if (i >= 44) {
                 freePetals.splice(i, 1);
@@ -400,14 +419,14 @@ export function InteractiveSiteBlossoms() {
               }
               Object.assign(p, makeFreeParticle(true, i));
             } else if (p.y < -60) {
-              p.y = height + 10;
+              p.y = -12;
             }
             if (p.x < -40) p.x = width + 25;
             if (p.x > width + 45) p.x = -25;
           }
 
-          // Never obstruct reading inside cards/boxes/dropdowns: free falling petals pass behind boxes
-          if (isInsideSurfaceInterior(p.x, p.y, liveRects)) {
+          // Never obstruct sticky header chrome or interior reading areas of cards/boxes/dropdowns
+          if (p.y < navBottom - 2 || isInsideSurfaceInterior(p.x, p.y, liveRects)) {
             continue;
           }
 
@@ -422,6 +441,7 @@ export function InteractiveSiteBlossoms() {
         for (const [hostEl, cluster] of landedMap.entries()) {
           const rect = hostEl.getBoundingClientRect();
           if (rect.width < 40 || rect.bottom < 0 || rect.top > height) continue;
+          if (rect.top < navBottom - 2) continue;
 
           for (const lp of cluster) {
             const px = rect.left + lp.relX;
