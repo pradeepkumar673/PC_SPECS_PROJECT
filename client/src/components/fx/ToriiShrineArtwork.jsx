@@ -105,10 +105,15 @@ export function MonumentalToriiTemple({ gridRef, actNumber = 1 }) {
       >
         <defs>
           <linearGradient id="gopuramGraniteBody" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1B2A22" stopOpacity="0.94" />
-            <stop offset="48%" stopColor="#121E18" stopOpacity="0.96" />
-            <stop offset="88%" stopColor="#0C1510" stopOpacity="0.92" />
-            <stop offset="100%" stopColor="#101B15" stopOpacity="0.2" />
+            <stop offset="0%" stopColor="#1E3026" stopOpacity="1" />
+            <stop offset="52%" stopColor="#14231B" stopOpacity="1" />
+            <stop offset="100%" stopColor="#0D1712" stopOpacity="1" />
+          </linearGradient>
+
+          <linearGradient id="gopuramWingFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1B2A22" stopOpacity="0.92" />
+            <stop offset="75%" stopColor="#14231B" stopOpacity="0.88" />
+            <stop offset="100%" stopColor="#14231B" stopOpacity="0.15" />
           </linearGradient>
 
           <linearGradient id="gopuramTierSheen" x1="0" y1="0" x2="1" y2="0">
@@ -149,16 +154,14 @@ export function MonumentalToriiTemple({ gridRef, actNumber = 1 }) {
         </defs>
 
         {/* Wide Prakara Compound Walls & Outer Flanking Mandapams */}
-        <g opacity={actNumber >= 3 ? 0.58 : 0.72}>
+        <g opacity={actNumber >= 3 ? 0.62 : 0.76}>
           <path
             d="M16,456 L16,386 L62,386 L62,366 L132,366 L132,386 L192,386 L192,456 Z"
-            fill="url(#gopuramGraniteBody)"
-            opacity="0.48"
+            fill="url(#gopuramWingFade)"
           />
           <path
             d="M708,456 L708,386 L768,386 L768,366 L838,366 L838,386 L884,386 L884,456 Z"
-            fill="url(#gopuramGraniteBody)"
-            opacity="0.48"
+            fill="url(#gopuramWingFade)"
           />
           <line
             x1="12"

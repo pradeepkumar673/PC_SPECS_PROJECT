@@ -171,8 +171,12 @@ function drawAnimatedHorizonHills(ctx, width, horizonY, sec, hillColor, mirrorAl
     const distCenter = Math.abs(nx - 0.5) * 2;
     const hillEnvelope =
       12 + Math.sin(distCenter * Math.PI * 1.45) * 34 + Math.cos(nx * Math.PI * 5) * 14;
-    const waveMotion = Math.sin(nx * 10 - sec * 1.7) * 9 + Math.cos(nx * 16 + sec * 2.3) * 5;
-    return (hillEnvelope + waveMotion) * ampScale * (0.28 + 0.72 * Math.min(1, distCenter * 1.55));
+    const waveMotion = Math.sin(nx * 8 - sec * 0.45) * 3;
+    return (
+      Math.max(6, hillEnvelope + waveMotion) *
+      ampScale *
+      (0.28 + 0.72 * Math.min(1, distCenter * 1.55))
+    );
   };
 
   ctx.save();
@@ -593,30 +597,43 @@ export function ToriiShrineIntroProvider({ children }) {
       const shrineScale = lerp(0.95, 0.34, cameraZoomOut);
       const act12Weight = 1 - toPinkStorm;
 
-      // 1. Saturated 4-Act Palette Progression (Website Vermilion -> Emerald Forest -> Midnight + Pink Lake -> Silver Slate + Parchment)
-      const vermilionPulse = 0.5 + 0.5 * Math.sin(sec * 2.4);
-      const forestSurge = 0.5 + 0.5 * Math.sin(sec * 2.8 + 1.2);
-      const liveAct1Vermilion = [
-        Math.min(255, Math.round(palette.act1Crimson[0] + vermilionPulse * 28)),
-        Math.round(palette.act1Crimson[1] + vermilionPulse * 14),
-        Math.round(palette.act1Crimson[2] + vermilionPulse * 10),
-      ];
-      const liveAct2Forest = [
-        Math.round(palette.act2Sapphire[0] + forestSurge * 12),
-        Math.round(palette.act2Sapphire[1] + forestSurge * 26),
-        Math.round(palette.act2Sapphire[2] + forestSurge * 18),
-      ];
+      // 1. Contrasting Sky vs Land/Water Palette Progression Across All 4 Acts
+      //    Act 1: Dark Forest Sky over Glowing Vermilion-Gold Lake
+      //    Act 2: Deep Forest Moss Sky over Aged-Parchment & Antique-Gold Lake
+      //    Act 3: Dark Forest Night Rain Sky over Blossom Pink Lotus Tank
+      //    Act 4: Storm Slate Sky over Aged Paper / Warm Ivory Mist Clouds
+      const skyPulse = 0.5 + 0.5 * Math.sin(sec * 2.2);
+      const act1Sky = [20 + Math.round(skyPulse * 6), 35 + Math.round(skyPulse * 8), 27];
+      const act2Sky = [30 + Math.round(skyPulse * 8), 64 + Math.round(skyPulse * 14), 46];
 
-      let skyColor = mixRgb(liveAct1Vermilion, liveAct2Forest, toBlue);
+      let skyColor = mixRgb(act1Sky, act2Sky, toBlue);
       skyColor = mixRgb(skyColor, palette.act3IndigoSky, toPinkStorm);
       skyColor = mixRgb(skyColor, palette.act4MonoSky, toMonoClimax);
 
       ctx.fillStyle = `rgb(${skyColor.join(',')})`;
       ctx.fillRect(0, 0, width, horizonY + 1);
 
-      // Dynamic luminous aura billows drifting noticeably across Vermilion & Forest walls (Acts 1 & 2)
+      // Contrasting Land / Temple Tank Lake Color (Vermilion -> Gold/Parchment -> Blossom Pink -> Ivory)
+      const act1LakeTop = [169, 76, 54]; // Vermilion (#A94C36)
+      const act1LakeMid = [196, 114, 70];
+      const act1LakeBot = [170, 137, 80]; // Antique Gold (#AA8950)
+
+      const act2LakeTop = [170, 137, 80]; // Antique Gold (#AA8950)
+      const act2LakeMid = [229, 215, 185]; // Aged Paper (#E5D7B9)
+      const act2LakeBot = [241, 232, 210]; // Parchment (#F1E8D2)
+
+      const lakeBaseTop = mixRgb(act1LakeTop, act2LakeTop, toBlue);
+      const lakeBaseMid = mixRgb(act1LakeMid, act2LakeMid, toBlue);
+      const lakeBaseBot = mixRgb(act1LakeBot, act2LakeBot, toBlue);
+
+      // Luminous Blossom Pink -> Soft Petal lake in Act 3 -> Aged Paper / Warm Ivory in Act 4
+      const lakeStart = mixRgb(lakeBaseTop, [233, 166, 183], toPinkStorm);
+      const lakeMid = mixRgb(lakeBaseMid, [244, 200, 210], toPinkStorm);
+      const lakeCore = mixRgb(lakeBaseBot, [250, 246, 236], toPinkStorm);
+
+      // Dynamic luminous aura billows drifting noticeably across Sky & Lake (Acts 1 & 2)
       if (act12Weight > 0.02) {
-        const auroraColor = mixRgb([238, 106, 68], [113, 186, 134], toBlue);
+        const auroraColor = mixRgb([214, 108, 68], [113, 178, 128], toBlue);
         const emberColor = mixRgb([250, 214, 148], [244, 200, 210], toBlue);
 
         ctx.save();
@@ -633,7 +650,7 @@ export function ToriiShrineIntroProvider({ children }) {
           const puffGrad = ctx.createRadialGradient(px, py, 4, px, py, pr * pulseScale);
           puffGrad.addColorStop(
             0,
-            `rgba(${auroraColor.join(',')}, ${(Math.min(0.45, puff.intensity * 1.6) * act12Weight).toFixed(3)})`
+            `rgba(${auroraColor.join(',')}, ${(Math.min(0.42, puff.intensity * 1.5) * act12Weight).toFixed(3)})`
           );
           puffGrad.addColorStop(1, `rgba(${auroraColor.join(',')}, 0)`);
           ctx.fillStyle = puffGrad;
@@ -642,7 +659,7 @@ export function ToriiShrineIntroProvider({ children }) {
           ctx.fill();
         }
 
-        // Sweep of moss-gold forest energy traveling across Vermilion -> Deep Forest transition
+        // Sweep of moss-gold forest energy traveling across Act 1 -> Act 2 transition
         if (toBlue > 0.05 && toBlue < 0.96) {
           const waveX = lerp(-width * 0.2, width * 1.2, (p - 0.22) / 0.16);
           const sweepGrad = ctx.createRadialGradient(
@@ -653,14 +670,14 @@ export function ToriiShrineIntroProvider({ children }) {
             horizonY,
             width * 0.55
           );
-          sweepGrad.addColorStop(0, 'rgba(170, 137, 80, 0.52)');
-          sweepGrad.addColorStop(0.5, 'rgba(113, 138, 93, 0.28)');
+          sweepGrad.addColorStop(0, 'rgba(170, 137, 80, 0.48)');
+          sweepGrad.addColorStop(0.5, 'rgba(113, 138, 93, 0.24)');
           sweepGrad.addColorStop(1, 'rgba(32, 59, 43, 0)');
           ctx.fillStyle = sweepGrad;
           ctx.fillRect(0, 0, width, height);
         }
 
-        // Rotating / breathing volumetric sanctuary light rays behind Torii (Acts 1 & 2)
+        // Rotating / breathing volumetric sanctuary light rays behind Gopuram (Acts 1 & 2)
         for (let ray = 0; ray < 6; ray += 1) {
           const rayAngle = -0.55 + ray * 0.22 + Math.sin(sec * 0.65 + ray * 1.3) * 0.07;
           const rayLen = Math.max(width, height) * 0.92;
@@ -686,7 +703,7 @@ export function ToriiShrineIntroProvider({ children }) {
           ctx.fill();
         }
 
-        // Drifting glowing embers (Vermilion act) & moss-blossom stardust motes (Deep Forest act)
+        // Drifting glowing embers & stardust motes across Sky & Lake
         for (let i = 0; i < emberMotes.length; i += 1) {
           const mote = emberMotes[i];
           const my = ((mote.y - sec * mote.speedY + 4) % 1) * height;
@@ -711,15 +728,6 @@ export function ToriiShrineIntroProvider({ children }) {
         ctx.restore();
       }
 
-      // Luminous Blossom Pink -> Soft Petal lake in Act 3 -> Aged Paper / Warm Ivory in Act 4
-      const lakeStart = mixRgb(
-        mixRgb(liveAct1Vermilion, liveAct2Forest, toBlue),
-        [233, 166, 183],
-        toPinkStorm
-      );
-      const lakeMid = mixRgb(lakeStart, [244, 200, 210], toPinkStorm);
-      const lakeCore = mixRgb(lakeMid, [250, 246, 236], toPinkStorm);
-
       const finalStart = mixRgb(lakeStart, palette.act4SilverLake, toMonoClimax);
       const finalMid = mixRgb(lakeMid, [241, 232, 210], toMonoClimax);
       const finalCore = mixRgb(lakeCore, [250, 246, 236], toMonoClimax);
@@ -731,26 +739,20 @@ export function ToriiShrineIntroProvider({ children }) {
       ctx.fillStyle = lakeGrad;
       ctx.fillRect(0, horizonY, width, height - horizonY);
 
-      // Animated shimmering horizontal water caustics below horizon in Acts 1 & 2
+      // Calm plain lake surface (gentle center glow in Acts 1 & 2, zero noisy shimmer bars)
       if (act12Weight > 0.04) {
-        const shimmerRgb = mixRgb([214, 114, 82], [170, 137, 80], toBlue);
-        ctx.save();
-        ctx.globalCompositeOperation = 'screen';
-        const lakeH = Math.max(100, height - horizonY);
-        for (let band = 0; band < 10; band += 1) {
-          const bandRatio = (band + 0.5) / 10;
-          const ry = horizonY + bandRatio * lakeH + Math.sin(sec * 1.9 + band * 1.1) * 4;
-          const rw = width * (0.28 + 0.14 * Math.sin(sec * 1.3 + band * 0.9));
-          const rx = cx + Math.sin(sec * 0.85 + band * 1.7) * width * 0.16 - rw * 0.5;
-          const bandAlpha = (0.048 + 0.04 * Math.sin(sec * 2.4 + band)) * act12Weight;
-          const rGrad = ctx.createLinearGradient(rx, ry, rx + rw, ry);
-          rGrad.addColorStop(0, `rgba(${shimmerRgb.join(',')}, 0)`);
-          rGrad.addColorStop(0.5, `rgba(${shimmerRgb.join(',')}, ${bandAlpha.toFixed(3)})`);
-          rGrad.addColorStop(1, `rgba(${shimmerRgb.join(',')}, 0)`);
-          ctx.fillStyle = rGrad;
-          ctx.fillRect(rx, ry, rw, 3 + bandRatio * 7);
-        }
-        ctx.restore();
+        const calmHalo = ctx.createRadialGradient(
+          cx,
+          horizonY + (height - horizonY) * 0.28,
+          14,
+          cx,
+          horizonY + (height - horizonY) * 0.28,
+          width * 0.45
+        );
+        calmHalo.addColorStop(0, `rgba(250, 246, 236, ${(0.18 * act12Weight).toFixed(3)})`);
+        calmHalo.addColorStop(1, 'rgba(250, 246, 236, 0)');
+        ctx.fillStyle = calmHalo;
+        ctx.fillRect(0, horizonY, width, height - horizonY);
       }
 
       // Subtle glowing center reflection bloom on Blossom lake
@@ -772,11 +774,9 @@ export function ToriiShrineIntroProvider({ children }) {
         ctx.fillRect(0, horizonY, width, height - horizonY);
       }
 
-      // 2. Animated Multi-Layer Weathered Ink Walls, Drifting Woodblock Scrapes & Corridor Shadow
+      // 2. Animated Weathered Sky Texture Above Horizon ONLY (Lower Land/Lake Remains Serene & Plain)
       const skyGrungeAlpha = 1 - smoothstep(0.55, 0.76, p);
-      const lakeGrungeAlpha = 1 - smoothstep(0.46, 0.56, p);
-      if (grungeTex && (skyGrungeAlpha > 0.01 || lakeGrungeAlpha > 0.01)) {
-        // Gentle filmic grain drift + bold visible flowing ink streaks across sky and water
+      if (grungeTex && skyGrungeAlpha > 0.01) {
         const driftX = Math.sin(sec * 1.15) * 38;
         const driftY = Math.cos(sec * 0.85) * 14;
         const breathScale = 1.16 + Math.sin(sec * 1.1) * 0.04;
@@ -785,49 +785,20 @@ export function ToriiShrineIntroProvider({ children }) {
         const gxX = (width - gxW) * 0.5 + driftX;
         const gxY = (height - gxH) * 0.5 + driftY;
 
-        // Crisp opposing horizontal wind/ink-wash flow (unmistakably active motion in background)
         const streakPanSkyX = -((sec * 135) % width);
-        const streakPanLakeX = (sec * 110) % width;
 
-        if (skyGrungeAlpha > 0.01) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(0, 0, width, horizonY + 1);
-          ctx.clip();
-          ctx.globalAlpha = skyGrungeAlpha * (0.76 + 0.1 * Math.sin(sec * 4.5));
-          ctx.drawImage(grungeTex, gxX, gxY, gxW, gxH);
-          if (inkStreakTex) {
-            ctx.globalAlpha = skyGrungeAlpha * 0.92;
-            ctx.drawImage(inkStreakTex, streakPanSkyX, 0, width, horizonY + 8);
-            ctx.drawImage(inkStreakTex, streakPanSkyX + width, 0, width, horizonY + 8);
-          }
-          ctx.restore();
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, width, horizonY + 1);
+        ctx.clip();
+        ctx.globalAlpha = skyGrungeAlpha * (0.76 + 0.1 * Math.sin(sec * 4.5));
+        ctx.drawImage(grungeTex, gxX, gxY, gxW, gxH);
+        if (inkStreakTex) {
+          ctx.globalAlpha = skyGrungeAlpha * 0.92;
+          ctx.drawImage(inkStreakTex, streakPanSkyX, 0, width, horizonY + 8);
+          ctx.drawImage(inkStreakTex, streakPanSkyX + width, 0, width, horizonY + 8);
         }
-        if (lakeGrungeAlpha > 0.01) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(0, horizonY, width, height - horizonY);
-          ctx.clip();
-          ctx.globalAlpha = lakeGrungeAlpha * (0.76 + 0.1 * Math.cos(sec * 4.1));
-          ctx.drawImage(grungeTex, gxX - driftX * 1.35, gxY + Math.sin(sec * 2.5) * 8, gxW, gxH);
-          if (inkStreakTex) {
-            ctx.globalAlpha = lakeGrungeAlpha * 0.88;
-            ctx.drawImage(inkStreakTex, streakPanLakeX - width, horizonY, width, height - horizonY);
-            ctx.drawImage(inkStreakTex, streakPanLakeX, horizonY, width, height - horizonY);
-          }
-          ctx.restore();
-        }
-
-        // Soft vertical sanctuary vignette (never hard dark strip) letting Gopuram tiers breathe
-        const corridorAlpha = Math.max(skyGrungeAlpha, lakeGrungeAlpha);
-        const centerCorridor = ctx.createLinearGradient(cx - width * 0.36, 0, cx + width * 0.36, 0);
-        centerCorridor.addColorStop(0, 'rgba(20, 35, 27, 0)');
-        centerCorridor.addColorStop(0.32, `rgba(20, 24, 21, ${(0.36 * corridorAlpha).toFixed(2)})`);
-        centerCorridor.addColorStop(0.5, `rgba(14, 18, 15, ${(0.48 * corridorAlpha).toFixed(2)})`);
-        centerCorridor.addColorStop(0.68, `rgba(20, 24, 21, ${(0.36 * corridorAlpha).toFixed(2)})`);
-        centerCorridor.addColorStop(1, 'rgba(20, 35, 27, 0)');
-        ctx.fillStyle = centerCorridor;
-        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
       }
 
       // 2.5 Animated Undulating Horizon Ridge Behind Pink Moon & Temple
@@ -866,9 +837,9 @@ export function ToriiShrineIntroProvider({ children }) {
         ctx.restore();
       }
 
-      // 3. Sharp Celestial Moon Disc Behind Torii
-      const moonRadius = Math.max(24, Math.min(width, height) * lerp(0.24, 0.14, cameraZoomOut));
-      const moonCenterY = horizonY - moonRadius * 0.1;
+      // 3. Elevated Blossom Sun / Moon Halo Framing Behind the Temple Pyramid
+      const moonRadius = Math.max(38, Math.min(width, height) * lerp(0.32, 0.16, cameraZoomOut));
+      const moonCenterY = horizonY - moonRadius * 0.28;
       const moonSharpness = smoothstep(0.32, 0.56, p);
       const moonVisible = 1 - smoothstep(0.83, 0.91, p);
       if (moonVisible > 0.01) {

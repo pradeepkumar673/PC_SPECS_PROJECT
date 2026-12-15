@@ -5,6 +5,7 @@ import { ToastProvider } from './components/ui/Toast.jsx';
 import { ErrorBoundary } from './components/ui/ErrorBoundary.jsx';
 import { AnimePageTransitionProvider } from './components/fx/AnimePageTransition.jsx';
 import { ToriiShrineIntroProvider } from './components/fx/ToriiShrineIntro.jsx';
+import { InteractiveSiteBlossoms } from './components/fx/InteractiveSiteBlossoms.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { Loading } from './components/ui/Loading.jsx';
 
@@ -53,6 +54,7 @@ export function App() {
       <ToastProvider>
         <ErrorBoundary>
           <ToriiShrineIntroProvider>
+            <InteractiveSiteBlossoms />
             <AnimePageTransitionProvider>
               <Suspense fallback={<RouteLoadingFallback />}>
                 <Routes>
