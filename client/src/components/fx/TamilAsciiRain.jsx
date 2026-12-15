@@ -70,14 +70,13 @@ export function TamilAsciiRain({
       const r1 = nextRand();
       const r2 = nextRand();
       const r3 = nextRand();
-      const totalRows = Math.max(14, rowCount + 10);
 
       // Foreground falls faster & shines bright; background layer drifts slowly for 3D depth.
       const speedRowsPerSec = depth === 1 ? 5.2 + r1 * 5.8 : 2.3 + r1 * 2.8;
       const trailLength = depth === 1 ? Math.floor(11 + r2 * 13) : Math.floor(9 + r2 * 11);
 
       const initialRow = stagger
-        ? -r3 * totalRows * 0.9 + r2 * totalRows * 0.95
+        ? r3 * (rowCount + trailLength) - trailLength * 0.25
         : -2 - r3 * (trailLength * 0.8 + 8);
 
       return {
@@ -92,10 +91,11 @@ export function TamilAsciiRain({
     }
 
     function setupCanvas() {
-      const rect = canvas.getBoundingClientRect();
+      const targetEl = canvas.parentElement || canvas;
+      const rect = targetEl.getBoundingClientRect();
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      width = Math.max(1, rect.width || canvas.clientWidth || 320);
-      height = Math.max(1, rect.height || canvas.clientHeight || 160);
+      width = Math.max(1, rect.width || targetEl.clientWidth || 320);
+      height = Math.max(1, rect.height || targetEl.clientHeight || 160);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -266,6 +266,18 @@ export function TamilAsciiRain({
     };
     window.addEventListener('resize', onResize);
 
+    const hostEl = canvas.parentElement;
+    let resizeObserver = null;
+    if (hostEl && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        const nextRect = hostEl.getBoundingClientRect();
+        if (Math.abs(nextRect.width - width) > 2 || Math.abs(nextRect.height - height) > 2) {
+          onResize();
+        }
+      });
+      resizeObserver.observe(hostEl);
+    }
+
     if (!reducedMotion) {
       let lastTime = 0;
       let flickerAccumulator = 0;
@@ -305,15 +317,19 @@ export function TamilAsciiRain({
       return () => {
         document.removeEventListener('visibilitychange', onVisibilityChange);
         window.removeEventListener('resize', onResize);
+        resizeObserver?.disconnect();
         if (animationId) window.cancelAnimationFrame(animationId);
       };
     }
 
     return () => {
       window.removeEventListener('resize', onResize);
+      resizeObserver?.disconnect();
       if (animationId) window.cancelAnimationFrame(animationId);
     };
   }, [columnWidth, glyphs, reducedMotion]);
+
+  const hasExplicitPosition = /\b(absolute|fixed|sticky|relative)\b/.test(className);
 
   return (
     <div
@@ -321,9 +337,9 @@ export function TamilAsciiRain({
       data-testid="tamil-ascii-rain"
       data-reduced-motion={String(reducedMotion)}
       data-glyph-count={glyphs.length}
-      className={`pointer-events-none relative overflow-hidden bg-[#030805] select-none ${className}`}
+      className={`pointer-events-none ${hasExplicitPosition ? '' : 'relative h-full w-full'} overflow-hidden bg-[#030805] select-none ${className}`}
     >
-      <canvas ref={canvasRef} className="h-full w-full" />
+      <canvas ref={canvasRef} className="block h-full w-full" />
       {fadeEdges && (
         <>
           <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#030805] via-[#030805]/50 to-transparent" />
