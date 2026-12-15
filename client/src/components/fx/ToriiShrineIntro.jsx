@@ -634,6 +634,15 @@ function drawClickRipples(ctx, stateRef, now) {
   stateRef.current.ripples = nextRipples;
 }
 
+function splitVerticalGraphemes(str, locale) {
+  if (!str) return [];
+  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+    const segmenter = new Intl.Segmenter(locale, { granularity: 'grapheme' });
+    return Array.from(segmenter.segment(str), (seg) => seg.segment);
+  }
+  return Array.from(str);
+}
+
 /**
  * 60/120fps GPU-driven silent replica of e:\Downloads\intro.mp4.
  * Exact story word cadence, weathered crimson/cobalt walls, luminous sakura lake,
@@ -652,6 +661,7 @@ export function ToriiShrineIntroProvider({ children }) {
   const shrineStageRef = useRef(null);
   const gridOverlayRef = useRef(null);
   const leftTextRef = useRef(null);
+  const leftTeluguTextRef = useRef(null);
   const rightTextRef = useRef(null);
   const climaxTextRef = useRef(null);
   const progressBarRef = useRef(null);
@@ -1245,13 +1255,42 @@ export function ToriiShrineIntroProvider({ children }) {
         gridOverlayRef.current.style.opacity = String(gOp);
       }
 
-      // Left line (平和な森で魔法の笛を見つけた少女): continuous smooth upward flow from bottom (00:01 -> 00:07)
+      // Left straight Tamil line: smooth flow bottom -> top (unbounded actual pixel height)
+      const leftH = leftTextRef.current?.offsetHeight || height * 2.1;
+      const leftHeightVh = Math.max(22, (leftH / Math.max(1, height)) * 100);
+      const leftDuration = 0.64;
+      const lt = clamp01((p - 0.01) / leftDuration);
+      const leftStartY = 96;
+      const leftEndY = -leftHeightVh - 6;
       if (leftTextRef.current) {
-        const lt = clamp01((p - 0.02) / 0.48);
-        const yVh = lerp(98, -98, lt);
-        const op = lt >= 1 ? 0 : Math.max(0.28, Math.sin(clamp01(lt + 0.05) * Math.PI));
+        const yVh = lerp(leftStartY, leftEndY, lt);
+        const op = lt >= 1 ? 0 : Math.max(0.45, Math.sin(clamp01(lt + 0.06) * Math.PI)) * fadeOut;
         leftTextRef.current.style.transform = `translate3d(0, ${yVh.toFixed(2)}vh, 0)`;
         leftTextRef.current.style.opacity = String(op);
+      }
+
+      // Beside Tamil on the left: straight Telugu line flowing top -> down
+      // starts immediately when Tamil's true bottom edge reaches 50vh (screen middle)
+      const triggerLt = clamp01((leftStartY + leftHeightVh - 50) / (leftStartY - leftEndY));
+      const triggerP = 0.01 + leftDuration * triggerLt;
+      if (leftTeluguTextRef.current) {
+        const telH = leftTeluguTextRef.current.offsetHeight || height * 1.75;
+        const telHeightVh = Math.max(20, (telH / Math.max(1, height)) * 100);
+        if (p < triggerP) {
+          leftTeluguTextRef.current.style.transform = `translate3d(0, ${(-telHeightVh - 2).toFixed(2)}vh, 0)`;
+          leftTeluguTextRef.current.style.opacity = '0';
+        } else {
+          const telT = clamp01((p - triggerP) / Math.max(0.2, 0.92 - triggerP));
+          const telYVh = lerp(-telHeightVh, 102, telT);
+          const telOp =
+            telT >= 1
+              ? 0
+              : Math.min(1, smoothstep(0, 0.03, telT)) *
+                (1 - smoothstep(0.86, 0.97, telT)) *
+                fadeOut;
+          leftTeluguTextRef.current.style.transform = `translate3d(0, ${telYVh.toFixed(2)}vh, 0)`;
+          leftTeluguTextRef.current.style.opacity = String(telOp);
+        }
       }
 
       // Right line (そこで彼女に秘められた才能が発揮され): seamless upward scroll (00:07 -> 00:11)
@@ -1330,6 +1369,14 @@ export function ToriiShrineIntroProvider({ children }) {
   );
 
   const { text } = SHRINE_INTRO_CONFIG;
+  const tamilGraphemes = useMemo(
+    () => splitVerticalGraphemes(text.leftScroll, 'ta'),
+    [text.leftScroll]
+  );
+  const teluguGraphemes = useMemo(
+    () => splitVerticalGraphemes(text.leftTeluguScroll, 'te'),
+    [text.leftTeluguScroll]
+  );
 
   return (
     <ToriiIntroContext.Provider value={contextValue}>
@@ -1376,23 +1423,67 @@ export function ToriiShrineIntroProvider({ children }) {
             </div>
           </div>
 
-          {/* Left Column Rising Smoothly Bottom -> Top with Tight Authentic Vertical Rhythm */}
-          <div
-            ref={leftTextRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute left-[12%] top-0 z-[5] will-change-transform sm:left-[18%]"
-            style={{
-              writingMode: 'vertical-rl',
-              textOrientation: 'upright',
-              transform: reducedMotion ? 'translate3d(0, 12vh, 0)' : 'translate3d(0, 98vh, 0)',
-              opacity: reducedMotion ? 0.92 : 0.3,
-              WebkitTextStroke: '0.6px rgba(0, 0, 0, 0.85)',
-              textShadow: '0 2px 10px rgba(0, 0, 0, 0.95)',
-            }}
-          >
-            <span className="text-xl font-semibold tracking-[0.06em] text-[#FAF6EC] sm:text-2xl md:text-3xl">
-              {text.leftScroll}
-            </span>
+          {/* Left Side Pair: Single straight vertical Tamil line (bottom -> top) & Telugu beside it (top -> down) */}
+          <div className="pointer-events-none absolute left-[9%] top-0 z-[5] flex items-start gap-6 sm:left-[14%] sm:gap-9">
+            {/* Straight Column 1: Tamil white greeting rising smoothly bottom -> top */}
+            <div
+              ref={leftTextRef}
+              data-testid="intro-tamil-scroll"
+              aria-label={text.leftScroll}
+              className="flex flex-col items-center will-change-transform"
+              style={{
+                fontFamily: '"Noto Sans Tamil", "Latha", sans-serif',
+                transform: reducedMotion ? 'translate3d(0, 8vh, 0)' : 'translate3d(0, 96vh, 0)',
+                opacity: reducedMotion ? 1 : 0.45,
+                color: '#FFFFFF',
+                textShadow: '0 1px 4px rgba(0, 0, 0, 0.88), 0 2px 12px rgba(20, 35, 27, 0.78)',
+              }}
+            >
+              <span className="sr-only">{text.leftScroll}</span>
+              {tamilGraphemes.map((glyph, idx) =>
+                glyph.trim() === '' ? (
+                  <span key={`ta-sp-${idx}`} aria-hidden="true" className="h-1.5 sm:h-2" />
+                ) : (
+                  <span
+                    key={`ta-${idx}`}
+                    aria-hidden="true"
+                    className="text-xs leading-[1.03] font-bold text-white sm:text-sm md:text-[15px]"
+                  >
+                    {glyph}
+                  </span>
+                )
+              )}
+            </div>
+
+            {/* Straight Column 2 (right beside Tamil): Telugu white greeting falling top -> down */}
+            <div
+              ref={leftTeluguTextRef}
+              data-testid="intro-telugu-scroll"
+              aria-label={text.leftTeluguScroll}
+              className="flex flex-col items-center will-change-transform"
+              style={{
+                fontFamily: '"Noto Sans Telugu", "Gautami", sans-serif',
+                transform: reducedMotion ? 'translate3d(0, 8vh, 0)' : 'translate3d(0, -180vh, 0)',
+                opacity: reducedMotion ? 1 : 0,
+                color: '#FFFFFF',
+                textShadow: '0 1px 4px rgba(0, 0, 0, 0.88), 0 2px 12px rgba(20, 35, 27, 0.78)',
+              }}
+            >
+              <span className="sr-only">{text.leftTeluguScroll}</span>
+              {teluguGraphemes.map((glyph, idx) =>
+                glyph.trim() === '' ? (
+                  <span key={`te-sp-${idx}`} aria-hidden="true" className="h-1.5 sm:h-2" />
+                ) : (
+                  <span
+                    key={`te-${idx}`}
+                    aria-hidden="true"
+                    className="text-xs leading-[1.03] font-bold text-white sm:text-sm md:text-[15px]"
+                  >
+                    {glyph}
+                  </span>
+                )
+              )}
+            </div>
           </div>
 
           {/* Right Column Rising Smoothly Bottom -> Top with Tight Authentic Vertical Rhythm */}

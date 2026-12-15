@@ -12,7 +12,8 @@ test.describe('Torii Shrine Loading Intro & Interactive Optical Reveal', () => {
 
     const intro = page.getByTestId('torii-shrine-intro');
     await expect(intro).toBeVisible();
-    await expect(page.getByText(/平和な森で魔法の笛を見つけた少女/)).toBeAttached();
+    await expect(page.getByText(/இன்று என்னுடன் இணைந்ததற்கு நன்றி/)).toBeAttached();
+    await expect(page.getByText(/ఈరోజు నాతో చేరినందుకు ధన్యవాదాలు/)).toBeAttached();
 
     const overflowDuringIntro = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
