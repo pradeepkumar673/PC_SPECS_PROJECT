@@ -722,7 +722,7 @@ function VerticalTrainColumn({
           <span
             key={`${testId}-${idx}`}
             aria-hidden="true"
-            className="text-xs leading-[1.04] font-bold text-white sm:text-sm md:text-base lg:text-[17px]"
+            className="py-[1px] text-xs leading-[1.22] font-bold text-white sm:text-sm md:text-base lg:text-[17px]"
           >
             {glyph}
           </span>
@@ -1438,31 +1438,49 @@ export function ToriiShrineIntroProvider({ children }) {
 
           const { finaleEnglish, finaleJapanese, finaleTamil } = SHRINE_INTRO_CONFIG.text;
           let displayText = finaleEnglish;
+          let displayTracking = '0.28em';
+          let displayFont = '"Syne", "Space Grotesk", sans-serif';
           let glitchStrength = 0;
 
           if (ft < 0.27) {
             displayText = finaleEnglish;
+            displayTracking = '0.28em';
+            displayFont = '"Syne", "Space Grotesk", sans-serif';
           } else if (ft < 0.36) {
             // Glitch 1: WELCOME -> ようこそ
             const step = Math.floor(((ft - 0.27) / 0.09) * 5) % GLITCH_1_SAMPLES.length;
             displayText = GLITCH_1_SAMPLES[step];
+            displayTracking = '0.2em';
+            displayFont = '"Noto Serif JP", serif';
             glitchStrength = 1;
           } else if (ft < 0.62) {
             displayText = finaleJapanese;
+            displayTracking = '0.2em';
+            displayFont = '"Noto Serif JP", serif';
           } else if (ft < 0.71) {
             // Glitch 2: ようこそ -> வணக்கம்
             const step = Math.floor(((ft - 0.62) / 0.09) * 5) % GLITCH_2_SAMPLES.length;
             displayText = GLITCH_2_SAMPLES[step];
+            displayTracking = '0.08em';
+            displayFont = '"Noto Sans Tamil", sans-serif';
             glitchStrength = 1;
           } else {
             displayText = finaleTamil;
+            displayTracking = '0.04em';
+            displayFont = '"Noto Sans Tamil", "Latha", sans-serif';
           }
 
           if (finaleWordRef.current.textContent !== displayText) {
             finaleWordRef.current.textContent = displayText;
           }
+          finaleWordRef.current.style.letterSpacing = displayTracking;
+          finaleWordRef.current.style.fontFamily = displayFont;
 
           if (finaleGlitchARef.current && finaleGlitchBRef.current) {
+            finaleGlitchARef.current.style.letterSpacing = displayTracking;
+            finaleGlitchBRef.current.style.letterSpacing = displayTracking;
+            finaleGlitchARef.current.style.fontFamily = displayFont;
+            finaleGlitchBRef.current.style.fontFamily = displayFont;
             if (glitchStrength > 0) {
               const jitterPhase = Math.floor(now / 36);
               const jxA = ((jitterPhase * 7) % 11) - 5;
@@ -1708,7 +1726,7 @@ export function ToriiShrineIntroProvider({ children }) {
           <div
             ref={finaleWrapRef}
             data-testid="intro-finale-screen"
-            className="pointer-events-none fixed inset-0 z-[12] flex flex-col items-center justify-center px-6 text-center will-change-transform"
+            className="pointer-events-none fixed inset-0 z-[12] flex flex-col items-center justify-center bg-white px-6 text-center will-change-transform"
             style={{
               opacity: reducedMotion ? 1 : 0,
               transform: 'translate3d(0, 0, 0) scale(0.96)',
@@ -1719,23 +1737,24 @@ export function ToriiShrineIntroProvider({ children }) {
               alt="Commander crest emblem"
               className="h-28 w-auto mix-blend-multiply select-none sm:h-36 md:h-44"
             />
-            <div className="relative mt-5 inline-flex items-center justify-center">
+            <div className="relative mt-6 inline-flex items-center justify-center">
               <span
                 ref={finaleGlitchARef}
                 aria-hidden="true"
-                className="font-display pointer-events-none absolute text-2xl font-black tracking-[0.28em] text-[#A94C36] select-none sm:text-4xl"
-                style={{ opacity: 0, clipPath: 'inset(12% 0 42% 0)' }}
+                className="font-display pointer-events-none absolute text-2xl font-black text-[#A94C36] select-none sm:text-4xl"
+                style={{ opacity: 0, clipPath: 'inset(12% 0 42% 0)', letterSpacing: '0.28em' }}
               />
               <span
                 ref={finaleGlitchBRef}
                 aria-hidden="true"
-                className="font-display pointer-events-none absolute text-2xl font-black tracking-[0.28em] text-[#294C36] select-none sm:text-4xl"
-                style={{ opacity: 0, clipPath: 'inset(48% 0 10% 0)' }}
+                className="font-display pointer-events-none absolute text-2xl font-black text-[#294C36] select-none sm:text-4xl"
+                style={{ opacity: 0, clipPath: 'inset(48% 0 10% 0)', letterSpacing: '0.28em' }}
               />
               <span
                 ref={finaleWordRef}
                 data-testid="intro-finale-word"
-                className="font-display relative text-2xl font-black tracking-[0.28em] text-[#14231B] sm:text-4xl"
+                className="font-display relative text-2xl font-black text-[#14231B] sm:text-4xl"
+                style={{ letterSpacing: reducedMotion ? '0.04em' : '0.28em' }}
               >
                 {reducedMotion ? text.finaleTamil : text.finaleEnglish}
               </span>
