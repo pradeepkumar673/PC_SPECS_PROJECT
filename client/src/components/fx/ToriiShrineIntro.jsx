@@ -264,6 +264,238 @@ function drawRainAndMotesParticles(count = 175) {
   }));
 }
 
+function buildStarfieldAndShootingStars() {
+  let seed = 8831;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  const twinkleStars = Array.from({ length: 42 }, (_, i) => ({
+    x: rand(),
+    y: 0.04 + rand() * 0.78,
+    radius: 0.8 + rand() * 1.5,
+    phase: rand() * Math.PI * 2,
+    freq: 1.5 + rand() * 2.4,
+    isCross: i % 5 === 0,
+  }));
+
+  const shootingStars = Array.from({ length: 7 }, (_, idx) => {
+    const goesLeft = idx % 2 === 0;
+    return {
+      startX: goesLeft ? 0.24 + rand() * 0.72 : 0.04 + rand() * 0.64,
+      startY: 0.05 + rand() * 0.36,
+      dx: (goesLeft ? -1 : 1) * (0.14 + rand() * 0.14),
+      dy: 0.22 + rand() * 0.2,
+      period: 2.3 + rand() * 1.6,
+      offset: idx * 0.48,
+      duration: 0.75 + rand() * 0.35,
+      tint: idx % 2 === 0 ? [244, 200, 210] : [229, 200, 138],
+    };
+  });
+
+  return { twinkleStars, shootingStars };
+}
+
+function buildLightningBolts() {
+  let seed = 6421;
+  const rand = () => {
+    seed = (seed * 48271) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // Pre-build 4 dramatic forked lightning bolt polylines on left & right storm flanks
+  return [0.14, 0.84, 0.24, 0.75].map((baseX, idx) => {
+    const segments = 11;
+    const pts = [{ x: baseX, y: 0 }];
+    let curX = baseX;
+    for (let s = 1; s <= segments; s += 1) {
+      curX += (rand() - 0.5) * 0.055;
+      pts.push({ x: curX, y: s / segments });
+    }
+
+    // Two jagged side branches splitting off mid-trunk
+    const forks = [3, 6].map((branchStep, fIdx) => {
+      const origin = pts[branchStep];
+      const dir = fIdx === 0 ? -1 : 1;
+      const forkPts = [{ x: origin.x, y: origin.y }];
+      let fx = origin.x;
+      let fy = origin.y;
+      for (let k = 0; k < 4; k += 1) {
+        fx += dir * (0.014 + rand() * 0.028);
+        fy += 0.055 + rand() * 0.05;
+        forkPts.push({ x: fx, y: Math.min(0.96, fy) });
+      }
+      return forkPts;
+    });
+
+    return {
+      pts,
+      forks,
+      period: 1.35 + idx * 0.28,
+      offset: idx * 0.35,
+    };
+  });
+}
+
+function drawSkyStarsAndFallingStars(ctx, width, horizonY, sec, starsData, visibility) {
+  if (visibility <= 0.02) return;
+  const { twinkleStars, shootingStars } = starsData;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, width, horizonY + 1);
+  ctx.clip();
+
+  // Twinkling high-altitude night stars
+  for (let i = 0; i < twinkleStars.length; i += 1) {
+    const st = twinkleStars[i];
+    const tw = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(sec * st.freq + st.phase));
+    const sx = st.x * width;
+    const sy = st.y * horizonY;
+    ctx.fillStyle = `rgba(250, 246, 236, ${(tw * visibility * 0.78).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, st.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (st.isCross && tw > 0.72) {
+      const arm = st.radius * 3.2;
+      ctx.strokeStyle = `rgba(244, 200, 210, ${(tw * visibility * 0.45).toFixed(3)})`;
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(sx - arm, sy);
+      ctx.lineTo(sx + arm, sy);
+      ctx.moveTo(sx, sy - arm);
+      ctx.lineTo(sx, sy + arm);
+      ctx.stroke();
+    }
+  }
+
+  // Poetic falling / shooting stars arcing gracefully across upper sky
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < shootingStars.length; i += 1) {
+    const meteor = shootingStars[i];
+    const localTime = (sec + meteor.offset) % meteor.period;
+    if (localTime > meteor.duration) continue;
+
+    const u = localTime / meteor.duration;
+    const headFrac = smoothstep(0, 1, u);
+    const tailFrac = Math.max(0, headFrac - 0.34);
+
+    const hx = (meteor.startX + meteor.dx * headFrac) * width;
+    const hy = (meteor.startY + meteor.dy * headFrac) * horizonY;
+    const tx = (meteor.startX + meteor.dx * tailFrac) * width;
+    const ty = (meteor.startY + meteor.dy * tailFrac) * horizonY;
+
+    const fadeAlpha = Math.sin(u * Math.PI) * visibility;
+    const grad = ctx.createLinearGradient(tx, ty, hx, hy);
+    grad.addColorStop(0, `rgba(${meteor.tint.join(',')}, 0)`);
+    grad.addColorStop(0.55, `rgba(${meteor.tint.join(',')}, ${(fadeAlpha * 0.72).toFixed(3)})`);
+    grad.addColorStop(1, `rgba(250, 246, 236, ${(fadeAlpha * 0.96).toFixed(3)})`);
+
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(tx, ty);
+    ctx.lineTo(hx, hy);
+    ctx.stroke();
+
+    // Luminous star head glint
+    const headGlow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 11);
+    headGlow.addColorStop(0, `rgba(250, 246, 236, ${fadeAlpha.toFixed(3)})`);
+    headGlow.addColorStop(0.4, `rgba(${meteor.tint.join(',')}, ${(fadeAlpha * 0.55).toFixed(3)})`);
+    headGlow.addColorStop(1, `rgba(${meteor.tint.join(',')}, 0)`);
+    ctx.fillStyle = headGlow;
+    ctx.beginPath();
+    ctx.arc(hx, hy, 11, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawSkyLightningStrikes(
+  ctx,
+  width,
+  horizonY,
+  sec,
+  lightningBolts,
+  stormStrength,
+  isClimax
+) {
+  if (stormStrength <= 0.02) return;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, width, horizonY + 1);
+  ctx.clip();
+
+  let maxFlash = 0;
+  for (let i = 0; i < lightningBolts.length; i += 1) {
+    const bolt = lightningBolts[i];
+    const phase = (sec + bolt.offset) % bolt.period;
+    if (phase > 0.48) continue;
+
+    // Sharp realistic double-pulse lightning flicker
+    const pulseA = Math.exp(-Math.pow((phase - 0.06) / 0.055, 2));
+    const pulseB = Math.exp(-Math.pow((phase - 0.22) / 0.065, 2)) * 0.85;
+    const flash = Math.min(1, (pulseA + pulseB) * stormStrength);
+    if (flash <= 0.04) continue;
+    maxFlash = Math.max(maxFlash, flash);
+
+    const glowColor = isClimax
+      ? `rgba(218, 128, 92, ${(flash * 0.85).toFixed(3)})`
+      : `rgba(233, 166, 183, ${(flash * 0.9).toFixed(3)})`;
+    const coreColor = `rgba(250, 246, 236, ${Math.min(1, flash * 1.05).toFixed(3)})`;
+
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // Outer plasma glow pass
+    ctx.strokeStyle = glowColor;
+    ctx.lineWidth = 6.5;
+    ctx.shadowColor = isClimax ? '#AA8950' : '#E9A6B7';
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    for (let j = 0; j < bolt.pts.length; j += 1) {
+      const px = bolt.pts[j].x * width;
+      const py = bolt.pts[j].y * (horizonY * 0.96);
+      if (j === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Inner bright electric core + jagged forks
+    ctx.shadowBlur = 6;
+    ctx.strokeStyle = coreColor;
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+
+    ctx.lineWidth = 1.15;
+    for (let f = 0; f < bolt.forks.length; f += 1) {
+      const fork = bolt.forks[f];
+      ctx.beginPath();
+      for (let k = 0; k < fork.length; k += 1) {
+        const fx = fork[k].x * width;
+        const fy = fork[k].y * (horizonY * 0.96);
+        if (k === 0) ctx.moveTo(fx, fy);
+        else ctx.lineTo(fx, fy);
+      }
+      ctx.stroke();
+    }
+  }
+
+  // Subtle ambient sheet-lightning flash illuminating storm clouds
+  if (maxFlash > 0.12) {
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = `rgba(250, 246, 236, ${(maxFlash * 0.12).toFixed(3)})`;
+    ctx.fillRect(0, 0, width, horizonY);
+  }
+
+  ctx.restore();
+}
+
 function drawMistyWaterClouds(ctx, width, horizonY, height, alpha) {
   if (alpha <= 0.01) return;
   ctx.save();
@@ -548,6 +780,8 @@ export function ToriiShrineIntroProvider({ children }) {
     const inkStreakTex = buildInkStreakTexture();
     const emberMotes = buildAtmosphericMotes(72);
     const smokePuffs = buildDriftSmokePuffs(14);
+    const starsData = buildStarfieldAndShootingStars();
+    const lightningBolts = buildLightningBolts();
     const rainDrops = drawRainAndMotesParticles(175);
 
     stateRef.current.startTime = performance.now();
@@ -890,6 +1124,23 @@ export function ToriiShrineIntroProvider({ children }) {
         }
         ctx.restore();
       }
+
+      // 3.5 Sky Falling Stars / Shooting Stars (Acts 1–3) & Storm Lightning Strikes (late Act 2 -> Act 4)
+      const starVisibility = (1 - smoothstep(0.79, 0.88, p)) * 0.95;
+      drawSkyStarsAndFallingStars(ctx, width, horizonY, sec, starsData, starVisibility);
+
+      const lightningStrength =
+        Math.max(smoothstep(0.28, 0.46, p), smoothstep(0.55, 0.78, p)) *
+        (1 - smoothstep(0.92, 0.98, p));
+      drawSkyLightningStrikes(
+        ctx,
+        width,
+        horizonY,
+        sec,
+        lightningBolts,
+        lightningStrength,
+        toMonoClimax > 0.45
+      );
 
       // 4. Misty Silver Swirl Water Clouds (Act 4 — matches 00:12)
       drawMistyWaterClouds(ctx, width, horizonY, height, toMonoClimax);
