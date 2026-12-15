@@ -346,6 +346,7 @@ export const ConfidentialFolder = forwardRef(
             setMouse({ x: 0, y: 0 });
           }}
           role="button"
+          data-sakuga-skip="true"
           tabIndex={0}
           aria-expanded={phase === 'revealed'}
           aria-label={`${title} folder. ${phase === 'revealed' ? 'Close' : 'Open'} the letter.`}

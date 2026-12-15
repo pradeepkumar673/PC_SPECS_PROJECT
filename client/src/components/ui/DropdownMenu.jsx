@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, Flower2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DropdownBlossomShower } from '../fx/DropdownBlossomShower.jsx';
-import { fireSakugaDropdownBurst } from './sakugaFXBridge.js';
 
 /**
  * Playful manga-botanical dropdown menu supporting keyboard ArrowDown/ArrowUp/Home/End/Escape
@@ -27,7 +26,6 @@ export function DropdownMenu({
 
   useEffect(() => {
     if (!open) return undefined;
-    fireSakugaDropdownBurst(menuRef.current);
     const handleOutside = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
         setOpen(false);

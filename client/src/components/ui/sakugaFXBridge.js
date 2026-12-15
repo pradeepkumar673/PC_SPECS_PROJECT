@@ -279,37 +279,11 @@ export function fireSakugaTooltipPop(bubbleEl) {
 }
 
 /**
- * Triggers cheerful sakura sparkles and puff particles when any dropdown drops open.
+ * Legacy helper retained as a harmless no-op because dropdowns now use pure sakura petal
+ * showers without Sakuga blast/burst FX.
  */
-export function fireSakugaDropdownBurst(menuEl) {
-  if (
-    typeof window === 'undefined' ||
-    !menuEl ||
-    typeof menuEl.getBoundingClientRect !== 'function'
-  ) {
-    return;
-  }
-  syncSakugaTheme();
-  const fx = window.SakugaFX;
-  if (!fx || fx.calm) return;
-
-  try {
-    const r = menuEl.getBoundingClientRect();
-    if (r.width === 0 && r.height === 0) return;
-    const sx = window.scrollX || 0;
-    const sy = window.scrollY || 0;
-    fx.kira?.(r.left + sx + 12, r.top + sy + 8, { r: 10, life: 0.55 });
-    fx.kira?.(r.right + sx - 12, r.bottom + sy - 10, { r: 10, life: 0.62 });
-    fx.puff?.(r.left + sx + r.width / 2, r.bottom + sy + 4, {
-      size: 6,
-      n: 4,
-      vx: 0,
-      vy: 16,
-      life: 0.55,
-    });
-  } catch {
-    // Non-blocking canvas FX fallback
-  }
+export function fireSakugaDropdownBurst() {
+  // Intentionally disabled: dropdowns unfurl smoothly with falling sakura petals only.
 }
 
 function classifyInteractiveElement(el) {
@@ -360,33 +334,51 @@ function classifyInteractiveElement(el) {
   return null;
 }
 
+function shouldSkipSakugaBlast(target) {
+  if (!target || typeof target.closest !== 'function') return true;
+  if (target.hasAttribute('data-sakuga-handled') || target.hasAttribute('data-sakuga-skip')) {
+    return true;
+  }
+  if (target.closest('[data-sakuga-skip="true"]')) return true;
+  if (target.closest('[data-slot="confidential-folder"]')) return true;
+  if (target.tagName === 'SELECT') return true;
+  if (
+    target.closest(
+      '[aria-haspopup="listbox"], [aria-haspopup="menu"], [role="listbox"], [role="menu"], [role="option"], [role="menuitem"], select'
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function isInsideNativeSakugaHost(event) {
   const path = typeof event.composedPath === 'function' ? event.composedPath() : [event.target];
   return path.some((node) => node?.tagName && String(node.tagName).startsWith('SAKUGA-'));
 }
 
 /**
- * Installs delegated Sakuga VFX listeners across every clickable/interactive control in the app.
- * Controls inside native <sakuga-*> custom elements are skipped so their built-in shadow VFX never double-fire.
+ * Installs delegated Sakuga VFX listeners across buttons, links, tabs, and form controls,
+ * while excluding cards/folders and dropdowns cleanly.
  */
 export function attachGlobalSakugaDelegation() {
   if (typeof document === 'undefined' || delegationAttached) return () => {};
   syncSakugaTheme();
 
   const SELECTOR =
-    'button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"]), [role="tab"], [role="option"], [role="menuitem"], [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], select:not(:disabled)';
+    'button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"]), [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="slider"]';
 
   const onPointerDown = (event) => {
     if (isInsideNativeSakugaHost(event)) return;
     const target = event.target?.closest?.(SELECTOR);
-    if (!target || target.hasAttribute('data-sakuga-handled')) return;
+    if (shouldSkipSakugaBlast(target)) return;
     fireSakugaEffect(target, 'press');
   };
 
   const onClick = (event) => {
     if (isInsideNativeSakugaHost(event)) return;
     const target = event.target?.closest?.(SELECTOR);
-    if (!target || target.hasAttribute('data-sakuga-handled')) return;
+    if (shouldSkipSakugaBlast(target)) return;
     const kind = classifyInteractiveElement(target);
     if (kind) fireSakugaEffect(target, kind);
   };
@@ -395,7 +387,7 @@ export function attachGlobalSakugaDelegation() {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     if (isInsideNativeSakugaHost(event)) return;
     const target = event.target?.closest?.(SELECTOR);
-    if (!target || target.hasAttribute('data-sakuga-handled')) return;
+    if (shouldSkipSakugaBlast(target)) return;
     if (event.key === ' ' && target.tagName === 'A') return;
     const kind = classifyInteractiveElement(target);
     if (kind) fireSakugaEffect(target, kind);
@@ -403,8 +395,8 @@ export function attachGlobalSakugaDelegation() {
 
   const onChange = (event) => {
     if (isInsideNativeSakugaHost(event)) return;
-    const target = event.target?.closest?.('input[type="checkbox"], input[type="radio"], select');
-    if (!target) return;
+    const target = event.target?.closest?.('input[type="checkbox"], input[type="radio"]');
+    if (!target || shouldSkipSakugaBlast(target)) return;
     fireSakugaEffect(target, 'toggle');
   };
 

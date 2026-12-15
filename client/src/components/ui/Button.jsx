@@ -59,6 +59,7 @@ export function Button({
   type = 'button',
   loading = false,
   disabled = false,
+  disableFx = false,
   leftIcon: LeftIcon = null,
   rightIcon: RightIcon = null,
   className = '',
@@ -81,13 +82,13 @@ export function Button({
       data-sakuga-variant={variant}
       data-sakuga-handled="true"
       onPointerDown={(e) => {
-        if (!isDisabled) {
+        if (!isDisabled && !disableFx) {
           fireSakugaEffect(btnRef.current, 'press');
         }
         onPointerDown?.(e);
       }}
       onClick={(e) => {
-        if (!isDisabled) {
+        if (!isDisabled && !disableFx) {
           fireSakugaEffect(btnRef.current, variant);
         }
         onClick?.(e);

@@ -323,6 +323,7 @@ export function GameCard({
         <Button
           variant="primary"
           size="sm"
+          disableFx
           aria-expanded={folderOpen}
           rightIcon={folderOpen ? ChevronUp : ChevronDown}
           onClick={() => setFolderOpen((prev) => !prev)}

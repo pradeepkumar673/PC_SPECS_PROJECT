@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronDown, Flower2, X } from 'lucide-react';
 import { DropdownBlossomShower } from '../fx/DropdownBlossomShower.jsx';
-import { fireSakugaDropdownBurst } from './sakugaFXBridge.js';
 
 /**
  * Manga-botanical Select with elastic blossom-dropping dropdown menu for users
@@ -32,7 +31,6 @@ export function Select({
 
   useEffect(() => {
     if (!open) return undefined;
-    fireSakugaDropdownBurst(menuRef.current);
     const onOutsideClick = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
         setOpen(false);
@@ -205,7 +203,6 @@ export function MultiSelect({
 
   useEffect(() => {
     if (!open) return undefined;
-    fireSakugaDropdownBurst(menuRef.current);
     const onOutsideClick = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
         setOpen(false);
