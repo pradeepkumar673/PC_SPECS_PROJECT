@@ -5,38 +5,60 @@ import { ToastProvider } from './components/ui/Toast.jsx';
 import { ErrorBoundary } from './components/ui/ErrorBoundary.jsx';
 import { AnimePageTransitionProvider } from './components/fx/AnimePageTransition.jsx';
 import { ToriiShrineIntroProvider } from './components/fx/ToriiShrineIntro.jsx';
+import { useToriiIntro } from './components/fx/toriiIntroContext.js';
 import { InteractiveSiteBlossoms } from './components/fx/InteractiveSiteBlossoms.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { Loading } from './components/ui/Loading.jsx';
 
-const GameLibraryPage = lazy(() =>
-  import('./pages/GameLibraryPage.jsx').then((m) => ({ default: m.GameLibraryPage }))
-);
-const GameDetailPage = lazy(() =>
-  import('./pages/GameDetailPage.jsx').then((m) => ({ default: m.GameDetailPage }))
-);
-const HardwarePage = lazy(() =>
-  import('./pages/HardwarePage.jsx').then((m) => ({ default: m.HardwarePage }))
-);
-const LaptopOverviewPage = lazy(() =>
-  import('./pages/LaptopOverviewPage.jsx').then((m) => ({ default: m.LaptopOverviewPage }))
-);
-const CommunityBenchmarksPage = lazy(() =>
-  import('./pages/CommunityBenchmarksPage.jsx').then((m) => ({
-    default: m.CommunityBenchmarksPage,
-  }))
-);
-const CompatibilityResultPage = lazy(() =>
-  import('./pages/CompatibilityResultPage.jsx').then((m) => ({
-    default: m.CompatibilityResultPage,
-  }))
-);
-const AccountPage = lazy(() =>
-  import('./pages/AccountPage.jsx').then((m) => ({ default: m.AccountPage }))
-);
-const DesignSystemPage = lazy(() =>
-  import('./pages/DesignSystemPage.jsx').then((m) => ({ default: m.DesignSystemPage }))
-);
+const ROUTE_IMPORTERS = {
+  GameLibraryPage: () =>
+    import('./pages/GameLibraryPage.jsx').then((m) => ({ default: m.GameLibraryPage })),
+  GameDetailPage: () =>
+    import('./pages/GameDetailPage.jsx').then((m) => ({ default: m.GameDetailPage })),
+  HardwarePage: () => import('./pages/HardwarePage.jsx').then((m) => ({ default: m.HardwarePage })),
+  LaptopOverviewPage: () =>
+    import('./pages/LaptopOverviewPage.jsx').then((m) => ({ default: m.LaptopOverviewPage })),
+  CommunityBenchmarksPage: () =>
+    import('./pages/CommunityBenchmarksPage.jsx').then((m) => ({
+      default: m.CommunityBenchmarksPage,
+    })),
+  CompatibilityResultPage: () =>
+    import('./pages/CompatibilityResultPage.jsx').then((m) => ({
+      default: m.CompatibilityResultPage,
+    })),
+  AccountPage: () => import('./pages/AccountPage.jsx').then((m) => ({ default: m.AccountPage })),
+  DesignSystemPage: () =>
+    import('./pages/DesignSystemPage.jsx').then((m) => ({ default: m.DesignSystemPage })),
+};
+
+const GameLibraryPage = lazy(ROUTE_IMPORTERS.GameLibraryPage);
+const GameDetailPage = lazy(ROUTE_IMPORTERS.GameDetailPage);
+const HardwarePage = lazy(ROUTE_IMPORTERS.HardwarePage);
+const LaptopOverviewPage = lazy(ROUTE_IMPORTERS.LaptopOverviewPage);
+const CommunityBenchmarksPage = lazy(ROUTE_IMPORTERS.CommunityBenchmarksPage);
+const CompatibilityResultPage = lazy(ROUTE_IMPORTERS.CompatibilityResultPage);
+const AccountPage = lazy(ROUTE_IMPORTERS.AccountPage);
+const DesignSystemPage = lazy(ROUTE_IMPORTERS.DesignSystemPage);
+
+function AppBackgroundPreloader() {
+  const { registerHostLifecycle, markComponentsReady } = useToriiIntro();
+
+  useEffect(() => {
+    const unregister = registerHostLifecycle();
+    let active = true;
+
+    Promise.allSettled(Object.values(ROUTE_IMPORTERS).map((loadRoute) => loadRoute())).then(() => {
+      if (active) markComponentsReady();
+    });
+
+    return () => {
+      active = false;
+      unregister();
+    };
+  }, [registerHostLifecycle, markComponentsReady]);
+
+  return null;
+}
 
 function RouteLoadingFallback() {
   return (
@@ -54,6 +76,7 @@ export function App() {
       <ToastProvider>
         <ErrorBoundary>
           <ToriiShrineIntroProvider>
+            <AppBackgroundPreloader />
             <InteractiveSiteBlossoms />
             <AnimePageTransitionProvider>
               <Suspense fallback={<RouteLoadingFallback />}>

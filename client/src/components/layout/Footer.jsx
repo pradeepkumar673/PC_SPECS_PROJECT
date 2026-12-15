@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { GitBranch, Mail, ShieldCheck, Sparkles } from 'lucide-react';
+import { Flame, GitBranch, Mail, ShieldCheck } from 'lucide-react';
 import heroForestSanctuaryUrl from '../../assets/botanical/hero-forest-sanctuary.svg';
 import { BotanicalFooterBranches } from '../botanical/BotanicalFooterBranches.jsx';
 import { InteractiveFooterGrass } from '../botanical/InteractiveFooterGrass.jsx';
-import { FallingPetals } from '../fx/FallingPetals.jsx';
+import { FullPageDetonationBlast } from '../fx/FullPageDetonationBlast.jsx';
 import { fireSakugaEffect } from '../ui/sakugaFXBridge.js';
 import { useToast } from '../ui/toastContext.js';
 import { SlideToDetonate } from '../evil-buttons/slide-to-detonate.jsx';
@@ -15,39 +15,49 @@ const PLATFORM_CONTACT_EMAIL = 'pradeepcastleofficial@gmail.com';
 
 /**
  * Full-width Deep Forest Footer with overhead & hanging pink cherry-blossom branches,
- * atmospheric woodland lighting, SlideToDetonate sanctuary fuse, and SocialPreviewDock.
+ * atmospheric woodland lighting, SlideToDetonate full-page detonation control, and SocialPreviewDock.
  */
 export function Footer() {
   const footerRef = useRef(null);
   const fuseBoxRef = useRef(null);
   const { showToast } = useToast();
-  const [surgeCount, setSurgeCount] = useState(0);
-  const [surgeActive, setSurgeActive] = useState(false);
-  const surgeTimerRef = useRef(null);
+  const [detonationCount, setDetonationCount] = useState(0);
+  const [detonationActive, setDetonationActive] = useState(false);
+  const [blastOrigin, setBlastOrigin] = useState(null);
+  const blastTimerRef = useRef(null);
 
   useEffect(
     () => () => {
-      if (surgeTimerRef.current !== null) {
-        window.clearTimeout(surgeTimerRef.current);
+      if (blastTimerRef.current !== null) {
+        window.clearTimeout(blastTimerRef.current);
       }
     },
     []
   );
 
-  const handleSafeSanctuaryConfirm = () => {
-    setSurgeCount((count) => count + 1);
-    setSurgeActive(true);
+  const handleSafeDetonation = () => {
+    const rect = fuseBoxRef.current?.getBoundingClientRect();
+    if (rect) {
+      setBlastOrigin({
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      });
+    }
+    setDetonationCount((count) => count + 1);
+    setDetonationActive(true);
     if (fuseBoxRef.current) {
       fireSakugaEffect(fuseBoxRef.current, 'hero');
     }
-    if (surgeTimerRef.current !== null) {
-      window.clearTimeout(surgeTimerRef.current);
+    if (blastTimerRef.current !== null) {
+      window.clearTimeout(blastTimerRef.current);
     }
-    surgeTimerRef.current = window.setTimeout(() => {
-      surgeTimerRef.current = null;
-      setSurgeActive(false);
-    }, 3600);
-    showToast('Blossom canopy surge released — saved profiles & telemetry remain untouched.');
+    blastTimerRef.current = window.setTimeout(() => {
+      blastTimerRef.current = null;
+      setDetonationActive(false);
+    }, 2400);
+    showToast(
+      'Full-page detonation blast triggered — saved profiles & telemetry remain untouched.'
+    );
   };
 
   return (
@@ -77,10 +87,14 @@ export function Footer() {
         />
         <BotanicalFooterBranches />
         <InteractiveFooterGrass containerRef={footerRef} />
-        {surgeActive && (
-          <FallingPetals petalCount={54} density="lush" showHalo testId="footer-petal-surge" />
-        )}
       </div>
+
+      <FullPageDetonationBlast
+        active={detonationActive}
+        burstId={detonationCount}
+        origin={blastOrigin}
+        testId="footer-detonation-blast"
+      />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 border-b border-[#AA8950]/25 pb-10 lg:grid-cols-12">
@@ -188,7 +202,7 @@ export function Footer() {
               </ul>
             </div>
 
-            {/* Prominent Prompt 8 Component 1: SlideToDetonate (Safe Frontend Blossom Burst) */}
+            {/* Prominent Component 1: Original @evilbuttons/slide-to-detonate (Full-Page Blast FX) */}
             <div
               ref={fuseBoxRef}
               data-prompt8-footer-slot="slide-to-detonate"
@@ -210,40 +224,42 @@ export function Footer() {
 
               <div className="relative z-10 mb-2 flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded border border-[#E9A6B7]/50 bg-[#203B2B] text-[#E9A6B7] shadow-xs">
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="flex h-6 w-6 items-center justify-center rounded border border-[#A94C36]/60 bg-[#203B2B] text-[#E9A6B7] shadow-xs">
+                    <Flame className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <span className="font-anime text-xs font-bold tracking-wider text-[#FAF6EC] uppercase sm:text-[13px]">
-                    Sanctuary Fuse Control
+                    Full-Page Detonation Control
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full border border-[#AA8950]/55 bg-[#203B2B]/85 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#E9A6B7] uppercase">
-                  Safe View Effect
+                  Safe Blast FX
                 </span>
               </div>
 
               <p className="relative z-10 mb-3.5 text-[11px] leading-relaxed text-[#E5D7B9]/90">
-                Drag across the fuse (or use Right/End keys) to trigger a harmless blossom-petal
-                canopy surge—your saved laptops, evaluations, and account data stay untouched.
+                Slide across the fuse (or use Right/End keys) to trigger a safe full-page blasting
+                detonation across the viewport—your saved laptops, evaluations, and account data
+                stay untouched.
               </p>
 
               <div className="relative z-10 w-full">
                 <SlideToDetonate
-                  variant="forest"
-                  onConfirm={handleSafeSanctuaryConfirm}
+                  variant="dark"
+                  onConfirm={handleSafeDetonation}
                   className="w-full"
                 />
               </div>
 
-              {surgeCount > 0 && (
+              {detonationCount > 0 && (
                 <p
                   role="status"
                   aria-live="polite"
-                  className="relative z-10 mt-3 flex items-center gap-2 rounded-md border border-[#E9A6B7]/35 bg-[#203B2B]/80 px-3 py-1.5 text-[11px] font-medium text-[#F4C8D2]"
+                  className="relative z-10 mt-3 flex items-center gap-2 rounded-md border border-[#A94C36]/45 bg-[#203B2B]/80 px-3 py-1.5 text-[11px] font-medium text-[#FAF6EC]"
                 >
-                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#E9A6B7]" aria-hidden="true" />
+                  <Flame className="h-3.5 w-3.5 shrink-0 text-[#E9A6B7]" aria-hidden="true" />
                   <span>
-                    Blossom canopy surge #{surgeCount} released safely — zero data modified.
+                    Full-page detonation blast #{detonationCount} triggered safely — zero data
+                    modified.
                   </span>
                 </p>
               )}

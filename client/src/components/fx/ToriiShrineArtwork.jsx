@@ -100,7 +100,7 @@ export function MonumentalToriiTemple({ gridRef, actNumber = 1 }) {
       <svg
         viewBox="0 0 900 900"
         preserveAspectRatio="xMidYMid meet"
-        className="h-full w-auto max-w-none overflow-visible"
+        className="h-full w-full max-w-[92vw] overflow-visible sm:w-auto sm:max-w-none"
         aria-hidden="true"
       >
         <defs>
@@ -529,387 +529,306 @@ export function ShrineMaidenHero() {
         />
       </g>
 
-      {/* Long Glossy Raven Braided Hair & Soft Locks Draped Behind Left Shoulder onto Stone */}
-      <path
-        d="M170,86 C144,98 130,136 120,180 C110,218 96,258 84,286 C108,278 126,252 138,218 C134,252 122,284 108,308 C130,296 146,264 156,226 L192,204 C202,162 198,104 178,86 Z"
-        fill="#120E14"
-      />
-
-      {/* Seated Graceful Cross-Legged Maroon Kanchipuram Pattu Saree Silhouette */}
-      <path
-        d="M144,218 C118,242 98,274 104,306 C132,324 234,324 264,304 C266,274 244,242 214,218 Z"
-        fill="url(#pattuMaroonBody)"
-      />
-      {/* Draped Knee Folds & Classic Vertical Kosuvam Pleats */}
-      <path
-        d="M110,294 C144,274 184,272 222,292 M148,248 Q174,268 170,316 M188,244 Q194,274 196,316"
-        stroke="#3E080E"
-        strokeWidth="1.8"
-        fill="none"
-        opacity="0.72"
-      />
-      {/* Sweeping Lower Gold Zari Saree Border Resting Gracefully Over Front Stone Edge */}
-      <path
-        d="M104,296 C142,314 224,314 262,294 L264,310 C226,328 140,328 106,310 Z"
-        fill="url(#zariGoldWeave)"
-      />
-      <path d="M106,304 C142,321 224,321 262,302" stroke="#731620" strokeWidth="2" fill="none" />
-
-      {/* One Delicate Bare Foot & Silver Kolusu Resting Gently Along Lower Fold */}
-      <path
-        d="M132,309 C126,316 122,324 128,328 C136,330 144,324 148,314 Z"
-        fill="url(#tamilSkinTone)"
-      />
-      <path
-        d="M130,318 Q138,321 144,317"
-        stroke="#FAF6EC"
-        strokeWidth="1.2"
-        fill="none"
-        opacity="0.82"
-      />
-
-      {/* Fitted Deep Maroon Pattu Silk Blouse & Zari Sleeve Trim */}
-      <path
-        d="M156,144 C142,152 134,170 134,194 L152,208 L206,208 C208,184 204,154 188,144 C178,140 166,140 156,144 Z"
-        fill="#66111B"
-      />
-      <path
-        d="M134,182 Q146,188 156,183"
-        stroke="url(#zariGoldWeave)"
-        strokeWidth="3.2"
-        fill="none"
-      />
-
-      {/* Draped Maroon Pattu Pallu (Mundhanai) Flowing Over Left Shoulder Across Seated Waist */}
-      <path
-        d="M158,144 C146,168 148,198 164,226 C188,262 224,292 268,314 C282,286 290,254 290,224 C266,202 240,178 216,152 C198,142 178,140 158,144 Z"
-        fill="url(#pattuPalluSilk)"
-      />
-      <path
-        d="M162,160 C190,192 224,228 264,264 M156,190 C184,224 218,258 256,292"
-        stroke="#420910"
-        strokeWidth="1.3"
-        fill="none"
-        opacity="0.65"
-      />
-      {/* Gold Zari Framing Pallu */}
-      <path
-        d="M160,144 C188,158 240,188 288,224 L284,236 C236,202 188,172 154,156 Z"
-        fill="url(#zariGoldWeave)"
-      />
-      <path
-        d="M160,214 C190,252 224,286 264,314 L274,302 C234,274 200,240 168,204 Z"
-        fill="url(#zariGoldWeave)"
-      />
-
-      {/* Subtle Golden Oddiyanam Waistband & Woven Saree Buttas */}
-      <path
-        d="M148,214 C170,224 196,222 216,212"
-        stroke="url(#zariGoldWeave)"
-        strokeWidth="3"
-        fill="none"
-      />
-      <g fill="#F5DCA0" opacity="0.82">
-        {[
-          [194, 186],
-          [214, 202],
-          [232, 220],
-          [166, 260],
-          [190, 274],
-          [146, 276],
-          [216, 274],
-        ].map(([bx, by], idx) => (
-          <g key={idx} transform={`translate(${bx}, ${by}) rotate(20)`}>
-            <ellipse cx="0" cy="0" rx="2.3" ry="1.4" />
-            <circle cx="0" cy="-2.1" r="0.9" />
-          </g>
-        ))}
-      </g>
-
-      {/* Neck & Serene Face Tilted Gently Downward Toward the Saraswati Veena Strings */}
-      <path d="M172,124 L184,126 L184,146 L171,146 Z" fill="url(#tamilSkinTone)" />
-      <path
-        d="M161,102 C159,113 161,122 168,128 C173,131 180,129 186,122 C190,114 189,98 180,93 C171,89 163,94 161,102 Z"
-        fill="url(#tamilSkinTone)"
-      />
-      <path d="M163.5,110 Q167.5,112 172,109.5" stroke="#231218" strokeWidth="1.25" fill="none" />
-      <circle cx="162.5" cy="102.5" r="1.4" fill="#9E1C28" />
-
-      {/* Antique Gold Jimikki Bell Earring & Drop Pearl */}
-      <g>
-        <circle cx="181" cy="113" r="1.8" fill="#F5DCA0" />
-        <path d="M178,116 L184,116 L186,122 L176,122 Z" fill="url(#zariGoldWeave)" />
-        <circle cx="181" cy="123.2" r="1.3" fill="#FAF6EC" />
-      </g>
-
-      {/* Glossy Hair & Low Kondai Chignon Wrapped with Fresh White Mallipoo Jasmine Garland */}
-      <path
-        d="M159,106 C159,82 180,76 196,88 C204,98 200,118 188,126 C189,108 180,96 165,102 Z"
-        fill="#120E14"
-      />
-      <path d="M162,102 C156,112 157,120 162,126" stroke="#120E14" strokeWidth="2" fill="none" />
-      <ellipse cx="193" cy="94" rx="11" ry="11.5" fill="#120E14" />
-      <g>
+      {/* Seated Maiden Body, Veena & Poised Hands Swaying Gently in Ragam */}
+      <g className="veena-body-sway" style={{ transformOrigin: '182px 296px' }}>
+        {/* Long Glossy Raven Braided Hair & Soft Locks Draped Behind Left Shoulder onto Stone */}
         <path
-          d="M172,81 C188,76 203,83 205,99 C205,110 196,120 185,124"
-          stroke="#718A5D"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          fill="none"
-          opacity="0.88"
-        />
-        {[
-          [173, 81, 3.6],
-          [179, 79, 4.1],
-          [186, 78.5, 4.4],
-          [192.5, 80.5, 4.3],
-          [198, 84.5, 4.4],
-          [202.5, 90.5, 4.3],
-          [204.5, 97, 4.2],
-          [203.5, 103.5, 4.0],
-          [200.5, 109.5, 3.8],
-          [196, 115, 3.6],
-          [190.5, 119.5, 3.4],
-          [185, 123.5, 3.1],
-        ].map(([mx, my, r], idx) => (
-          <g key={idx} transform={`translate(${mx}, ${my}) rotate(${idx * 18})`}>
-            <circle cx={-r * 0.45} cy={-r * 0.25} r={r * 0.56} fill="#FAF6EC" />
-            <circle cx={r * 0.45} cy={-r * 0.2} r={r * 0.56} fill="#FFFFFF" />
-            <circle cx="0" cy={r * 0.44} r={r * 0.58} fill="#F3EFE4" />
-            <circle cx="0" cy="0" r={r * 0.62} fill="#FFFFFF" />
-            <circle cx="0" cy="0" r={r * 0.22} fill="#718A5D" opacity="0.55" />
-          </g>
-        ))}
-      </g>
-
-      {/* Heroic Saraswati Veena Resting Diagonally Across Her Lap */}
-      <g>
-        {/* Secondary Resonator Gourd (Surakaya) Beneath Upper Neck */}
-        <circle
-          cx="122"
-          cy="172"
-          r="15.5"
-          fill="url(#veenaKudamBowl)"
-          stroke="#AA8950"
-          strokeWidth="1.2"
-        />
-        <ellipse
-          cx="117"
-          cy="166"
-          rx="5.5"
-          ry="3.2"
-          fill="#F5DCA0"
-          opacity="0.3"
-          transform="rotate(-35 117 166)"
+          d="M170,86 C144,98 130,136 120,180 C110,218 96,258 84,286 C108,278 126,252 138,218 C134,252 122,284 108,308 C130,296 146,264 156,226 L192,204 C202,162 198,104 178,86 Z"
+          fill="#120E14"
         />
 
-        {/* Carved Dandi Fretboard Extending From Kudam Up To Yali Scroll */}
+        {/* Seated Graceful Cross-Legged Maroon Kanchipuram Pattu Saree Silhouette */}
         <path
-          d="M104,132 L226,238 L216,249 L95,143 Z"
-          fill="url(#veenaRosewood)"
-          stroke="#AA8950"
-          strokeWidth="1.1"
+          d="M144,218 C118,242 98,274 104,306 C132,324 234,324 264,304 C266,274 244,242 214,218 Z"
+          fill="url(#pattuMaroonBody)"
         />
-
-        {/* Iconic Curved Yali Head Scroll & Gold Pegs At Upper Tip */}
+        {/* Draped Knee Folds & Classic Vertical Kosuvam Pleats */}
         <path
-          d="M99,138 C86,126 78,108 86,96 C94,85 110,90 107,104 C105,112 97,114 94,108"
-          stroke="#D6AE60"
-          strokeWidth="6.2"
-          strokeLinecap="round"
+          d="M110,294 C144,274 184,272 222,292 M148,248 Q174,268 170,316 M188,244 Q194,274 196,316"
+          stroke="#3E080E"
+          strokeWidth="1.8"
           fill="none"
-        />
-        <path
-          d="M99,138 C86,126 78,108 86,96 C94,85 110,90 107,104"
-          stroke="#6A2013"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          fill="none"
-        />
-        {/* Golden Birudai Tuning Pegs */}
-        {[
-          [92, 124],
-          [98, 129],
-          [104, 134],
-        ].map(([px, py], idx) => (
-          <g key={`peg-${idx}`}>
-            <line x1={px} y1={py} x2={px - 7} y2={py + 6} stroke="#F5DCA0" strokeWidth="1.6" />
-            <circle cx={px - 8} cy={py + 7} r="2.2" fill="#F5DCA0" />
-          </g>
-        ))}
-
-        {/* Grand Polished Jackfruit Kudam Resonator Resting Over Right Thigh & Stone */}
-        <ellipse
-          cx="236"
-          cy="252"
-          rx="35"
-          ry="28"
-          transform="rotate(24 236 252)"
-          fill="url(#veenaKudamBowl)"
-          stroke="url(#zariGoldWeave)"
-          strokeWidth="2.2"
-        />
-        {/* Intricate Gold Soundboard Floral Inlay Ring & Langar Bridge */}
-        <ellipse
-          cx="237"
-          cy="252"
-          rx="26"
-          ry="19"
-          transform="rotate(24 237 252)"
-          fill="none"
-          stroke="#E5C37A"
-          strokeWidth="1.2"
-          strokeDasharray="3 2.5"
           opacity="0.72"
         />
-        <rect
-          x="229"
-          y="246"
-          width="14"
-          height="5"
-          rx="1.8"
-          transform="rotate(-48 236 248)"
+        {/* Sweeping Lower Gold Zari Saree Border Resting Gracefully Over Front Stone Edge */}
+        <path
+          d="M104,296 C142,314 224,314 262,294 L264,310 C226,328 140,328 106,310 Z"
+          fill="url(#zariGoldWeave)"
+        />
+        <path d="M106,304 C142,321 224,321 262,302" stroke="#731620" strokeWidth="2" fill="none" />
+
+        {/* One Delicate Bare Foot & Silver Kolusu Resting Gently Along Lower Fold */}
+        <path
+          d="M132,309 C126,316 122,324 128,328 C136,330 144,324 148,314 Z"
+          fill="url(#tamilSkinTone)"
+        />
+        <path
+          d="M130,318 Q138,321 144,317"
+          stroke="#FAF6EC"
+          strokeWidth="1.2"
+          fill="none"
+          opacity="0.82"
+        />
+
+        {/* Fitted Deep Maroon Pattu Silk Blouse & Zari Sleeve Trim */}
+        <path
+          d="M156,144 C142,152 134,170 134,194 L152,208 L206,208 C208,184 204,154 188,144 C178,140 166,140 156,144 Z"
+          fill="#66111B"
+        />
+        <path
+          d="M134,182 Q146,188 156,183"
+          stroke="url(#zariGoldWeave)"
+          strokeWidth="3.2"
+          fill="none"
+        />
+
+        {/* Draped Maroon Pattu Pallu (Mundhanai) Flowing Over Left Shoulder Across Seated Waist */}
+        <path
+          d="M158,144 C146,168 148,198 164,226 C188,262 224,292 268,314 C282,286 290,254 290,224 C266,202 240,178 216,152 C198,142 178,140 158,144 Z"
+          fill="url(#pattuPalluSilk)"
+        />
+        <path
+          d="M162,160 C190,192 224,228 264,264 M156,190 C184,224 218,258 256,292"
+          stroke="#420910"
+          strokeWidth="1.3"
+          fill="none"
+          opacity="0.65"
+        />
+        {/* Gold Zari Framing Pallu */}
+        <path
+          d="M160,144 C188,158 240,188 288,224 L284,236 C236,202 188,172 154,156 Z"
+          fill="url(#zariGoldWeave)"
+        />
+        <path
+          d="M160,214 C190,252 224,286 264,314 L274,302 C234,274 200,240 168,204 Z"
           fill="url(#zariGoldWeave)"
         />
 
-        {/* Brass Melam Frets Along the Dandi */}
-        {Array.from({ length: 13 }, (_, idx) => {
-          const t = (idx + 1) / 14;
-          const fx = 104 + (208 - 104) * t;
-          const fy = 139 + (230 - 139) * t;
-          return (
-            <line
-              key={`fret-${idx}`}
-              x1={fx - 3.5}
-              y1={fy + 4}
-              x2={fx + 3.5}
-              y2={fy - 4}
-              stroke="#F5DCA0"
-              strokeWidth="1.2"
-              opacity="0.88"
-            />
-          );
-        })}
-
-        {/* Four Luminous Golden Saraswati Veena Strings (gently vibrating as she plays) */}
-        <g filter="url(#veenaStringsGlow)" className="veena-strings-play">
-          {[-2.2, -0.7, 0.8, 2.3].map((off, idx) => (
-            <line
-              key={`str-${idx}`}
-              x1={99 + off}
-              y1={137 - off}
-              x2={233 + off}
-              y2={252 - off}
-              stroke="#FFF8E2"
-              strokeWidth="0.95"
-              opacity="0.95"
-            />
+        {/* Subtle Golden Oddiyanam Waistband & Woven Saree Buttas */}
+        <path
+          d="M148,214 C170,224 196,222 216,212"
+          stroke="url(#zariGoldWeave)"
+          strokeWidth="3"
+          fill="none"
+        />
+        <g fill="#F5DCA0" opacity="0.82">
+          {[
+            [194, 186],
+            [214, 202],
+            [232, 220],
+            [166, 260],
+            [190, 274],
+            [146, 276],
+            [216, 274],
+          ].map(([bx, by], idx) => (
+            <g key={idx} transform={`translate(${bx}, ${by}) rotate(20)`}>
+              <ellipse cx="0" cy="0" rx="2.3" ry="1.4" />
+              <circle cx="0" cy="-2.1" r="0.9" />
+            </g>
           ))}
         </g>
 
-        {/* Subtle Expanding Swara Resonance Rings Radiating from Kudam Soundhole */}
-        <circle
-          cx="228"
-          cy="242"
-          r="14"
-          fill="none"
-          stroke="#F5DCA0"
-          strokeWidth="1.2"
-          className="veena-swara-ring-a"
+        {/* Neck & Serene Face Tilted Gently Downward Toward the Saraswati Veena Strings */}
+        <path d="M172,124 L184,126 L184,146 L171,146 Z" fill="url(#tamilSkinTone)" />
+        <path
+          d="M161,102 C159,113 161,122 168,128 C173,131 180,129 186,122 C190,114 189,98 180,93 C171,89 163,94 161,102 Z"
+          fill="url(#tamilSkinTone)"
         />
-        <circle
-          cx="228"
-          cy="242"
-          r="20"
-          fill="none"
-          stroke="#E9A6B7"
-          strokeWidth="1"
-          className="veena-swara-ring-b"
-        />
-      </g>
+        <path d="M163.5,110 Q167.5,112 172,109.5" stroke="#231218" strokeWidth="1.25" fill="none" />
+        <circle cx="162.5" cy="102.5" r="1.4" fill="#9E1C28" />
 
-      {/* Animated Graceful Playing Hands & Arms With Gold Bangles */}
-      {/* Left hand sliding & fretting delicately across upper Melam frets */}
-      <g className="veena-left-hand">
-        <path
-          d="M150,152 C136,158 130,166 136,172 C140,175 147,170 150,164"
-          stroke="url(#tamilSkinTone)"
-          strokeWidth="4.4"
-          strokeLinecap="round"
-          fill="none"
-        />
-        {/* Delicate fingers curved onto the fretboard strings */}
-        <path
-          d="M148,162 Q154,158 158,162 M146,166 Q152,163 156,167 M143,170 Q149,167 152,171"
-          stroke="url(#tamilSkinTone)"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-          fill="none"
-        />
-        <circle cx="141" cy="168" r="2.6" fill="none" stroke="#F5DCA0" strokeWidth="1.9" />
-      </g>
+        {/* Antique Gold Jimikki Bell Earring & Drop Pearl */}
+        <g>
+          <circle cx="181" cy="113" r="1.8" fill="#F5DCA0" />
+          <path d="M178,116 L184,116 L186,122 L176,122 Z" fill="url(#zariGoldWeave)" />
+          <circle cx="181" cy="123.2" r="1.3" fill="#FAF6EC" />
+        </g>
 
-      {/* Right forearm & fingers strumming rhythmically over strings near the Kudam bridge */}
-      <g className="veena-right-hand" style={{ transformOrigin: '204px 168px' }}>
+        {/* Glossy Hair & Low Kondai Chignon Wrapped with Fresh White Mallipoo Jasmine Garland */}
         <path
-          d="M196,154 C214,176 220,202 213,225"
-          stroke="url(#tamilSkinTone)"
-          strokeWidth="4.5"
-          strokeLinecap="round"
-          fill="none"
+          d="M159,106 C159,82 180,76 196,88 C204,98 200,118 188,126 C189,108 180,96 165,102 Z"
+          fill="#120E14"
         />
-        {/* Open graceful Mudra plucking fingers poised right above golden strings */}
-        <path
-          d="M213,225 C215,231 219,235 223,234 M213,225 C212,232 213,238 217,240 M213,225 C209,231 208,236 211,239"
-          stroke="url(#tamilSkinTone)"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-          fill="none"
-        />
-        <circle cx="215" cy="217" r="2.6" fill="none" stroke="#F5DCA0" strokeWidth="1.9" />
-        <circle cx="217" cy="212" r="2.4" fill="none" stroke="#AA8950" strokeWidth="1.5" />
+        <path d="M162,102 C156,112 157,120 162,126" stroke="#120E14" strokeWidth="2" fill="none" />
+        <ellipse cx="193" cy="94" rx="11" ry="11.5" fill="#120E14" />
+        <g>
+          <path
+            d="M172,81 C188,76 203,83 205,99 C205,110 196,120 185,124"
+            stroke="#718A5D"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            fill="none"
+            opacity="0.88"
+          />
+          {[
+            [173, 81, 3.6],
+            [179, 79, 4.1],
+            [186, 78.5, 4.4],
+            [192.5, 80.5, 4.3],
+            [198, 84.5, 4.4],
+            [202.5, 90.5, 4.3],
+            [204.5, 97, 4.2],
+            [203.5, 103.5, 4.0],
+            [200.5, 109.5, 3.8],
+            [196, 115, 3.6],
+            [190.5, 119.5, 3.4],
+            [185, 123.5, 3.1],
+          ].map(([mx, my, r], idx) => (
+            <g key={idx} transform={`translate(${mx}, ${my}) rotate(${idx * 18})`}>
+              <circle cx={-r * 0.45} cy={-r * 0.25} r={r * 0.56} fill="#FAF6EC" />
+              <circle cx={r * 0.45} cy={-r * 0.2} r={r * 0.56} fill="#FFFFFF" />
+              <circle cx="0" cy={r * 0.44} r={r * 0.58} fill="#F3EFE4" />
+              <circle cx="0" cy="0" r={r * 0.62} fill="#FFFFFF" />
+              <circle cx="0" cy="0" r={r * 0.22} fill="#718A5D" opacity="0.55" />
+            </g>
+          ))}
+        </g>
+
+        {/* Heroic Saraswati Veena Resting Diagonally Across Her Lap */}
+        <g>
+          {/* Secondary Resonator Gourd (Surakaya) Beneath Upper Neck */}
+          <circle
+            cx="122"
+            cy="172"
+            r="15.5"
+            fill="url(#veenaKudamBowl)"
+            stroke="#AA8950"
+            strokeWidth="1.2"
+          />
+          <ellipse
+            cx="117"
+            cy="166"
+            rx="5.5"
+            ry="3.2"
+            fill="#F5DCA0"
+            opacity="0.3"
+            transform="rotate(-35 117 166)"
+          />
+
+          {/* Carved Dandi Fretboard Extending From Kudam Up To Yali Scroll */}
+          <path
+            d="M104,132 L226,238 L216,249 L95,143 Z"
+            fill="url(#veenaRosewood)"
+            stroke="#AA8950"
+            strokeWidth="1.1"
+          />
+
+          {/* Iconic Curved Yali Head Scroll & Gold Pegs At Upper Tip */}
+          <path
+            d="M99,138 C86,126 78,108 86,96 C94,85 110,90 107,104 C105,112 97,114 94,108"
+            stroke="#D6AE60"
+            strokeWidth="6.2"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M99,138 C86,126 78,108 86,96 C94,85 110,90 107,104"
+            stroke="#6A2013"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            fill="none"
+          />
+          {/* Golden Birudai Tuning Pegs */}
+          {[
+            [92, 124],
+            [98, 129],
+            [104, 134],
+          ].map(([px, py], idx) => (
+            <g key={`peg-${idx}`}>
+              <line x1={px} y1={py} x2={px - 7} y2={py + 6} stroke="#F5DCA0" strokeWidth="1.6" />
+              <circle cx={px - 8} cy={py + 7} r="2.2" fill="#F5DCA0" />
+            </g>
+          ))}
+
+          {/* Grand Polished Jackfruit Kudam Resonator Resting Over Right Thigh & Stone */}
+          <ellipse
+            cx="236"
+            cy="252"
+            rx="35"
+            ry="28"
+            transform="rotate(24 236 252)"
+            fill="url(#veenaKudamBowl)"
+            stroke="url(#zariGoldWeave)"
+            strokeWidth="2.2"
+          />
+          {/* Intricate Gold Soundboard Floral Inlay Ring & Langar Bridge */}
+          <ellipse
+            cx="237"
+            cy="252"
+            rx="26"
+            ry="19"
+            transform="rotate(24 237 252)"
+            fill="none"
+            stroke="#E5C37A"
+            strokeWidth="1.2"
+            strokeDasharray="3 2.5"
+            opacity="0.72"
+          />
+          <rect
+            x="229"
+            y="246"
+            width="14"
+            height="5"
+            rx="1.8"
+            transform="rotate(-48 236 248)"
+            fill="url(#zariGoldWeave)"
+          />
+
+          {/* Brass Melam Frets Along the Dandi */}
+          {Array.from({ length: 13 }, (_, idx) => {
+            const t = (idx + 1) / 14;
+            const fx = 104 + (208 - 104) * t;
+            const fy = 139 + (230 - 139) * t;
+            return (
+              <line
+                key={`fret-${idx}`}
+                x1={fx - 3.5}
+                y1={fy + 4}
+                x2={fx + 3.5}
+                y2={fy - 4}
+                stroke="#F5DCA0"
+                strokeWidth="1.2"
+                opacity="0.88"
+              />
+            );
+          })}
+
+          {/* Four Luminous Golden Saraswati Veena Strings (gently vibrating as she plays) */}
+          <g filter="url(#veenaStringsGlow)" className="veena-strings-play">
+            {[-2.2, -0.7, 0.8, 2.3].map((off, idx) => (
+              <line
+                key={`str-${idx}`}
+                x1={99 + off}
+                y1={137 - off}
+                x2={233 + off}
+                y2={252 - off}
+                stroke="#FFF8E2"
+                strokeWidth="0.95"
+                opacity="0.95"
+              />
+            ))}
+          </g>
+        </g>
       </g>
 
       <style>{`
-        @keyframes veenaPluckStroke {
-          0%, 100% { transform: rotate(-4deg) translate(0px, -1px); }
-          50% { transform: rotate(5.5deg) translate(2px, 3px); }
-        }
-        @keyframes veenaLeftFrets {
-          0%, 100% { transform: translate(-2px, -2px); }
-          50% { transform: translate(4px, 3px); }
+        @keyframes veenaBodySway {
+          0%, 100% { transform: rotate(-2.1deg) translate(0px, 0px); }
+          50% { transform: rotate(2.1deg) translate(1px, -1.2px); }
         }
         @keyframes veenaStringVibration {
           0%, 100% { opacity: 0.92; transform: translate(0px, 0px); }
-          50% { opacity: 1; transform: translate(0.6px, -0.6px); }
+          50% { opacity: 1; transform: translate(0.5px, -0.5px); }
         }
-        @keyframes veenaSwaraWave {
-          0% { opacity: 0.68; transform: scale(0.75); }
-          100% { opacity: 0; transform: scale(2.1); }
-        }
-        .veena-right-hand {
-          animation: veenaPluckStroke 1.15s ease-in-out infinite;
-        }
-        .veena-left-hand {
-          animation: veenaLeftFrets 2.4s ease-in-out infinite;
+        .veena-body-sway {
+          animation: veenaBodySway 3.8s ease-in-out infinite;
         }
         .veena-strings-play {
           animation: veenaStringVibration 0.16s ease-in-out infinite;
         }
-        .veena-swara-ring-a {
-          transform-origin: 228px 242px;
-          animation: veenaSwaraWave 1.8s ease-out infinite;
-        }
-        .veena-swara-ring-b {
-          transform-origin: 228px 242px;
-          animation: veenaSwaraWave 1.8s ease-out 0.9s infinite;
-        }
         @media (prefers-reduced-motion: reduce) {
-          .veena-right-hand,
-          .veena-left-hand,
-          .veena-strings-play,
-          .veena-swara-ring-a,
-          .veena-swara-ring-b {
+          .veena-body-sway,
+          .veena-strings-play {
             animation: none !important;
           }
         }

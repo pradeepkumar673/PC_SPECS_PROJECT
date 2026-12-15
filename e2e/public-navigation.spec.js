@@ -192,9 +192,11 @@ test.describe('Public navigation: Home -> Game Library -> Game Detail & Design S
     await fuseSlider.focus();
     await fuseSlider.press('End');
     await expect(
-      contentInfo.getByText(/Blossom canopy surge #1 released safely — zero data modified\./i)
+      contentInfo.getByText(
+        /Full-page detonation blast #1 triggered safely — zero data modified\./i
+      )
     ).toBeVisible();
-    await expect(page.getByTestId('footer-petal-surge')).toBeVisible();
+    await expect(page.getByTestId('footer-detonation-blast')).toBeVisible();
 
     const githubDockLink = contentInfo.getByRole('link', { name: 'GitHub', exact: true });
     await expect(githubDockLink).toBeVisible();

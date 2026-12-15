@@ -13,7 +13,7 @@ test.describe('Torii Shrine Loading Intro & Interactive Optical Reveal', () => {
     const intro = page.getByTestId('torii-shrine-intro');
     await expect(intro).toBeVisible();
     await expect(page.getByText(/இன்று இணைந்ததற்கு நன்றி/)).toBeAttached();
-    await expect(page.getByText(/Спасибо за визит/)).toBeAttached();
+    await expect(page.getByText(/ఈరోజు చేరినందుకు ధన్యవాదాలు/)).toBeAttached();
     await expect(page.getByText(/本日はようこそ私のサイトへ/)).toBeAttached();
     await expect(page.getByText(/ഇന്ന് എന്നോടൊപ്പം ചേർന്നതിന് നന്ദി/)).toBeAttached();
     await expect(page.getByText('光の女神となる')).toBeAttached();
@@ -47,5 +47,54 @@ test.describe('Torii Shrine Loading Intro & Interactive Optical Reveal', () => {
     }
 
     expect(pageErrors).toEqual([]);
+  });
+
+  test('loops white-screen glitch while backend/components load and reveals backend connecting notice after 3s', async ({
+    page,
+  }) => {
+    let backendOnline = false;
+    await page.route('**/api/health', async (route) => {
+      if (!backendOnline) {
+        await route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: JSON.stringify({ status: 'starting' }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+
+    await page.goto('/');
+    const intro = page.getByTestId('torii-shrine-intro');
+    await expect(intro).toBeVisible();
+
+    // Surge rapidly to the white-screen crest finale
+    await intro.click({ position: { x: 200, y: 200 } });
+    await page.waitForTimeout(150);
+    await intro.click({ position: { x: 220, y: 220 } });
+    await page.waitForTimeout(150);
+    await intro.click({ position: { x: 240, y: 240 } });
+
+    const notice = page.getByTestId('intro-backend-connecting');
+    await expect(notice).toBeAttached();
+
+    // First 2s white-screen cycle + early wait (< 3s): still hidden while glitch loops
+    await page.waitForTimeout(2200);
+    await expect(intro).toBeVisible();
+    const opacityBefore3s = await notice.evaluate((el) => Number(getComputedStyle(el).opacity));
+    expect(opacityBefore3s).toBeLessThan(0.15);
+
+    // Past 3s wait loop: "Please wait, the backend is connecting..." fades in cleanly
+    await page.waitForTimeout(3600);
+    await expect(intro).toBeVisible();
+    await expect(page.getByText('Please wait, the backend is connecting...')).toBeVisible();
+
+    // Restore backend connectivity -> polling picks it up and dismisses intro cleanly
+    backendOnline = true;
+    await expect(intro).toBeHidden({ timeout: 6000 });
+    await expect(
+      page.getByRole('heading', { name: /KNOW YOUR MACHINE\.\s*ENTER ANY WORLD\./i })
+    ).toBeVisible();
   });
 });

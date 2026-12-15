@@ -69,7 +69,7 @@ describe('Prompt 8 Final Footer (Botanical Branches, SlideToDetonate & SocialPre
     expect(screen.getByRole('link', { name: 'X' })).toBeInTheDocument();
   });
 
-  it('triggers safe blossom petal surge via SlideToDetonate without destructive behavior', async () => {
+  it('triggers safe full-page detonation blast via SlideToDetonate without destructive behavior', async () => {
     Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
       configurable: true,
       get: () => 320,
@@ -81,9 +81,9 @@ describe('Prompt 8 Final Footer (Botanical Branches, SlideToDetonate & SocialPre
     fireEvent.keyDown(slider, { key: 'End' });
 
     await waitFor(() => {
-      expect(screen.getByTestId('footer-petal-surge')).toBeInTheDocument();
+      expect(screen.getByTestId('footer-detonation-blast')).toBeInTheDocument();
       expect(
-        screen.getByText(/Blossom canopy surge #1 released safely — zero data modified\./i)
+        screen.getByText(/Full-page detonation blast #1 triggered safely — zero data modified\./i)
       ).toBeInTheDocument();
     });
   });

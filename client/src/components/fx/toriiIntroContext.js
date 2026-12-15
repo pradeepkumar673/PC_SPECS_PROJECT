@@ -8,7 +8,7 @@ export const SHRINE_INTRO_CONFIG = {
   durationMs: 15200,
   text: {
     leftScroll: 'இன்று இணைந்ததற்கு நன்றி என் இணையதளத்திற்கு வரவேற்கிறேன் படைப்புகளை ஆராய்ந்து தொடர்பு கொள்ளுங்கள்',
-    leftRussianScroll: 'Спасибо за визит добро пожаловать на сайт смотрите работы и пишите',
+    leftTeluguScroll: 'ఈరోజు చేరినందుకు ధన్యవాదాలు నా సైటుకు హృదయపూర్వక స్వాగతం నా కొత్త పనులను చూసి సంప్రదించండి',
     rightJapaneseScroll: '本日はようこそ私のサイトへ ぜひ最新作を見てつながりましょう',
     rightMalayalamScroll:
       'ഇന്ന് എന്നോടൊപ്പം ചേർന്നതിന് നന്ദി എന്റെ വെബ്സൈറ്റിലേക്ക് ഹൃദയം നിറഞ്ഞ സ്വാഗതം പുതിയ സൃഷ്ടികൾ കണ്ട് ബന്ധപ്പെടുക',
@@ -18,6 +18,7 @@ export const SHRINE_INTRO_CONFIG = {
     finaleEnglish: 'WELCOME',
     finaleJapanese: 'ようこそ',
     finaleTamil: 'வணக்கம்',
+    backendConnectingText: 'Please wait, the backend is connecting...',
   },
   palette: {
     act1Crimson: [169, 64, 44], // Vivid Website Vermilion (#A94C36) crimson stage
@@ -34,6 +35,8 @@ export const ToriiIntroContext = createContext({
   isOpen: false,
   replayIntro: () => {},
   dismissIntro: () => {},
+  registerHostLifecycle: () => () => {},
+  markComponentsReady: () => {},
 });
 
 export function useToriiIntro() {
