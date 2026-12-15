@@ -169,7 +169,7 @@ function drawAnimatedHorizonHills(ctx, width, horizonY, sec, p, zoomOut, toMonoC
   // Before p = 0.13 no hills exist yet; at 0.13..0.185 a sudden glitch flashes & snaps them into place
   if (p < 0.13) return;
 
-  const ampScale = lerp(1.0, 0.46, zoomOut);
+  const ampScale = lerp(1.0, 0.56, zoomOut);
   const steps = 90;
   const inSuddenGlitch = p >= 0.13 && p < 0.185;
   const glitchProgress = clamp01((p - 0.13) / 0.055);
@@ -190,13 +190,13 @@ function drawAnimatedHorizonHills(ctx, width, horizonY, sec, p, zoomOut, toMonoC
   const ridgeOffset = (nx, layerScale = 1, phaseShift = 0) => {
     const distCenter = Math.abs(nx - 0.5) * 2;
     const ghatProfile =
-      18 +
-      Math.sin(distCenter * Math.PI * 1.45 + phaseShift) * 46 +
-      Math.cos(nx * Math.PI * 5 + phaseShift * 0.7) * 19 +
-      Math.sin(nx * Math.PI * 11 - phaseShift) * 8;
-    const waveMotion = Math.sin(nx * 8 - sec * 0.45 + phaseShift) * 3;
+      32 +
+      Math.sin(distCenter * Math.PI * 1.45 + phaseShift) * 76 +
+      Math.cos(nx * Math.PI * 5 + phaseShift * 0.7) * 30 +
+      Math.sin(nx * Math.PI * 11 - phaseShift) * 12;
+    const waveMotion = Math.sin(nx * 8 - sec * 0.45 + phaseShift) * 3.5;
     return (
-      Math.max(7, ghatProfile + waveMotion) *
+      Math.max(12, ghatProfile + waveMotion) *
       ampScale *
       layerScale *
       (0.32 + 0.68 * Math.min(1, distCenter * 1.45))
@@ -216,7 +216,7 @@ function drawAnimatedHorizonHills(ctx, width, horizonY, sec, p, zoomOut, toMonoC
     if (flickerOn) {
       const bandCount = 8;
       for (let b = 0; b < bandCount; b += 1) {
-        const ySlice = horizonY - (8 + hash(10 + b) * 76 * ampScale);
+        const ySlice = horizonY - (10 + hash(10 + b) * 130 * ampScale);
         const hSlice = 3 + hash(30 + b) * 10;
         const shiftX = (hash(50 + b) - 0.5) * 90;
 
@@ -269,7 +269,7 @@ function drawAnimatedHorizonHills(ctx, width, horizonY, sec, p, zoomOut, toMonoC
   ctx.fillStyle = `rgba(${farHillRgb.join(',')}, 0.62)`;
   ctx.fill();
 
-  const hillGrad = ctx.createLinearGradient(0, horizonY - 96 * ampScale, 0, horizonY);
+  const hillGrad = ctx.createLinearGradient(0, horizonY - 150 * ampScale, 0, horizonY);
   hillGrad.addColorStop(0, `rgb(${templeTopRgb.join(',')})`);
   hillGrad.addColorStop(0.55, `rgb(${templeBaseRgb.join(',')})`);
   hillGrad.addColorStop(1, 'rgb(13, 23, 18)');
@@ -613,23 +613,23 @@ function drawMistyWaterClouds(ctx, width, horizonY, height, alpha) {
 }
 
 /**
- * Calligraphic 5-score silk ribbon curling up out of the maiden's flute & crown,
- * transitioning smoothly from a wide oval loop (00:00-00:06) to an upward-left sweep (00:08).
+ * Calligraphic 5-score silk wind ribbon streaming smoothly down out of the sky to the maiden's
+ * crown, wings & shoulders in front of the temple facade, curling gently upward into the storm sky.
  */
-function drawTrebleSilkRibbon(ctx, cx, horizonY, shrineScale, p, sec, alpha) {
+function drawTrebleSilkRibbon(ctx, cx, horizonY, shrineScale, yAdjustPx, p, sec, alpha) {
   if (alpha <= 0.02) return;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
 
-  const startX = cx + 2 * shrineScale;
-  const startY = horizonY - 116 * shrineScale;
+  const startX = cx - 6 * shrineScale;
+  const startY = horizonY + yAdjustPx + 22 * shrineScale;
   const topY = -28;
-  const spanY = Math.max(150, startY - topY);
+  const spanY = Math.max(180, startY - topY);
   const sweepLeftBias = smoothstep(0.45, 0.78, p) * 120 * shrineScale;
 
   const samplePoint = (u) => {
     const sCurve = Math.sin(u * Math.PI * 1.15 - sec * 0.8) * 72 * shrineScale;
-    const loopCenter = lerp(0.48, 0.62, clamp01(p * 1.4));
+    const loopCenter = lerp(0.32, 0.46, clamp01(p * 1.4));
     const upperLoop =
       Math.exp(-Math.pow((u - loopCenter) / 0.21, 2)) *
       Math.cos((u - loopCenter) * Math.PI * 4.0) *
@@ -861,8 +861,10 @@ export function ToriiShrineIntroProvider({ children }) {
   const [trainLocations, setTrainLocations] = useState(() => createRandomTrainLocations());
 
   const canvasRef = useRef(null);
+  const windCanvasRef = useRef(null);
   const horizonSvgRef = useRef(null);
   const shrineStageRef = useRef(null);
+  const maidenStageRef = useRef(null);
   const gridOverlayRef = useRef(null);
   const leftTextRef = useRef(null);
   const leftTeluguTextRef = useRef(null);
@@ -878,9 +880,6 @@ export function ToriiShrineIntroProvider({ children }) {
   const finaleWordRef = useRef(null);
   const finaleGlitchARef = useRef(null);
   const finaleGlitchBRef = useRef(null);
-  const wingsGroupRef = useRef(null);
-  const wingsGlitchARef = useRef(null);
-  const wingsGlitchBRef = useRef(null);
   const backendNoticeRef = useRef(null);
 
   const [showReducedBackendNotice, setShowReducedBackendNotice] = useState(false);
@@ -1053,6 +1052,8 @@ export function ToriiShrineIntroProvider({ children }) {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
+    const windCanvas = windCanvasRef.current;
+    const windCtx = windCanvas?.getContext('2d') || null;
     if (
       !ctx ||
       typeof ctx.createLinearGradient !== 'function' ||
@@ -1101,6 +1102,13 @@ export function ToriiShrineIntroProvider({ children }) {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (windCanvas && windCtx) {
+        windCanvas.width = Math.floor(width * dpr);
+        windCanvas.height = Math.floor(height * dpr);
+        windCanvas.style.width = `${width}px`;
+        windCanvas.style.height = `${height}px`;
+        windCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
       measureTrainHeights();
     };
 
@@ -1479,9 +1487,33 @@ export function ToriiShrineIntroProvider({ children }) {
         ctx.restore();
       }
 
-      // 6. Calligraphic 5-Score Cyan Ribbon Flowing Up Into Top-Left Exit (Acts 1–3)
+      // 6. Calligraphic 5-Score Silk Wind Flowing Down Across Temple Face to the Maiden (Acts 1–3)
       const ribbonAlpha = 1 - smoothstep(0.76, 0.85, p);
-      drawTrebleSilkRibbon(ctx, cx, horizonY, shrineScale, p, now * 0.0014, ribbonAlpha);
+      const yAdjustVhWind = lerp(2.5, 0, cameraZoomOut);
+      if (windCtx) {
+        windCtx.clearRect(0, 0, width, height);
+        drawTrebleSilkRibbon(
+          windCtx,
+          cx,
+          horizonY,
+          shrineScale,
+          (yAdjustVhWind / 100) * height,
+          p,
+          now * 0.0014,
+          ribbonAlpha
+        );
+      } else {
+        drawTrebleSilkRibbon(
+          ctx,
+          cx,
+          horizonY,
+          shrineScale,
+          (yAdjustVhWind / 100) * height,
+          p,
+          now * 0.0014,
+          ribbonAlpha
+        );
+      }
 
       // 7. Act 4 Twin Crimson Beams Shooting Cleanly Upward + Soft Reflected Water Glow
       const beamIntensity = smoothstep(0.79, 0.87, p);
@@ -1646,51 +1678,17 @@ export function ToriiShrineIntroProvider({ children }) {
       }
       if (shrineStageRef.current) {
         const yAdjustVh = lerp(2.5, 0, cameraZoomOut);
-        shrineStageRef.current.style.transform = `translate3d(0, ${yAdjustVh.toFixed(2)}vh, 0) scale3d(${shrineScale.toFixed(4)}, ${shrineScale.toFixed(4)}, 1)`;
+        const stageTransform = `translate3d(0, ${yAdjustVh.toFixed(2)}vh, 0) scale3d(${shrineScale.toFixed(4)}, ${shrineScale.toFixed(4)}, 1)`;
+        shrineStageRef.current.style.transform = stageTransform;
         shrineStageRef.current.style.opacity = String(fadeOut);
+        if (maidenStageRef.current) {
+          maidenStageRef.current.style.transform = stageTransform;
+          maidenStageRef.current.style.opacity = String(fadeOut);
+        }
       }
       if (gridOverlayRef.current) {
         const gOp = smoothstep(0.55, 0.64, p) * (1 - smoothstep(0.8, 0.87, p));
         gridOverlayRef.current.style.opacity = String(gOp);
-      }
-
-      // White Wings Glitched Appearance Behind Maiden Synced with Pink Sun Rising (0.33 -> 0.50+)
-      if (wingsGroupRef.current && wingsGlitchARef.current && wingsGlitchBRef.current) {
-        if (p < 0.33 || fadeOut <= 0.01) {
-          wingsGroupRef.current.style.opacity = '0';
-          wingsGlitchARef.current.style.opacity = '0';
-          wingsGlitchBRef.current.style.opacity = '0';
-        } else if (p < 0.49) {
-          // Sudden glitch materialization as the pink sun appears
-          const wt = clamp01((p - 0.33) / 0.16);
-          const gFrame = Math.floor(now / 42);
-          const hashW = (n) => {
-            const s = Math.sin(n * 91.7 + gFrame * 37.3) * 43758.5453;
-            return s - Math.floor(s);
-          };
-          const stepSpread = Math.round((0.42 + 0.58 * wt) * 10) / 10;
-          const mainVisible = wt > 0.42 || hashW(5) > 0.34;
-          const mainOp = mainVisible ? (wt < 0.55 ? 0.65 + wt * 0.3 : 1) * fadeOut : 0.18 * fadeOut;
-
-          const shiftA = (hashW(11) - 0.5) * 44 * (1 - wt * 0.55);
-          const shiftB = (hashW(23) - 0.5) * 44 * (1 - wt * 0.55);
-          const sliceActive = hashW(3) > 0.2 ? 0.9 : 0;
-
-          wingsGroupRef.current.style.opacity = String(mainOp);
-          wingsGroupRef.current.style.transform = `scale(${stepSpread.toFixed(3)}, ${(0.84 + 0.16 * wt).toFixed(3)})`;
-
-          wingsGlitchARef.current.style.opacity = String(sliceActive * fadeOut);
-          wingsGlitchARef.current.style.transform = `translate(${shiftA.toFixed(1)}px, ${((hashW(13) - 0.5) * 8).toFixed(1)}px) scale(${stepSpread.toFixed(3)})`;
-          wingsGlitchBRef.current.style.opacity = String(sliceActive * fadeOut);
-          wingsGlitchBRef.current.style.transform = `translate(${shiftB.toFixed(1)}px, ${((hashW(29) - 0.5) * 8).toFixed(1)}px) scale(${stepSpread.toFixed(3)})`;
-        } else {
-          // Fully appeared solid white wings breathing calmly behind her upper back
-          const wingBreath = 1 + Math.sin(sec * 2.3) * 0.016;
-          wingsGroupRef.current.style.opacity = String(fadeOut);
-          wingsGroupRef.current.style.transform = `scale(${wingBreath.toFixed(4)}, ${(1 + Math.sin(sec * 2.3) * 0.01).toFixed(4)})`;
-          wingsGlitchARef.current.style.opacity = '0';
-          wingsGlitchBRef.current.style.opacity = '0';
-        }
       }
 
       // Synchronized deterministic 4-train motion (Left: Tamil ↑ + Telugu ↓, Right: Japanese ↑ + Malayalam ↓)
@@ -1957,17 +1955,27 @@ export function ToriiShrineIntroProvider({ children }) {
           <div
             ref={shrineStageRef}
             aria-hidden="true"
-            className="pointer-events-none relative z-[4] flex h-screen w-full items-center justify-center will-change-transform"
+            className="pointer-events-none relative z-[3] flex h-screen w-full items-center justify-center will-change-transform"
           >
             <div className="relative flex h-full w-full max-w-[1160px] items-center justify-center">
               <MonumentalToriiTemple gridRef={gridOverlayRef} actNumber={actNumber} />
+            </div>
+          </div>
 
+          <canvas
+            ref={windCanvasRef}
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-[4] block h-full w-full"
+          />
+
+          <div
+            ref={maidenStageRef}
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-[5] flex h-screen w-full items-center justify-center will-change-transform"
+          >
+            <div className="relative flex h-full w-full max-w-[1160px] items-center justify-center">
               <div className="absolute top-[34%] h-[40vh] max-h-[485px] min-h-[210px] w-auto sm:top-[32%] sm:h-[50vh] sm:min-h-[245px]">
-                <ShrineMaidenHero
-                  wingsGroupRef={wingsGroupRef}
-                  wingsGlitchARef={wingsGlitchARef}
-                  wingsGlitchBRef={wingsGlitchBRef}
-                />
+                <ShrineMaidenHero />
               </div>
             </div>
           </div>

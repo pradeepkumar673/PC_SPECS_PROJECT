@@ -401,64 +401,12 @@ export function MonumentalToriiTemple({ gridRef, actNumber = 1 }) {
 }
 
 /**
- * Single feathered white celestial wing anchored at her left shoulder blade (x=176, y=166)
- * and mirrored cleanly for the right side.
- */
-function SingleCelestialWing() {
-  return (
-    <g>
-      {/* Sweeping Upper Primary Flight Silhouette */}
-      <path
-        d="M178,166 C146,118 90,68 18,58 C2,56 -18,68 -26,90 C-6,98 14,104 34,108 C12,112 -14,118 -20,132 C2,136 22,138 40,138 C16,144 -6,152 -10,164 C14,166 36,164 56,162 C30,170 8,180 6,192 C28,192 50,188 70,184 C48,194 28,204 28,215 C50,212 72,206 90,200 C70,210 56,220 58,230 C82,226 106,216 128,204 C112,216 100,226 102,235 C128,228 156,208 178,186 Z"
-        fill="url(#whiteWingFeather)"
-        stroke="#D4D0C5"
-        strokeWidth="1.05"
-        strokeLinejoin="round"
-      />
-      {/* Mid Secondary Feathers Layer for Plumage Depth */}
-      <path
-        d="M176,168 C148,132 106,96 54,88 C66,102 82,114 98,122 C74,122 52,126 42,138 C64,142 86,144 106,144 C82,150 62,156 56,168 C78,170 100,168 118,164 C98,174 82,182 80,192 C104,190 132,182 152,174 C142,184 134,194 136,202 C154,196 168,186 178,176 Z"
-        fill="#FFFFFF"
-        stroke="#E5E1D6"
-        strokeWidth="0.9"
-        strokeLinejoin="round"
-      />
-      {/* Inner Shoulder Downy Coverts & Subtle Feather Quill Ribs */}
-      <path
-        d="M176,169 C158,144 130,122 98,118 C114,132 128,144 140,152 C122,154 108,160 104,168 C124,170 144,168 158,165 C144,174 132,182 132,190 C150,186 168,178 178,172 Z"
-        fill="#FAF6EC"
-        opacity="0.94"
-      />
-      <path
-        d="M168,164 C132,124 76,84 14,76 M166,168 C126,144 74,126 20,126 M166,174 C130,164 88,162 42,164 M168,180 C138,182 108,190 74,200"
-        stroke="#DDD8CC"
-        strokeWidth="0.9"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.72"
-      />
-    </g>
-  );
-}
-
-function CelestialWingPair() {
-  return (
-    <g>
-      <SingleCelestialWing />
-      <g transform="translate(360, 0) scale(-1, 1)">
-        <SingleCelestialWing />
-      </g>
-    </g>
-  );
-}
-
-/**
  * Graceful Traditional Tamil Woman standing before the Gopuram playing the Saraswati Veena:
  * Dressed in a rich Maroon Kanchipuram Pattu Saree with woven Antique-Gold Zari borders,
  * vertical Kosuvam pleats, silver Kolusu anklets, glossy dark hair with a white Mallipoo garland,
- * delicate gold Jimikki earrings, red pottu, and white wings that glitch into view during the pink sun.
+ * delicate gold Jimikki earrings, red pottu, and a luminous Saraswati Veena.
  */
-export function ShrineMaidenHero({ wingsGroupRef, wingsGlitchARef, wingsGlitchBRef } = {}) {
+export function ShrineMaidenHero() {
   return (
     <svg
       viewBox="0 0 360 440"
@@ -516,23 +464,6 @@ export function ShrineMaidenHero({ wingsGroupRef, wingsGlitchARef, wingsGlitchBR
           <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#FAF6EC" floodOpacity="0.9" />
           <feDropShadow dx="0" dy="0" stdDeviation="11" floodColor="#AA8950" floodOpacity="0.72" />
         </filter>
-
-        {/* Celestial White Wing Feather Gradients & Soft Aura */}
-        <linearGradient id="whiteWingFeather" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="62%" stopColor="#FAF6EC" />
-          <stop offset="100%" stopColor="#E9E4D8" />
-        </linearGradient>
-        <filter id="whiteWingsGlow" x="-35%" y="-35%" width="170%" height="170%">
-          <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#FFFFFF" floodOpacity="0.92" />
-          <feDropShadow dx="0" dy="0" stdDeviation="11" floodColor="#FAF6EC" floodOpacity="0.55" />
-        </filter>
-        <clipPath id="wingGlitchBandTop">
-          <rect x="-120" y="40" width="600" height="82" />
-        </clipPath>
-        <clipPath id="wingGlitchBandBot">
-          <rect x="-120" y="138" width="600" height="125" />
-        </clipPath>
       </defs>
 
       <ellipse cx="182" cy="224" rx="136" ry="164" fill="url(#maidenHalo)" />
@@ -617,31 +548,6 @@ export function ShrineMaidenHero({ wingsGroupRef, wingsGlitchARef, wingsGlitchBR
 
       {/* Natural Human Upper-Body Sway From the Waist While Lower Body Remains Stationary */}
       <g className="veena-body-sway" style={{ transformOrigin: '182px 214px' }}>
-        {/* Celestial White Wings Behind Her Back (glitches & appears cleanly as Pink Sun rises) */}
-        <g aria-hidden="true">
-          <g
-            ref={wingsGlitchARef}
-            clipPath="url(#wingGlitchBandTop)"
-            style={{ opacity: 0, transformOrigin: '180px 168px' }}
-          >
-            <CelestialWingPair />
-          </g>
-          <g
-            ref={wingsGlitchBRef}
-            clipPath="url(#wingGlitchBandBot)"
-            style={{ opacity: 0, transformOrigin: '180px 168px' }}
-          >
-            <CelestialWingPair />
-          </g>
-          <g
-            ref={wingsGroupRef}
-            filter="url(#whiteWingsGlow)"
-            style={{ opacity: 0, transformOrigin: '180px 168px' }}
-          >
-            <CelestialWingPair />
-          </g>
-        </g>
-
         {/* Long Glossy Raven Braided Hair Draped Gracefully Down Her Left Side */}
         <path
           d="M170,86 C148,100 136,136 128,180 C122,216 116,256 110,294 C124,284 134,258 142,226 C140,256 134,286 124,312 C138,298 148,266 154,228 L192,204 C200,162 196,104 178,86 Z"
