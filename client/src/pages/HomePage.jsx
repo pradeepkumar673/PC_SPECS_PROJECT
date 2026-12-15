@@ -832,13 +832,13 @@ export function HomePage() {
       {/* SECTION 6 — MATRIX PREVIEW (Theme-Aligned Forest-Obsidian Tamil Matrix Showcase) */}
       <section
         aria-labelledby="matrix-preview-heading"
-        className="relative overflow-hidden border-y border-[#AA8950]/35 bg-[#070D09] py-24"
+        className="relative overflow-hidden border-y border-[#AA8950]/40 bg-[#030805] py-28 sm:py-32"
       >
-        <TamilAsciiRain className="absolute inset-0 z-0 opacity-95" columnWidth={24} fadeEdges />
+        <TamilAsciiRain className="absolute inset-0 z-0 opacity-100" columnWidth={24} fadeEdges />
         <BlossomCanopy intensity="subtle" />
 
         <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="relative rounded-2xl border-2 border-[#AA8950] bg-[#0B1710]/92 p-7 text-center shadow-[6px_6px_0_#211F1B] backdrop-blur-md sm:p-10">
+          <div className="relative rounded-2xl border-2 border-[#AA8950] bg-[#060E09]/88 p-7 text-center shadow-[6px_6px_0_#211F1B] backdrop-blur-sm sm:p-10">
             <ComicActionBurst
               label="LIVE!!"
               tone="gold"
