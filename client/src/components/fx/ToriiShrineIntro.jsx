@@ -339,8 +339,9 @@ function buildLightningBolts() {
 }
 
 function drawSkyStarsAndFallingStars(ctx, width, horizonY, sec, starsData, visibility) {
-  if (visibility <= 0.02) return;
+  if (visibility <= 0.02) return 0;
   const { twinkleStars, shootingStars } = starsData;
+  let meteorFlare = 0;
 
   ctx.save();
   ctx.beginPath();
@@ -388,6 +389,7 @@ function drawSkyStarsAndFallingStars(ctx, width, horizonY, sec, starsData, visib
     const ty = (meteor.startY + meteor.dy * tailFrac) * horizonY;
 
     const fadeAlpha = Math.sin(u * Math.PI) * visibility;
+    meteorFlare = Math.max(meteorFlare, fadeAlpha);
     const grad = ctx.createLinearGradient(tx, ty, hx, hy);
     grad.addColorStop(0, `rgba(${meteor.tint.join(',')}, 0)`);
     grad.addColorStop(0.55, `rgba(${meteor.tint.join(',')}, ${(fadeAlpha * 0.72).toFixed(3)})`);
@@ -413,6 +415,7 @@ function drawSkyStarsAndFallingStars(ctx, width, horizonY, sec, starsData, visib
   }
 
   ctx.restore();
+  return meteorFlare;
 }
 
 function drawSkyLightningStrikes(
@@ -424,7 +427,7 @@ function drawSkyLightningStrikes(
   stormStrength,
   isClimax
 ) {
-  if (stormStrength <= 0.02) return;
+  if (stormStrength <= 0.02) return 0;
 
   ctx.save();
   ctx.beginPath();
@@ -494,6 +497,7 @@ function drawSkyLightningStrikes(
   }
 
   ctx.restore();
+  return maxFlash;
 }
 
 function drawMistyWaterClouds(ctx, width, horizonY, height, alpha) {
@@ -608,12 +612,14 @@ function drawTrebleSilkRibbon(ctx, cx, horizonY, shrineScale, p, sec, alpha) {
 }
 
 function drawClickRipples(ctx, stateRef, now) {
-  if (stateRef.current.ripples.length === 0) return;
+  if (stateRef.current.ripples.length === 0) return 0;
   const nextRipples = [];
+  let maxRippleEnergy = 0;
   for (const r of stateRef.current.ripples) {
     const age = Math.max(0, (now - r.t0) / 760);
     if (age >= 1) continue;
     nextRipples.push(r);
+    maxRippleEnergy = Math.max(maxRippleEnergy, 1 - age);
     const radius = Math.max(1, 14 + age * 165);
     const alpha = (1 - age) * 0.78;
 
@@ -632,6 +638,7 @@ function drawClickRipples(ctx, stateRef, now) {
     ctx.restore();
   }
   stateRef.current.ripples = nextRipples;
+  return maxRippleEnergy;
 }
 
 function splitVerticalGraphemes(str, locale) {
@@ -748,6 +755,134 @@ const PAIR_TRAIN_GAPS = [
   'gap-3 sm:gap-5 md:gap-7',
 ];
 
+function updateReactiveLoadingBanner({
+  now,
+  sec,
+  p,
+  toBlue,
+  toPinkStorm,
+  toMonoClimax,
+  unifiedTriggerP,
+  lightningFlash,
+  meteorFlare,
+  beamIntensity,
+  rippleEnergy,
+  pointer,
+  refs,
+}) {
+  const {
+    bottomLoadingRef,
+    loadingPlaqueRef,
+    loadingWordRef,
+    loadingSubtitleRef,
+    loadingProgressBarRef,
+    loadingOrbRef,
+    loadingSwaraRefs,
+    loadingPetalRefs,
+  } = refs;
+  if (!bottomLoadingRef.current) return;
+
+  const loadingFadeOut = 1 - smoothstep(0.76, 0.87, p);
+  bottomLoadingRef.current.style.opacity = String(loadingFadeOut);
+  if (loadingFadeOut <= 0.01) return;
+
+  // Dynamic Act palette matching website + shrine stages
+  let accentRgb = mixRgb([214, 108, 68], [170, 137, 80], toBlue);
+  accentRgb = mixRgb(accentRgb, [233, 166, 183], toPinkStorm);
+  accentRgb = mixRgb(accentRgb, [250, 246, 236], toMonoClimax);
+
+  // Synced Veena pluck & Swara pulse (mirrors ShrineMaidenHero 2.8s / 1.4s harmonic cadence)
+  const veenaStrum = 0.5 + 0.5 * Math.sin((sec * Math.PI * 2) / 2.8);
+  const swaraBeat = Math.pow(0.5 + 0.5 * Math.sin(sec * 4.5), 2);
+  const triggerDistance = Math.abs(p - unifiedTriggerP);
+  const trainTriggerSurge = triggerDistance < 0.045 ? 1 - triggerDistance / 0.045 : 0;
+
+  const totalEnergy = clamp01(
+    lightningFlash * 0.95 +
+      rippleEnergy * 0.8 +
+      beamIntensity * 0.7 +
+      meteorFlare * 0.45 +
+      trainTriggerSurge * 0.65
+  );
+
+  // Smooth pointer wind-parallax & gentle atmospheric levitation
+  pointer.curX = lerp(pointer.curX, pointer.targetX, 0.08);
+  pointer.curY = lerp(pointer.curY, pointer.targetY, 0.08);
+  pointer.targetX *= 0.992;
+  pointer.targetY *= 0.992;
+
+  const jitterX = lightningFlash > 0.12 ? Math.sin(now * 0.24) * lightningFlash * 2.4 : 0;
+  const jitterY = lightningFlash > 0.12 ? Math.cos(now * 0.31) * lightningFlash * 1.4 : 0;
+  const parallaxX = pointer.curX * 7 + jitterX;
+  const parallaxY = pointer.curY * 4 + Math.sin(sec * 2.1) * 2.2 + jitterY;
+  const plaqueScale = 1 + rippleEnergy * 0.065 + lightningFlash * 0.025 + trainTriggerSurge * 0.03;
+
+  const glowColor = lightningFlash > 0.18 ? [250, 246, 236] : accentRgb;
+  const sheenPct = clamp01(0.5 + pointer.curX * 0.35) * 100;
+
+  if (loadingPlaqueRef.current) {
+    const plaque = loadingPlaqueRef.current;
+    plaque.style.transform = `translate3d(${parallaxX.toFixed(2)}px, ${parallaxY.toFixed(2)}px, 0) scale(${plaqueScale.toFixed(4)})`;
+    plaque.style.borderColor = `rgba(${glowColor.join(',')}, ${(0.42 + totalEnergy * 0.48 + veenaStrum * 0.1).toFixed(3)})`;
+    plaque.style.boxShadow = [
+      '0 12px 34px -10px rgba(8, 15, 11, 0.84)',
+      `0 0 ${(14 + totalEnergy * 26).toFixed(1)}px rgba(${glowColor.join(',')}, ${(0.18 + totalEnergy * 0.42).toFixed(3)})`,
+      `inset 0 0 ${(12 + veenaStrum * 10).toFixed(1)}px rgba(${accentRgb.join(',')}, ${(0.08 + totalEnergy * 0.2).toFixed(3)})`,
+    ].join(', ');
+    plaque.style.backgroundImage = `radial-gradient(circle at ${sheenPct.toFixed(1)}% 20%, rgba(${glowColor.join(',')}, ${(0.16 + totalEnergy * 0.2).toFixed(3)}), transparent 68%)`;
+  }
+
+  if (loadingWordRef.current) {
+    loadingWordRef.current.style.color = lightningFlash > 0.3 ? '#FFFFFF' : '#FAF6EC';
+    loadingWordRef.current.style.textShadow = [
+      `0 0 ${(8 + totalEnergy * 18).toFixed(1)}px rgba(${glowColor.join(',')}, ${(0.45 + totalEnergy * 0.5).toFixed(3)})`,
+      '0 1px 6px rgba(20, 35, 27, 0.96)',
+      `3px 3px 0 rgba(${accentRgb.join(',')}, ${(0.22 + beamIntensity * 0.32).toFixed(3)})`,
+    ].join(', ');
+  }
+
+  if (loadingSubtitleRef.current) {
+    loadingSubtitleRef.current.style.textShadow = `0 0 ${(6 + rippleEnergy * 14 + lightningFlash * 16).toFixed(1)}px rgba(${accentRgb.join(',')}, ${(0.35 + totalEnergy * 0.45).toFixed(3)}), 0 1px 6px rgba(10, 18, 13, 0.96)`;
+  }
+
+  const barFill = clamp01(p / 0.85);
+  if (loadingProgressBarRef.current) {
+    loadingProgressBarRef.current.style.transform = `scaleX(${barFill.toFixed(4)})`;
+    loadingProgressBarRef.current.style.background = `linear-gradient(90deg, rgba(170, 137, 80, 0.9), rgba(${glowColor.join(',')}, 1), rgba(233, 166, 183, 0.98))`;
+    loadingProgressBarRef.current.style.boxShadow = `0 0 ${(6 + totalEnergy * 12).toFixed(1)}px rgba(${glowColor.join(',')}, ${(0.55 + totalEnergy * 0.45).toFixed(3)})`;
+  }
+
+  if (loadingOrbRef.current) {
+    const orbScale = 1 + veenaStrum * 0.35 + rippleEnergy * 0.8 + lightningFlash * 0.65;
+    loadingOrbRef.current.style.left = `${(barFill * 100).toFixed(2)}%`;
+    loadingOrbRef.current.style.transform = `translate3d(-50%, -50%, 0) rotate(${(45 + sec * 32).toFixed(1)}deg) scale(${orbScale.toFixed(3)})`;
+    loadingOrbRef.current.style.backgroundColor = `rgb(${glowColor.join(',')})`;
+    loadingOrbRef.current.style.boxShadow = `0 0 ${(8 + totalEnergy * 14).toFixed(1)}px rgba(${glowColor.join(',')}, 0.9)`;
+  }
+
+  for (let i = 0; i < loadingSwaraRefs.current.length; i += 1) {
+    const bar = loadingSwaraRefs.current[i];
+    if (!bar) continue;
+    const wave = 0.35 + 0.65 * Math.abs(Math.sin(sec * 3.8 + i * 0.95));
+    const scaleY =
+      clamp01(0.28 + wave * 0.5 + veenaStrum * 0.28 + swaraBeat * 0.25 + totalEnergy * 0.72) * 1.15;
+    bar.style.transform = `scaleY(${scaleY.toFixed(3)})`;
+    bar.style.backgroundColor =
+      lightningFlash > 0.25 ? '#FAF6EC' : i % 2 === 0 ? '#E9A6B7' : '#AA8950';
+    bar.style.opacity = String((0.55 + totalEnergy * 0.45).toFixed(2));
+  }
+
+  for (let i = 0; i < loadingPetalRefs.current.length; i += 1) {
+    const petal = loadingPetalRefs.current[i];
+    if (!petal) continue;
+    const dir = i === 0 ? 1 : -1;
+    const rot =
+      Math.sin(sec * 1.7 + i) * 14 * dir + pointer.curX * 12 * dir + rippleEnergy * 35 * dir;
+    const sc = 1 + veenaStrum * 0.14 + totalEnergy * 0.28;
+    petal.style.transform = `rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+  }
+}
+
 function createRandomTrainLocations() {
   return {
     swapLeftOrder: Math.random() < 0.5,
@@ -780,9 +915,16 @@ export function ToriiShrineIntroProvider({ children }) {
   const leftTextRef = useRef(null);
   const leftRussianTextRef = useRef(null);
   const rightJapaneseTextRef = useRef(null);
-  const rightHebrewTextRef = useRef(null);
+  const rightMalayalamTextRef = useRef(null);
   const climaxTextRef = useRef(null);
   const bottomLoadingRef = useRef(null);
+  const loadingPlaqueRef = useRef(null);
+  const loadingWordRef = useRef(null);
+  const loadingSubtitleRef = useRef(null);
+  const loadingProgressBarRef = useRef(null);
+  const loadingOrbRef = useRef(null);
+  const loadingSwaraRefs = useRef([]);
+  const loadingPetalRefs = useRef([]);
   const finaleWrapRef = useRef(null);
   const finaleWordRef = useRef(null);
   const finaleGlitchARef = useRef(null);
@@ -797,6 +939,7 @@ export function ToriiShrineIntroProvider({ children }) {
     startTime: 0,
     boostOffsetMs: 0,
     ripples: [],
+    pointer: { targetX: 0, targetY: 0, curX: 0, curY: 0 },
     lastAct: 1,
     dismissed: false,
   });
@@ -827,6 +970,7 @@ export function ToriiShrineIntroProvider({ children }) {
       startTime: performance.now(),
       boostOffsetMs: 0,
       ripples: [],
+      pointer: { targetX: 0, targetY: 0, curX: 0, curY: 0 },
       lastAct: 1,
       dismissed: false,
     };
@@ -935,7 +1079,7 @@ export function ToriiShrineIntroProvider({ children }) {
       cachedHeights.leftLead = leftTextRef.current?.offsetHeight || height * 1.1;
       cachedHeights.leftDescend = leftRussianTextRef.current?.offsetHeight || height * 1.1;
       cachedHeights.rightLead = rightJapaneseTextRef.current?.offsetHeight || height * 0.75;
-      cachedHeights.rightDescend = rightHebrewTextRef.current?.offsetHeight || height * 1.1;
+      cachedHeights.rightDescend = rightMalayalamTextRef.current?.offsetHeight || height * 1.1;
     };
 
     const syncSize = () => {
@@ -954,7 +1098,13 @@ export function ToriiShrineIntroProvider({ children }) {
     if (document.fonts?.ready) {
       document.fonts.ready.then(measureTrainHeights).catch(() => {});
     }
+    const onPointerMove = (e) => {
+      if (!width || !height) return;
+      stateRef.current.pointer.targetX = clamp01(e.clientX / width) * 2 - 1;
+      stateRef.current.pointer.targetY = clamp01(e.clientY / height) * 2 - 1;
+    };
     window.addEventListener('resize', syncSize);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     const FINALE_START = 13200 / durationMs; // Exact 2.0s white-screen crest & glitch finale at end
     const GLITCH_1_SAMPLES = ['WΞL#O░E', '▓E░COよ', 'よ▓ｺE░'];
@@ -1283,12 +1433,19 @@ export function ToriiShrineIntroProvider({ children }) {
 
       // 3.5 Sky Falling Stars / Shooting Stars (Acts 1–3) & Storm Lightning Strikes (late Act 2 -> Act 4)
       const starVisibility = (1 - smoothstep(0.79, 0.88, p)) * 0.95;
-      drawSkyStarsAndFallingStars(ctx, width, horizonY, sec, starsData, starVisibility);
+      const meteorFlare = drawSkyStarsAndFallingStars(
+        ctx,
+        width,
+        horizonY,
+        sec,
+        starsData,
+        starVisibility
+      );
 
       const lightningStrength =
         Math.max(smoothstep(0.28, 0.46, p), smoothstep(0.55, 0.78, p)) *
         (1 - smoothstep(0.92, 0.98, p));
-      drawSkyLightningStrikes(
+      const lightningFlash = drawSkyLightningStrikes(
         ctx,
         width,
         horizonY,
@@ -1374,7 +1531,7 @@ export function ToriiShrineIntroProvider({ children }) {
       }
 
       // 8. Click Ripples
-      drawClickRipples(ctx, stateRef, now);
+      const rippleEnergy = drawClickRipples(ctx, stateRef, now);
 
       // 9. Warm Ivory Flash Exit -> Crisp White Finale Screen (0.89 -> 1.00 of shrine phase)
       const whiteFlash = smoothstep(0.89, 0.965, p);
@@ -1389,10 +1546,35 @@ export function ToriiShrineIntroProvider({ children }) {
 
       // 10. Direct GPU Transform Updates matching e:\Downloads\intro.mp4 scroll cadence
       const fadeOut = 1 - smoothstep(0.89, 0.955, p);
-      if (bottomLoadingRef.current) {
-        const loadingFadeOut = 1 - smoothstep(0.76, 0.87, p);
-        bottomLoadingRef.current.style.opacity = String(loadingFadeOut);
-      }
+      const maxLeadH = Math.max(cachedHeights.leftLead, cachedHeights.rightLead);
+      const maxDescendH = Math.max(cachedHeights.leftDescend, cachedHeights.rightDescend);
+      const leadSpanPx = Math.max(height * 1.6, height * 0.96 + maxLeadH + 36);
+      const unifiedTriggerP = 0.01 + 0.68 * clamp01((height * 0.96 - height * 0.25) / leadSpanPx);
+
+      updateReactiveLoadingBanner({
+        now,
+        sec,
+        p,
+        toBlue,
+        toPinkStorm,
+        toMonoClimax,
+        unifiedTriggerP,
+        lightningFlash,
+        meteorFlare,
+        beamIntensity,
+        rippleEnergy,
+        pointer: stateRef.current.pointer,
+        refs: {
+          bottomLoadingRef,
+          loadingPlaqueRef,
+          loadingWordRef,
+          loadingSubtitleRef,
+          loadingProgressBarRef,
+          loadingOrbRef,
+          loadingSwaraRefs,
+          loadingPetalRefs,
+        },
+      });
       if (horizonSvgRef.current) {
         const waveBreath = act12Weight > 0.05 ? Math.sin(sec * 2.1) * 0.06 * act12Weight : 0;
         const horizonScaleY = lerp(1, 0.56, cameraZoomOut) + waveBreath;
@@ -1409,12 +1591,7 @@ export function ToriiShrineIntroProvider({ children }) {
         gridOverlayRef.current.style.opacity = String(gOp);
       }
 
-      // Synchronized deterministic 4-train motion (Left: Tamil ↑ + Russian ↓, Right: Japanese ↑ + Hebrew ↓)
-      const maxLeadH = Math.max(cachedHeights.leftLead, cachedHeights.rightLead);
-      const maxDescendH = Math.max(cachedHeights.leftDescend, cachedHeights.rightDescend);
-      const leadSpanPx = Math.max(height * 1.6, height * 0.96 + maxLeadH + 36);
-      const unifiedTriggerP = 0.01 + 0.68 * clamp01((height * 0.96 - height * 0.25) / leadSpanPx);
-
+      // Synchronized deterministic 4-train motion (Left: Tamil ↑ + Russian ↓, Right: Japanese ↑ + Malayalam ↓)
       updateVerticalTrainPair(
         leftTextRef,
         leftRussianTextRef,
@@ -1431,7 +1608,7 @@ export function ToriiShrineIntroProvider({ children }) {
       );
       updateVerticalTrainPair(
         rightJapaneseTextRef,
-        rightHebrewTextRef,
+        rightMalayalamTextRef,
         p,
         height,
         fadeOut,
@@ -1545,6 +1722,7 @@ export function ToriiShrineIntroProvider({ children }) {
 
     return () => {
       window.removeEventListener('resize', syncSize);
+      window.removeEventListener('pointermove', onPointerMove);
       window.cancelAnimationFrame(rafId);
     };
   }, [isOpen, reducedMotion, runId, dismissIntro]);
@@ -1601,9 +1779,9 @@ export function ToriiShrineIntroProvider({ children }) {
     () => splitVerticalGraphemes(text.rightJapaneseScroll, 'ja'),
     [text.rightJapaneseScroll]
   );
-  const hebrewGraphemes = useMemo(
-    () => splitVerticalGraphemes(text.rightHebrewScroll, 'he'),
-    [text.rightHebrewScroll]
+  const malayalamGraphemes = useMemo(
+    () => splitVerticalGraphemes(text.rightMalayalamScroll, 'ml'),
+    [text.rightMalayalamScroll]
   );
 
   return (
@@ -1682,7 +1860,7 @@ export function ToriiShrineIntroProvider({ children }) {
             />
           </div>
 
-          {/* Right Side Pair (symmetric): Japanese (bottom -> top) & Hebrew (top -> down) with randomized horizontal locations */}
+          {/* Right Side Pair (symmetric): Japanese (bottom -> top) & Malayalam (top -> down) with randomized horizontal locations */}
           <div
             className={`pointer-events-none absolute top-0 z-[5] flex items-start ${
               trainLocations.swapRightOrder ? 'flex-row' : 'flex-row-reverse'
@@ -1701,15 +1879,16 @@ export function ToriiShrineIntroProvider({ children }) {
               bright
             />
             <VerticalTrainColumn
-              trainRef={rightHebrewTextRef}
-              testId="intro-hebrew-scroll"
-              text={text.rightHebrewScroll}
-              graphemes={hebrewGraphemes}
-              fontFamily='"Noto Sans Hebrew", "Arial", sans-serif'
+              trainRef={rightMalayalamTextRef}
+              testId="intro-malayalam-scroll"
+              text={text.rightMalayalamScroll}
+              graphemes={malayalamGraphemes}
+              fontFamily='"Noto Sans Malayalam", "Kartika", sans-serif'
               initialTransform={
                 reducedMotion ? 'translate3d(0, 8vh, 0)' : 'translate3d(0, -140vh, 0)'
               }
               initialOpacity={reducedMotion ? 1 : 0}
+              bright
             />
           </div>
 
@@ -1736,28 +1915,138 @@ export function ToriiShrineIntroProvider({ children }) {
             </div>
           </div>
 
-          {/* Clean Centered LOADING & cmdr. PradeepKumar welcomes you Banner */}
+          {/* Reactive Shrine & Manga-Aesthetic Centered LOADING Banner */}
           <div
             ref={bottomLoadingRef}
-            className="pointer-events-none fixed inset-x-0 bottom-5 z-[8] flex flex-col items-center justify-center px-4 text-center sm:bottom-8"
+            className="pointer-events-none fixed inset-x-0 bottom-4 z-[8] flex justify-center px-4 sm:bottom-7"
           >
-            <span
-              className="font-mono text-sm font-bold tracking-[0.42em] text-white uppercase sm:text-base"
+            <div
+              ref={loadingPlaqueRef}
+              data-testid="intro-loading-plaque"
+              className="manga-halftone-dark relative inline-flex max-w-[92vw] flex-col items-center rounded-xl border border-[#AA8950]/55 bg-[#14231B]/78 px-6 py-2.5 text-center backdrop-blur-md will-change-transform sm:px-9 sm:py-3"
               style={{
-                textShadow:
-                  '0 0 12px rgba(255, 255, 255, 0.45), 0 1px 6px rgba(20, 35, 27, 0.92), 0 2px 14px rgba(0, 0, 0, 0.85)',
+                boxShadow:
+                  '0 12px 34px -10px rgba(8, 15, 11, 0.84), 0 0 18px rgba(170, 137, 80, 0.24)',
               }}
             >
-              {text.loadingPrefix}
-            </span>
-            <span
-              className="font-display mt-1 text-sm font-semibold tracking-[0.06em] text-[#FAF6EC] sm:text-base md:text-lg"
-              style={{
-                textShadow: '0 1px 6px rgba(20, 35, 27, 0.95), 0 2px 12px rgba(0, 0, 0, 0.88)',
-              }}
-            >
-              {text.welcomeSubtitle}
-            </span>
+              {/* Manga & Kolam Corner Filigree Notches */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1.5 left-1.5 h-2.5 w-2.5 border-t border-l border-[#AA8950]/75"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1.5 right-1.5 h-2.5 w-2.5 border-t border-r border-[#AA8950]/75"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-1.5 left-1.5 h-2.5 w-2.5 border-b border-l border-[#E9A6B7]/60"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-1.5 bottom-1.5 h-2.5 w-2.5 border-r border-b border-[#E9A6B7]/60"
+              />
+
+              {/* Top Row: Reactive Sakura Petals + Live Veena Swara Wave Bars + LOADING */}
+              <div className="relative flex items-center justify-center gap-2.5 sm:gap-3.5">
+                <svg
+                  ref={(el) => {
+                    loadingPetalRefs.current[0] = el;
+                  }}
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="h-3.5 w-3.5 shrink-0 will-change-transform sm:h-4 sm:w-4"
+                >
+                  <path
+                    d="M12 2 C14.4 6 14.4 9.5 12 12 C9.6 9.5 9.6 6 12 2 Z M12 12 C15.8 9.4 19.3 9.4 22 12 C18.5 14.4 15.2 14.2 12 12 Z M12 12 C14.5 15.8 14.5 19.4 12 22 C9.5 18.6 9.5 15.2 12 12 Z M12 12 C8.5 14.4 5 14.4 2 12 C5.6 9.5 8.8 9.5 12 12 Z"
+                    fill="#E9A6B7"
+                  />
+                  <circle cx="12" cy="12" r="2.2" fill="#AA8950" />
+                </svg>
+
+                <div aria-hidden="true" className="flex h-3.5 items-center gap-[3px]">
+                  {[0, 1, 2].map((idx) => (
+                    <span
+                      key={`swara-l-${idx}`}
+                      ref={(el) => {
+                        loadingSwaraRefs.current[idx] = el;
+                      }}
+                      className="h-full w-[2px] origin-center rounded-full bg-[#AA8950] will-change-transform"
+                    />
+                  ))}
+                </div>
+
+                <span
+                  ref={loadingWordRef}
+                  className="font-display relative text-sm font-black tracking-[0.42em] text-[#FAF6EC] uppercase sm:text-base"
+                  style={{
+                    textShadow:
+                      '0 0 12px rgba(233, 166, 183, 0.48), 0 1px 6px rgba(20, 35, 27, 0.96), 3px 3px 0 rgba(170, 137, 80, 0.25)',
+                  }}
+                >
+                  {text.loadingPrefix}
+                </span>
+
+                <div aria-hidden="true" className="flex h-3.5 items-center gap-[3px]">
+                  {[3, 4, 5].map((idx) => (
+                    <span
+                      key={`swara-r-${idx}`}
+                      ref={(el) => {
+                        loadingSwaraRefs.current[idx] = el;
+                      }}
+                      className="h-full w-[2px] origin-center rounded-full bg-[#E9A6B7] will-change-transform"
+                    />
+                  ))}
+                </div>
+
+                <svg
+                  ref={(el) => {
+                    loadingPetalRefs.current[1] = el;
+                  }}
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="h-3.5 w-3.5 shrink-0 will-change-transform sm:h-4 sm:w-4"
+                >
+                  <path
+                    d="M12 2 C14.4 6 14.4 9.5 12 12 C9.6 9.5 9.6 6 12 2 Z M12 12 C15.8 9.4 19.3 9.4 22 12 C18.5 14.4 15.2 14.2 12 12 Z M12 12 C14.5 15.8 14.5 19.4 12 22 C9.5 18.6 9.5 15.2 12 12 Z M12 12 C8.5 14.4 5 14.4 2 12 C5.6 9.5 8.8 9.5 12 12 Z"
+                    fill="#E9A6B7"
+                  />
+                  <circle cx="12" cy="12" r="2.2" fill="#AA8950" />
+                </svg>
+              </div>
+
+              {/* Reactive Temple Gold & Blossom Horizon Progress Thread */}
+              <div
+                aria-hidden="true"
+                className="relative my-2 h-[2px] w-44 max-w-full overflow-visible rounded-full bg-[#FAF6EC]/15 sm:w-64"
+              >
+                <div
+                  ref={loadingProgressBarRef}
+                  className="h-full w-full origin-left rounded-full will-change-transform"
+                  style={{
+                    transform: reducedMotion ? 'scaleX(1)' : 'scaleX(0.05)',
+                    background: 'linear-gradient(90deg, #AA8950, #E9A6B7)',
+                    boxShadow: '0 0 8px rgba(233, 166, 183, 0.55)',
+                  }}
+                />
+                <span
+                  ref={loadingOrbRef}
+                  className="absolute top-1/2 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[1px] bg-[#FAF6EC] will-change-transform"
+                  style={{ boxShadow: '0 0 8px rgba(250, 246, 236, 0.85)' }}
+                />
+              </div>
+
+              {/* Welcome Signature */}
+              <span
+                ref={loadingSubtitleRef}
+                className="font-display text-xs font-semibold tracking-[0.09em] text-[#FAF6EC] sm:text-sm md:text-[15px]"
+                style={{
+                  textShadow: '0 0 10px rgba(170, 137, 80, 0.38), 0 1px 6px rgba(10, 18, 13, 0.96)',
+                }}
+              >
+                {text.welcomeSubtitle}
+              </span>
+            </div>
           </div>
 
           {/* White-Screen 2s Crest Logo + Glitching WELCOME -> Japanese -> Tamil Finale */}

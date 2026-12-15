@@ -15,7 +15,7 @@ test.describe('Torii Shrine Loading Intro & Interactive Optical Reveal', () => {
     await expect(page.getByText(/இன்று இணைந்ததற்கு நன்றி/)).toBeAttached();
     await expect(page.getByText(/Спасибо за визит/)).toBeAttached();
     await expect(page.getByText(/本日はようこそ私のサイトへ/)).toBeAttached();
-    await expect(page.getByText(/תודה שהצטרפתם היום/)).toBeAttached();
+    await expect(page.getByText(/ഇന്ന് എന്നോടൊപ്പം ചേർന്നതിന് നന്ദി/)).toBeAttached();
     await expect(page.getByText('光の女神となる')).toBeAttached();
     await expect(page.getByText('LOADING', { exact: true })).toBeVisible();
     await expect(page.getByText('cmdr. PradeepKumar welcomes you')).toBeVisible();

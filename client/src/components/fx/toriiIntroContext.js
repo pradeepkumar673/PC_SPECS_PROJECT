@@ -10,7 +10,8 @@ export const SHRINE_INTRO_CONFIG = {
     leftScroll: 'இன்று இணைந்ததற்கு நன்றி என் இணையதளத்திற்கு வரவேற்கிறேன் படைப்புகளை ஆராய்ந்து தொடர்பு கொள்ளுங்கள்',
     leftRussianScroll: 'Спасибо за визит добро пожаловать на сайт смотрите работы и пишите',
     rightJapaneseScroll: '本日はようこそ私のサイトへ ぜひ最新作を見てつながりましょう',
-    rightHebrewScroll: 'תודה שהצטרפתם היום ברוכים הבאים לאתר שלי חקרו את יצירותיי וצרו קשר',
+    rightMalayalamScroll:
+      'ഇന്ന് എന്നോടൊപ്പം ചേർന്നതിന് നന്ദി എന്റെ വെബ്സൈറ്റിലേക്ക് ഹൃദയം നിറഞ്ഞ സ്വാഗതം പുതിയ സൃഷ്ടികൾ കണ്ട് ബന്ധപ്പെടുക',
     climaxTitle: '光の女神となる',
     loadingPrefix: 'LOADING',
     welcomeSubtitle: 'cmdr. PradeepKumar welcomes you',
