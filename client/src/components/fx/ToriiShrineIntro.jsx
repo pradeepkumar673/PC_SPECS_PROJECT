@@ -161,6 +161,159 @@ function buildInkStreakTexture() {
 }
 
 /**
+ * Draws the elevated Blossom Sun framing behind the temple: starts as a warm horizon halo,
+ * flickers into view via sliced horizontal glitch bands and chromatic tear bars (~p=0.36..0.43),
+ * and locks crisply into its full cream-to-blossom gradient disc.
+ */
+function drawGlitchingBlossomSun(
+  ctx,
+  cx,
+  width,
+  height,
+  horizonY,
+  sec,
+  p,
+  cameraZoomOut,
+  toBlue,
+  isMobile
+) {
+  const moonRadius = Math.max(
+    38,
+    Math.min(width, height) * lerp(isMobile ? 0.42 : 0.32, isMobile ? 0.22 : 0.16, cameraZoomOut)
+  );
+  const moonCenterY = horizonY - moonRadius * 0.28;
+  const moonVisible = 1 - smoothstep(0.83, 0.91, p);
+  if (moonVisible <= 0.01) return;
+
+  const glitchStart = 0.36;
+  const glitchEnd = 0.43;
+  const inSunGlitch = p >= glitchStart && p < glitchEnd;
+  const sunLocked = p >= glitchEnd;
+  const glitchProgress = clamp01((p - glitchStart) / (glitchEnd - glitchStart));
+
+  const glitchFrame = Math.floor(sec * 24);
+  const hash = (n) => {
+    const s = Math.sin(n * 191.3 + glitchFrame * 57.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+
+  const makeDiscGradient = () => {
+    const discGrad = ctx.createRadialGradient(
+      cx,
+      moonCenterY - moonRadius * 0.15,
+      moonRadius * 0.1,
+      cx,
+      moonCenterY,
+      moonRadius
+    );
+    discGrad.addColorStop(0, '#FAF6EC');
+    discGrad.addColorStop(0.68, '#F4C8D2');
+    discGrad.addColorStop(1, '#E9A6B7');
+    return discGrad;
+  };
+
+  ctx.save();
+
+  // Ambient horizon eclipse halo before and during the glitch lock
+  const eclipseFade = sunLocked ? 0 : inSunGlitch ? 1 - glitchProgress * 0.8 : 1;
+  if (eclipseFade > 0.02) {
+    const eclipsePulse = 1 + 0.14 * Math.sin(sec * 2.2);
+    ctx.globalAlpha = moonVisible * eclipseFade * 0.9;
+    const eclipseRgb = mixRgb([169, 76, 54], [113, 138, 93], toBlue);
+    const eclipseCore = mixRgb([214, 110, 74], [170, 137, 80], toBlue);
+    const eclipseGrad = ctx.createRadialGradient(
+      cx,
+      horizonY,
+      moonRadius * 0.18 * eclipsePulse,
+      cx,
+      horizonY,
+      moonRadius * 1.25 * eclipsePulse
+    );
+    eclipseGrad.addColorStop(0, `rgba(${eclipseCore.join(',')}, 0.72)`);
+    eclipseGrad.addColorStop(0.55, `rgba(${eclipseRgb.join(',')}, 0.38)`);
+    eclipseGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = eclipseGrad;
+    ctx.beginPath();
+    ctx.arc(cx, horizonY, moonRadius * 1.25 * eclipsePulse, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (inSunGlitch) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, width, horizonY + 1);
+    ctx.clip();
+
+    const sunFlickerOn = hash(glitchFrame) > 0.18;
+    if (sunFlickerOn) {
+      const discGrad = makeDiscGradient();
+      const topY = Math.max(0, moonCenterY - moonRadius);
+      const bottomY = Math.min(horizonY + 1, moonCenterY + moonRadius);
+      const totalH = Math.max(1, bottomY - topY);
+
+      // Horizontal sliced bands warping into alignment as glitchProgress -> 1
+      const sliceCount = 11;
+      for (let b = 0; b < sliceCount; b += 1) {
+        const sliceTop = topY + (b / sliceCount) * totalH;
+        const sliceH = Math.ceil(totalH / sliceCount) + 1;
+        const jitterAmp = lerp(moonRadius * 0.45, 6, glitchProgress);
+        const shiftX = (hash(20 + b) - 0.5) * jitterAmp;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, sliceTop, width, sliceH);
+        ctx.clip();
+
+        // Chromatic cyan-sage & ivory tear ghosts on odd slices early in glitch
+        if (b % 3 === 0 && glitchProgress < 0.85) {
+          ctx.globalAlpha = moonVisible * (0.45 * (1 - glitchProgress * 0.4));
+          ctx.fillStyle = b % 2 === 0 ? '#718A5D' : '#FAF6EC';
+          ctx.beginPath();
+          ctx.arc(cx - shiftX * 0.65, moonCenterY, moonRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.globalAlpha = moonVisible * lerp(0.55, 0.98, glitchProgress);
+        ctx.fillStyle = discGrad;
+        ctx.beginPath();
+        ctx.arc(cx + shiftX, moonCenterY, moonRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Crisp horizontal tear & scanline bars across the sun silhouette
+      for (let sIdx = 0; sIdx < 7; sIdx += 1) {
+        const barW = moonRadius * (0.45 + hash(210 + sIdx) * 1.15);
+        const barH = 2 + hash(230 + sIdx) * 4;
+        const barX = cx - barW * 0.5 + (hash(250 + sIdx) - 0.5) * moonRadius * 0.9;
+        const barY = topY + hash(270 + sIdx) * (totalH - barH);
+        ctx.globalAlpha = moonVisible * (0.75 * (1 - glitchProgress * 0.45));
+        ctx.fillStyle = sIdx % 2 === 0 ? '#FAF6EC' : '#E9A6B7';
+        ctx.fillRect(barX, barY, barW, barH);
+      }
+    }
+    ctx.restore();
+  } else if (sunLocked) {
+    // Brief micro-settle jitter in the first ~30ms after locking, then crystal steady
+    const postLockFlicker = p < glitchEnd + 0.025 && hash(glitchFrame + 9) < 0.25 ? 0.78 : 1;
+    const settleShift = p < glitchEnd + 0.025 ? (hash(glitchFrame + 17) - 0.5) * 6 : 0;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, width, horizonY + 1);
+    ctx.clip();
+    ctx.globalAlpha = moonVisible * postLockFlicker;
+    ctx.fillStyle = makeDiscGradient();
+    ctx.beginPath();
+    ctx.arc(cx + settleShift, moonCenterY, moonRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+/**
  * Keeps the sky-to-land horizon clear at first, triggers a brief sudden glitch flash (~p=0.13..0.19),
  * and snaps distant temple-colored Dravidian hills (#1E3026 -> #14231B) cleanly upward starting
  * right at the land border (y <= horizonY) with zero intrusion inside the land and zero pink outlines.
@@ -1383,63 +1536,19 @@ export function ToriiShrineIntroProvider({ children }) {
         ctx.restore();
       }
 
-      // 3. Elevated Blossom Sun / Moon Halo Framing Behind the Temple Pyramid
-      const moonRadius = Math.max(
-        38,
-        Math.min(width, height) *
-          lerp(isMobile ? 0.42 : 0.32, isMobile ? 0.22 : 0.16, cameraZoomOut)
+      // 3. Elevated Blossom Sun / Moon Halo Glitch-In Framing Behind the Temple Pyramid
+      drawGlitchingBlossomSun(
+        ctx,
+        cx,
+        width,
+        height,
+        horizonY,
+        sec,
+        p,
+        cameraZoomOut,
+        toBlue,
+        isMobile
       );
-      const moonCenterY = horizonY - moonRadius * 0.28;
-      const moonSharpness = smoothstep(0.32, 0.56, p);
-      const moonVisible = 1 - smoothstep(0.83, 0.91, p);
-      if (moonVisible > 0.01) {
-        ctx.save();
-        if (moonSharpness > 0.2) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(0, 0, width, horizonY + 1);
-          ctx.clip();
-          ctx.globalAlpha = moonVisible * moonSharpness;
-          const discGrad = ctx.createRadialGradient(
-            cx,
-            moonCenterY - moonRadius * 0.15,
-            moonRadius * 0.1,
-            cx,
-            moonCenterY,
-            moonRadius
-          );
-          discGrad.addColorStop(0, '#FAF6EC');
-          discGrad.addColorStop(0.68, '#F4C8D2');
-          discGrad.addColorStop(1, '#E9A6B7');
-          ctx.fillStyle = discGrad;
-          ctx.beginPath();
-          ctx.arc(cx, moonCenterY, moonRadius, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-        if (moonSharpness < 0.95) {
-          const eclipsePulse = 1 + 0.14 * Math.sin(sec * 2.2);
-          ctx.globalAlpha = moonVisible * (1 - moonSharpness) * 0.9;
-          const eclipseRgb = mixRgb([169, 76, 54], [113, 138, 93], toBlue);
-          const eclipseCore = mixRgb([214, 110, 74], [170, 137, 80], toBlue);
-          const eclipseGrad = ctx.createRadialGradient(
-            cx,
-            horizonY,
-            moonRadius * 0.18 * eclipsePulse,
-            cx,
-            horizonY,
-            moonRadius * 1.25 * eclipsePulse
-          );
-          eclipseGrad.addColorStop(0, `rgba(${eclipseCore.join(',')}, 0.72)`);
-          eclipseGrad.addColorStop(0.55, `rgba(${eclipseRgb.join(',')}, 0.38)`);
-          eclipseGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = eclipseGrad;
-          ctx.beginPath();
-          ctx.arc(cx, horizonY, moonRadius * 1.25 * eclipsePulse, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
 
       // 3.5 Sky Falling Stars / Shooting Stars (Acts 1–3) & Storm Lightning Strikes (late Act 2 -> Act 4)
       const starVisibility = (1 - smoothstep(0.79, 0.88, p)) * 0.95;
