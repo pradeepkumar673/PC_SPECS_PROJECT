@@ -2,6 +2,223 @@ import './sakugaRegistry.js';
 
 let paletteSynced = false;
 let delegationAttached = false;
+let sfxWordIndex = 0;
+
+const MANGA_SFX_WORDS = ['BANG!', 'DANG!', 'BAM!', 'PAFF!', 'DON!!', 'DOKAN!', 'ZAP!'];
+const CALLOUT_THEMES = [
+  { bg: '#A94C36', fg: '#FAF6EC', stroke: '#14231B' }, // Crimson Vermilion + Cream
+  { bg: '#FFE59E', fg: '#14231B', stroke: '#14231B' }, // Warm Gold + Forest Ink
+  { bg: '#FAF6EC', fg: '#14231B', stroke: '#14231B' }, // Parchment Cream + Forest Ink
+  { bg: '#E9A6B7', fg: '#14231B', stroke: '#14231B' }, // Blossom Pink + Forest Ink
+];
+
+let calloutCanvas = null;
+let calloutCtx = null;
+let calloutRafId = 0;
+const activeCallouts = [];
+
+function ensureCalloutCanvas() {
+  if (typeof window === 'undefined' || typeof document === 'undefined' || !document.body) {
+    return null;
+  }
+  if (!calloutCanvas || !document.body.contains(calloutCanvas)) {
+    calloutCanvas = document.createElement('canvas');
+    calloutCanvas.setAttribute('aria-hidden', 'true');
+    calloutCanvas.setAttribute('data-sakuga-callout-canvas', 'true');
+    Object.assign(calloutCanvas.style, {
+      position: 'fixed',
+      inset: '0',
+      width: '100vw',
+      height: '100vh',
+      pointerEvents: 'none',
+      zIndex: '2147483647',
+    });
+    document.body.appendChild(calloutCanvas);
+    try {
+      calloutCtx = calloutCanvas.getContext('2d');
+    } catch {
+      calloutCtx = null;
+    }
+  }
+  if (!calloutCtx || typeof calloutCtx.fillText !== 'function') {
+    return null;
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  if (calloutCanvas.width !== Math.round(w * dpr) || calloutCanvas.height !== Math.round(h * dpr)) {
+    calloutCanvas.width = Math.round(w * dpr);
+    calloutCanvas.height = Math.round(h * dpr);
+  }
+  calloutCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx: calloutCtx, width: w, height: h };
+}
+
+function drawMiniStarburst(ctx, cx, cy, rx, ry, spikes, fill, stroke) {
+  const total = spikes * 2;
+  ctx.beginPath();
+  for (let i = 0; i < total; i += 1) {
+    const angle = (i / total) * Math.PI * 2 - Math.PI / 2;
+    const isOuter = i % 2 === 0;
+    const scaleR = isOuter ? (i % 4 === 0 ? 1.06 : 0.94) : 0.64;
+    const px = cx + Math.cos(angle) * rx * scaleR;
+    const py = cy + Math.sin(angle) * ry * scaleR;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+
+  // Hard offset comic drop shadow
+  ctx.save();
+  ctx.translate(2.5, 3);
+  ctx.fillStyle = '#14231B';
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = 2.6;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = stroke;
+  ctx.stroke();
+}
+
+function renderCalloutsFrame(now) {
+  calloutRafId = 0;
+  const surface = ensureCalloutCanvas();
+  if (!surface) {
+    activeCallouts.length = 0;
+    return;
+  }
+  const { ctx, width, height } = surface;
+  ctx.clearRect(0, 0, width, height);
+
+  for (let i = activeCallouts.length - 1; i >= 0; i -= 1) {
+    if (now - activeCallouts[i].startTime >= activeCallouts[i].duration) {
+      activeCallouts.splice(i, 1);
+    }
+  }
+
+  for (const item of activeCallouts) {
+    const t = Math.max(0, Math.min(1, (now - item.startTime) / item.duration));
+    // Snappy elastic pop: 0 -> 1.18 at t=0.18 -> settle 1.0 -> gentle shrink fade at end
+    let scale = 1;
+    if (t < 0.16) {
+      const k = t / 0.16;
+      scale = 0.42 + 0.76 * (1 - Math.pow(1 - k, 2.2));
+    } else if (t < 0.34) {
+      const k = (t - 0.16) / 0.18;
+      scale = 1.18 - 0.18 * k;
+    } else if (t > 0.72) {
+      const k = (t - 0.72) / 0.28;
+      scale = 1 - 0.16 * k;
+    }
+    const alpha = t > 0.74 ? Math.max(0, 1 - (t - 0.74) / 0.26) : 1;
+    const xPos = item.x + item.xDrift * t;
+    const yPos = item.y - 24 * Math.pow(t, 0.72);
+    const angleRad = ((item.tilt + 5 * t) * Math.PI) / 180;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(xPos, yPos);
+    ctx.rotate(angleRad);
+    ctx.scale(scale, scale);
+
+    ctx.font = 'italic 900 13px "Arial Black", "Impact", "Noto Sans", sans-serif';
+    const textW = Math.max(44, ctx.measureText(item.word).width);
+    const rx = textW * 0.76 + 16;
+    const ry = 22;
+
+    drawMiniStarburst(ctx, 0, 0, rx, ry, 9, item.theme.bg, item.theme.stroke);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (item.theme.fg !== '#14231B') {
+      ctx.lineWidth = 3.2;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#14231B';
+      ctx.strokeText(item.word, 0, 1);
+    }
+    ctx.fillStyle = item.theme.fg;
+    ctx.fillText(item.word, 0, 1);
+    ctx.restore();
+  }
+
+  if (activeCallouts.length > 0) {
+    calloutRafId = window.requestAnimationFrame(renderCalloutsFrame);
+  } else {
+    ctx.clearRect(0, 0, width, height);
+  }
+}
+
+/**
+ * Spawns a crisp small serrated manga comic callout ("BANG!", "DANG!", "BAM!", "DON!!")
+ * anchored cleanly beside the user's cursor so it stays sharp over both light and dark sections.
+ */
+export function spawnMangaSfxWord(clientX, clientY, customWord = null) {
+  if (typeof window === 'undefined' || typeof document === 'undefined' || !document.body) return;
+  try {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  } catch {
+    return;
+  }
+  if (!Number.isFinite(clientX) || !Number.isFinite(clientY) || (clientX === 0 && clientY === 0)) {
+    return;
+  }
+
+  const idx = sfxWordIndex;
+  const word = customWord || MANGA_SFX_WORDS[idx % MANGA_SFX_WORDS.length];
+  const theme = CALLOUT_THEMES[idx % CALLOUT_THEMES.length];
+  const tilt = idx % 2 === 0 ? -11 : 9;
+  const sideOffset = idx % 2 === 0 ? -44 : 44;
+  const xDrift = idx % 2 === 0 ? -12 : 12;
+  sfxWordIndex += 1;
+
+  const safeX = Math.max(70, Math.min(window.innerWidth - 70, clientX + sideOffset));
+  const safeY = Math.max(48, Math.min(window.innerHeight - 38, clientY - 34));
+
+  const surface = ensureCalloutCanvas();
+  if (!surface) return;
+
+  activeCallouts.push({
+    word,
+    theme,
+    tilt,
+    x: safeX,
+    y: safeY,
+    xDrift,
+    startTime: performance.now(),
+    duration: 920,
+  });
+
+  if (!calloutRafId) {
+    calloutRafId = window.requestAnimationFrame(renderCalloutsFrame);
+  }
+}
+
+/**
+ * Triggers authentic canvas Sakuga VFX + manga SFX effort directly at any mouse click point.
+ */
+export function fireSakugaAtPoint(clientX, clientY, word = null) {
+  if (typeof window === 'undefined') return;
+  syncSakugaTheme();
+  const fx = window.SakugaFX;
+  if (!fx || fx.calm) return;
+
+  const cx = clientX + (window.scrollX || 0);
+  const cy = clientY + (window.scrollY || 0);
+
+  try {
+    fx.burst?.(cx, cy, { r: 38, spikes: 11, life: 0.3 });
+    fx.shards?.(cx, cy, { n: 6, speed: 185, size: 6, life: 0.48, arc: 6.28, grav: 240 });
+    fx.ticks?.(cx + 6, cy - 8, { dir: -1.0, n: 3, r: 4, len: 13, fan: 0.46, life: 0.3 });
+    fx.puff?.(cx, cy + 4, { size: 6.5, n: 3, vx: 0, vy: -18, life: 0.38 });
+    fx.kira?.(cx - 10, cy - 12, { r: 10, life: 0.44 });
+    spawnMangaSfxWord(clientX, clientY, word);
+  } catch {
+    // Ignore benign canvas errors in headless environments
+  }
+}
 
 /**
  * Harmonizes window.SakugaFX palette & CSS variables with our Dark Forest / Warm Parchment /
@@ -352,14 +569,21 @@ function shouldSkipSakugaBlast(target) {
   return false;
 }
 
+const DROPDOWN_SELECTOR =
+  'select, option, [aria-haspopup="listbox"], [aria-haspopup="menu"], [aria-haspopup="true"], [role="combobox"], [role="listbox"], [role="menu"], [role="option"], [role="menuitem"]';
+
+function isDropdownControl(node) {
+  return Boolean(node && typeof node.closest === 'function' && node.closest(DROPDOWN_SELECTOR));
+}
+
 function isInsideNativeSakugaHost(event) {
   const path = typeof event.composedPath === 'function' ? event.composedPath() : [event.target];
   return path.some((node) => node?.tagName && String(node.tagName).startsWith('SAKUGA-'));
 }
 
 /**
- * Installs delegated Sakuga VFX listeners across buttons, links, tabs, and form controls,
- * while excluding cards/folders and dropdowns cleanly.
+ * Installs delegated Sakuga VFX listeners across every mouse click anywhere on the site
+ * (including dropdown triggers & menu items) as well as buttons, links, tabs, and inputs.
  */
 export function attachGlobalSakugaDelegation() {
   if (typeof document === 'undefined' || delegationAttached) return () => {};
@@ -368,19 +592,64 @@ export function attachGlobalSakugaDelegation() {
   const SELECTOR =
     'button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"]), [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="slider"]';
 
+  const isExcluded = (node) =>
+    !node ||
+    typeof node.closest !== 'function' ||
+    Boolean(node.closest('[data-testid="torii-shrine-intro"]')) ||
+    Boolean(node.closest('[data-sakuga-skip="true"]')) ||
+    Boolean(node.closest('[data-slot="confidential-folder"]'));
+
+  let lastDropdownFxTime = 0;
+
   const onPointerDown = (event) => {
     if (isInsideNativeSakugaHost(event)) return;
+    if (isExcluded(event.target)) return;
+    if (isDropdownControl(event.target)) {
+      if (
+        Number.isFinite(event.clientX) &&
+        Number.isFinite(event.clientY) &&
+        !(event.clientX === 0 && event.clientY === 0)
+      ) {
+        lastDropdownFxTime = performance.now();
+        fireSakugaAtPoint(event.clientX, event.clientY);
+      }
+      return;
+    }
     const target = event.target?.closest?.(SELECTOR);
-    if (shouldSkipSakugaBlast(target)) return;
-    fireSakugaEffect(target, 'press');
+    if (target && !shouldSkipSakugaBlast(target)) {
+      fireSakugaEffect(target, 'press');
+    }
   };
 
   const onClick = (event) => {
     if (isInsideNativeSakugaHost(event)) return;
+    if (isExcluded(event.target)) return;
+
+    if (isDropdownControl(event.target)) {
+      if (
+        event.detail > 0 &&
+        Number.isFinite(event.clientX) &&
+        Number.isFinite(event.clientY) &&
+        performance.now() - lastDropdownFxTime > 400
+      ) {
+        fireSakugaAtPoint(event.clientX, event.clientY);
+      }
+      return;
+    }
+
     const target = event.target?.closest?.(SELECTOR);
-    if (shouldSkipSakugaBlast(target)) return;
-    const kind = classifyInteractiveElement(target);
-    if (kind) fireSakugaEffect(target, kind);
+    if (target) {
+      if (!shouldSkipSakugaBlast(target)) {
+        const kind = classifyInteractiveElement(target);
+        if (kind) fireSakugaEffect(target, kind);
+      }
+      return;
+    }
+
+    // Fire Sakuga impact + manga sound effort wherever the user clicks on the page
+    if (event.detail > 0 && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
+      fireSakugaAtPoint(event.clientX, event.clientY);
+    }
   };
 
   const onKeyDown = (event) => {

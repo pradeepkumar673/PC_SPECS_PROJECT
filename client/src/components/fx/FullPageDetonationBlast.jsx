@@ -2,62 +2,107 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 
-const BLAST_COLORS = [
-  [255, 245, 214], // White-hot core
-  [255, 198, 92], // Amber spark
-  [244, 114, 58], // Vermilion fireball
-  [169, 76, 54], // Deep crimson blast
-  [233, 166, 183], // Website blossom flare accent
-];
+function createFireballAssets(originX, originY, diag) {
+  const maxRadius = Math.max(200, Math.min(340, diag * 0.24));
 
-function createBlastParticles(originX, originY, diag) {
-  const shards = Array.from({ length: 145 }, (_, idx) => {
-    const angle = (idx / 145) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
-    const speed = 260 + Math.random() * (diag * 0.95);
-    const color = BLAST_COLORS[idx % BLAST_COLORS.length];
-    return {
-      x: originX,
-      y: originY,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - Math.random() * 140,
-      size: 2.5 + Math.random() * 7.5,
-      rot: Math.random() * Math.PI * 2,
-      vRot: (Math.random() - 0.5) * 14,
-      drag: 0.955 + Math.random() * 0.025,
-      life: 0.9 + Math.random() * 1.15,
-      isShard: idx % 3 !== 0,
-      color,
-    };
-  });
-
-  const smokeClouds = Array.from({ length: 34 }, (_, idx) => {
-    const angle = (idx / 34) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
-    const speed = 110 + Math.random() * (diag * 0.36);
-    return {
-      x: originX,
-      y: originY,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 40,
-      baseR: 38 + Math.random() * 78,
-      maxScale: 1.7 + Math.random() * 1.4,
-      alpha: 0.36 + Math.random() * 0.24,
-      isWarm: idx % 4 === 0,
-    };
-  });
-
-  const speedRays = Array.from({ length: 42 }, (_, idx) => ({
-    angle: (idx / 42) * Math.PI * 2 + (idx % 2 === 0 ? 0.02 : -0.02),
-    width: 2 + (idx % 5) * 1.8,
-    reach: 0.55 + (idx % 4) * 0.22,
+  // Harmonic turbulence phases for ragged billowing cauliflower flame edges
+  const lobes = Array.from({ length: 24 }, (_, idx) => ({
+    phase: Math.random() * Math.PI * 2,
+    amp: 0.08 + (idx % 3) * 0.04,
   }));
 
-  return { shards, smokeClouds, speedRays };
+  // Thin crisp incandescent flying spark needles radiating outward
+  const sparkNeedles = Array.from({ length: 130 }, (_, idx) => {
+    const angle = (idx / 130) * Math.PI * 2 + (Math.random() - 0.5) * 0.18;
+    const speed = 280 + Math.random() * (diag * 0.58);
+    return {
+      x: originX,
+      y: originY,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - Math.random() * 90,
+      len: 12 + Math.random() * 30,
+      width: 1 + Math.random() * 1.5,
+      drag: 0.94 + Math.random() * 0.03,
+      life: 0.55 + Math.random() * 0.65,
+      hot: idx % 2 === 0,
+    };
+  });
+
+  // Ignition starburst rays at t = 0..0.18s
+  const flashSpikes = Array.from({ length: 24 }, (_, idx) => ({
+    angle: (idx / 24) * Math.PI * 2 + (Math.random() - 0.5) * 0.1,
+    len: 36 + (idx % 3) * 32 + Math.random() * 36,
+  }));
+
+  // Kinetic manga comic SFX callouts bursting around the fireball perimeter
+  const mangaCallouts = [
+    {
+      word: 'BANG!!',
+      angle: -2.42,
+      dist: maxRadius * 0.96,
+      rot: -0.26,
+      size: Math.round(Math.max(28, Math.min(46, maxRadius * 0.17))),
+      delay: 0.03,
+      fill: '#FAF6EC',
+      shadow: '#A94C36',
+    },
+    {
+      word: 'DANG!!',
+      angle: -0.82,
+      dist: maxRadius * 0.92,
+      rot: 0.22,
+      size: Math.round(Math.max(26, Math.min(42, maxRadius * 0.155))),
+      delay: 0.08,
+      fill: '#FFE59E',
+      shadow: '#C63D12',
+    },
+    {
+      word: 'DOKAN!!',
+      angle: 2.38,
+      dist: maxRadius * 0.88,
+      rot: -0.14,
+      size: Math.round(Math.max(22, Math.min(34, maxRadius * 0.13))),
+      delay: 0.13,
+      fill: '#E9A6B7',
+      shadow: '#14231B',
+    },
+  ];
+
+  return { maxRadius, lobes, sparkNeedles, flashSpikes, mangaCallouts };
+}
+
+function traceTurbulentFireball(ctx, cx, cy, baseR, timeSec, lobes, squishBottom = true) {
+  const verts = 160;
+  ctx.beginPath();
+  for (let i = 0; i <= verts; i += 1) {
+    const a = (i / verts) * Math.PI * 2;
+    const lobe = lobes[i % lobes.length];
+    let warp =
+      Math.sin(a * 6 + timeSec * 8.2) * 0.095 +
+      Math.cos(a * 11 - timeSec * 11.4) * 0.072 +
+      Math.sin(a * 17 + timeSec * 14.2) * 0.045 +
+      Math.cos(a * 25 - timeSec * 7.8) * 0.025 +
+      Math.sin(a * 33 + lobe.phase) * 0.015;
+
+    if (Math.sin(a) < -0.1) {
+      warp += Math.max(0, Math.sin(a * 8 + lobe.phase + timeSec * 10)) * 0.16;
+    }
+
+    const ryScale = squishBottom && Math.sin(a) > 0 ? 0.9 : 1.07;
+    const r = baseR * (1 + warp);
+    const x = cx + Math.cos(a) * r;
+    const y = cy + Math.sin(a) * r * ryScale;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
 }
 
 /**
- * Safe full-viewport blasting explosion triggered by SlideToDetonate.
- * Performs purely visual GPU canvas detonation across the entire screen
- * without deleting or mutating any application state or saved user data.
+ * Full-page EvilButtons-style SlideToDetonate explosion:
+ * 0-260ms whole-page warm amber/white thermal flash + sharp ignition starburst at the detonator end,
+ * blooming into a unified billowing turbulent plasma fireball with crisp crimson-orange flame perimeter,
+ * incandescent creamy-white core, spark needles, and screen tremor.
  */
 export function FullPageDetonationBlast({
   active = false,
@@ -91,172 +136,245 @@ export function FullPageDetonationBlast({
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const originX = origin?.x ?? width * 0.5;
-    const originY = origin?.y ?? height * 0.72;
     const diag = Math.hypot(width, height);
-    const { shards, smokeClouds, speedRays } = createBlastParticles(originX, originY, diag);
+    const maxRadiusEst = Math.max(200, Math.min(340, diag * 0.24));
+    const originX = Math.max(
+      maxRadiusEst * 0.55,
+      Math.min(width - maxRadiusEst * 0.85, origin?.x ?? width * 0.65)
+    );
+    const originY = origin?.y ?? height * 0.72;
+    const { maxRadius, lobes, sparkNeedles, flashSpikes, mangaCallouts } = createFireballAssets(
+      originX,
+      originY,
+      diag
+    );
 
-    // Safe viewport screen-shake tremor across the entire page container
     const appRoot = document.getElementById('root');
     if (appRoot && typeof appRoot.animate === 'function') {
       try {
         appRoot.animate(
           [
             { transform: 'translate3d(0, 0, 0) scale(1)' },
-            { transform: 'translate3d(-12px, 8px, 0) scale(1.012)', offset: 0.08 },
-            { transform: 'translate3d(14px, -10px, 0) scale(1.01)', offset: 0.18 },
-            { transform: 'translate3d(-10px, -6px, 0) scale(1.006)', offset: 0.3 },
-            { transform: 'translate3d(8px, 6px, 0) scale(1.004)', offset: 0.45 },
-            { transform: 'translate3d(-4px, 3px, 0)', offset: 0.65 },
+            { transform: 'translate3d(-10px, 7px, 0) scale(1.01)', offset: 0.08 },
+            { transform: 'translate3d(12px, -9px, 0) scale(1.008)', offset: 0.18 },
+            { transform: 'translate3d(-8px, -5px, 0) scale(1.005)', offset: 0.32 },
+            { transform: 'translate3d(6px, 4px, 0) scale(1.002)', offset: 0.5 },
+            { transform: 'translate3d(-3px, 2px, 0)', offset: 0.72 },
             { transform: 'translate3d(0, 0, 0) scale(1)' },
           ],
-          { duration: 640, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          { duration: 600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
         );
       } catch {
-        // Ignore in headless/test environments without full WAAPI support
+        // Ignore in headless/jsdom environments
       }
     }
 
-    const DURATION_MS = 2200;
+    const DURATION_MS = 1850;
     const start = performance.now();
     let lastTime = start;
     let rafId = 0;
 
     const renderFrame = (now) => {
       const elapsedMs = now - start;
+      const elapsedSec = elapsedMs / 1000;
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
       const t = Math.min(1, elapsedMs / DURATION_MS);
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Initial thermal core flash spanning the whole screen
-      if (t < 0.32) {
-        const flashP = t / 0.32;
-        const flashAlpha = Math.pow(1 - flashP, 2) * 0.88;
-        const coreGrad = ctx.createRadialGradient(
+      // 1. Whole-viewport warm amber-white thermal flash
+      if (t < 0.42) {
+        const fp = t / 0.42;
+        const screenAlpha = Math.pow(1 - fp, 1.85) * 0.9;
+        const flashGrad = ctx.createRadialGradient(
           originX,
           originY,
           8,
           originX,
           originY,
-          diag * (0.35 + flashP * 0.95)
+          diag * (0.48 + fp * 0.85)
         );
-        coreGrad.addColorStop(0, `rgba(255, 252, 235, ${flashAlpha.toFixed(3)})`);
-        coreGrad.addColorStop(0.28, `rgba(255, 168, 76, ${(flashAlpha * 0.82).toFixed(3)})`);
-        coreGrad.addColorStop(0.62, `rgba(169, 76, 54, ${(flashAlpha * 0.48).toFixed(3)})`);
-        coreGrad.addColorStop(1, 'rgba(20, 35, 27, 0)');
-        ctx.fillStyle = coreGrad;
+        flashGrad.addColorStop(
+          0,
+          `rgba(255, 253, 240, ${Math.min(1, screenAlpha * 1.1).toFixed(3)})`
+        );
+        flashGrad.addColorStop(0.35, `rgba(255, 214, 152, ${(screenAlpha * 0.88).toFixed(3)})`);
+        flashGrad.addColorStop(0.75, `rgba(247, 154, 88, ${(screenAlpha * 0.72).toFixed(3)})`);
+        flashGrad.addColorStop(1, `rgba(236, 134, 72, ${(screenAlpha * 0.52).toFixed(3)})`);
+        ctx.fillStyle = flashGrad;
         ctx.fillRect(0, 0, width, height);
       }
 
-      // 2. Manga radial detonation speed rays tearing outward across the full screen
-      if (t < 0.45) {
-        const rayAlpha = (1 - t / 0.45) * 0.55;
+      // 2. Sharp white-hot starburst right on ignition (0 - 240ms)
+      if (t < 0.15) {
+        const sp = t / 0.15;
+        const sAlpha = (1 - sp) * 0.96;
         ctx.save();
+        ctx.translate(originX, originY);
         ctx.globalCompositeOperation = 'lighter';
-        for (let i = 0; i < speedRays.length; i += 1) {
-          const ray = speedRays[i];
-          const innerR = 36 + t * diag * 0.25;
-          const outerR = innerR + diag * ray.reach * Math.min(1, t * 4.5);
-          const x1 = originX + Math.cos(ray.angle) * innerR;
-          const y1 = originY + Math.sin(ray.angle) * innerR;
-          const x2 = originX + Math.cos(ray.angle) * outerR;
-          const y2 = originY + Math.sin(ray.angle) * outerR;
-          ctx.strokeStyle =
-            i % 2 === 0
-              ? `rgba(255, 212, 128, ${rayAlpha.toFixed(3)})`
-              : `rgba(244, 114, 58, ${(rayAlpha * 0.85).toFixed(3)})`;
-          ctx.lineWidth = ray.width * (1 - t);
+        for (const spike of flashSpikes) {
+          const reach = spike.len * (0.55 + sp * 1.15);
           ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(
+            Math.cos(spike.angle - 0.05) * (reach * 0.35),
+            Math.sin(spike.angle - 0.05) * (reach * 0.35)
+          );
+          ctx.lineTo(Math.cos(spike.angle) * reach, Math.sin(spike.angle) * reach);
+          ctx.lineTo(
+            Math.cos(spike.angle + 0.05) * (reach * 0.35),
+            Math.sin(spike.angle + 0.05) * (reach * 0.35)
+          );
+          ctx.closePath();
+          ctx.fillStyle = `rgba(255, 252, 232, ${sAlpha.toFixed(3)})`;
+          ctx.fill();
         }
         ctx.restore();
       }
 
-      // 3. Expanding blast shockwave rings sweeping past screen edges
-      const shockRadii = [
-        { delay: 0, width: 14, color: '255, 245, 214', speed: 1.35 },
-        { delay: 0.05, width: 8, color: '244, 114, 58', speed: 1.15 },
-        { delay: 0.11, width: 5, color: '233, 166, 183', speed: 0.95 },
-      ];
-      for (const ring of shockRadii) {
-        if (t <= ring.delay) continue;
-        const rt = Math.min(1, (t - ring.delay) / 0.55);
-        if (rt >= 1) continue;
-        const radius = 20 + rt * diag * ring.speed;
-        const alpha = (1 - rt) * 0.85;
-        ctx.strokeStyle = `rgba(${ring.color}, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = Math.max(1, ring.width * (1 - rt));
+      // 3. Unified Billowing EvilButtons Plasma Fireball Mass
+      if (t > 0.03 && t < 0.94) {
+        const ft = (t - 0.03) / 0.91;
+        const bloom = 1 - Math.pow(1 - Math.min(1, ft * 2.3), 3);
+        const fadeOut = Math.max(0, 1 - Math.max(0, ft - 0.4) / 0.6);
+        const cxFire = originX;
+        const cyFire = originY - ft * (maxRadius * 0.44);
+        const curRadius = maxRadius * (0.28 + bloom * 0.72 + ft * 0.12);
+
+        // Soft smoky warm brown haze halo radiating around the fireball
+        const hazeGrad = ctx.createRadialGradient(
+          cxFire,
+          cyFire,
+          curRadius * 0.6,
+          cxFire,
+          cyFire,
+          curRadius * 1.65
+        );
+        hazeGrad.addColorStop(0, `rgba(164, 82, 42, ${(0.36 * fadeOut).toFixed(3)})`);
+        hazeGrad.addColorStop(0.55, `rgba(98, 48, 28, ${(0.2 * fadeOut).toFixed(3)})`);
+        hazeGrad.addColorStop(1, 'rgba(30, 16, 10, 0)');
+        ctx.fillStyle = hazeGrad;
         ctx.beginPath();
-        ctx.arc(originX, originY, radius, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.arc(cxFire, cyFire, curRadius * 1.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Outer boiling turbulent fireball shell (deep char edge -> crimson-orange -> amber)
+        ctx.save();
+        ctx.shadowColor = `rgba(54, 14, 4, ${(0.55 * fadeOut).toFixed(3)})`;
+        ctx.shadowBlur = 18;
+        traceTurbulentFireball(ctx, cxFire, cyFire, curRadius * 1.04, elapsedSec, lobes, true);
+        const shellGrad = ctx.createRadialGradient(
+          cxFire,
+          cyFire + curRadius * 0.05,
+          curRadius * 0.25,
+          cxFire,
+          cyFire,
+          curRadius * 1.18
+        );
+        shellGrad.addColorStop(0, `rgba(255, 250, 224, ${(0.98 * fadeOut).toFixed(3)})`);
+        shellGrad.addColorStop(0.54, `rgba(255, 198, 92, ${(0.95 * fadeOut).toFixed(3)})`);
+        shellGrad.addColorStop(0.75, `rgba(255, 106, 22, ${(0.94 * fadeOut).toFixed(3)})`);
+        shellGrad.addColorStop(0.92, `rgba(206, 40, 6, ${(0.92 * fadeOut).toFixed(3)})`);
+        shellGrad.addColorStop(1, `rgba(54, 14, 4, ${(0.88 * fadeOut).toFixed(3)})`);
+        ctx.fillStyle = shellGrad;
+        ctx.fill();
+
+        // Inner incandescent creamy-white cauliflower cloud inside the orange ring
+        ctx.shadowBlur = 0;
+        traceTurbulentFireball(
+          ctx,
+          cxFire + Math.sin(elapsedSec * 6) * 4,
+          cyFire - curRadius * 0.04,
+          curRadius * 0.78,
+          elapsedSec + 1.7,
+          lobes,
+          false
+        );
+        const coreGrad = ctx.createRadialGradient(
+          cxFire,
+          cyFire,
+          curRadius * 0.12,
+          cxFire,
+          cyFire,
+          curRadius * 0.9
+        );
+        coreGrad.addColorStop(0, `rgba(255, 254, 244, ${(0.99 * fadeOut).toFixed(3)})`);
+        coreGrad.addColorStop(0.68, `rgba(255, 246, 206, ${(0.95 * fadeOut).toFixed(3)})`);
+        coreGrad.addColorStop(0.9, `rgba(255, 168, 68, ${(0.82 * fadeOut).toFixed(3)})`);
+        coreGrad.addColorStop(1, 'rgba(255, 106, 22, 0)');
+        ctx.fillStyle = coreGrad;
+        ctx.fill();
+        ctx.restore();
       }
 
-      // 4. Turbulent blast smoke plumes & fireball dust across viewport
-      const smokeFade = Math.max(0, 1 - Math.max(0, t - 0.18) / 0.82);
-      if (smokeFade > 0.01) {
-        for (let i = 0; i < smokeClouds.length; i += 1) {
-          const cloud = smokeClouds[i];
-          cloud.x += cloud.vx * dt;
-          cloud.y += cloud.vy * dt;
-          cloud.vx *= 0.96;
-          cloud.vy *= 0.96;
-          const r = cloud.baseR * (1 + t * cloud.maxScale);
-          const alpha = cloud.alpha * smokeFade;
-          const grad = ctx.createRadialGradient(cloud.x, cloud.y, r * 0.1, cloud.x, cloud.y, r);
-          if (cloud.isWarm && t < 0.55) {
-            grad.addColorStop(0, `rgba(244, 114, 58, ${(alpha * 0.72).toFixed(3)})`);
-            grad.addColorStop(0.55, `rgba(92, 34, 24, ${(alpha * 0.48).toFixed(3)})`);
-            grad.addColorStop(1, 'rgba(20, 35, 27, 0)');
-          } else {
-            grad.addColorStop(0, `rgba(33, 31, 27, ${alpha.toFixed(3)})`);
-            grad.addColorStop(0.65, `rgba(20, 35, 27, ${(alpha * 0.45).toFixed(3)})`);
-            grad.addColorStop(1, 'rgba(20, 35, 27, 0)');
-          }
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(cloud.x, cloud.y, r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // 5. Explosive shrapnel & glowing embers flying across full page
+      // 4. Radial golden-white spark needles shooting outward
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < shards.length; i += 1) {
-        const s = shards[i];
-        const age = elapsedMs / 1000;
+      for (let i = 0; i < sparkNeedles.length; i += 1) {
+        const s = sparkNeedles[i];
+        const age = elapsedSec;
         if (age >= s.life) continue;
         s.x += s.vx * dt;
         s.y += s.vy * dt;
         s.vx *= s.drag;
-        s.vy = s.vy * s.drag + 320 * dt;
-        s.rot += s.vRot * dt;
+        s.vy = s.vy * s.drag + 180 * dt;
 
-        const lifeAlpha = Math.max(0, 1 - age / s.life);
-        ctx.fillStyle = `rgba(${s.color.join(',')}, ${lifeAlpha.toFixed(3)})`;
-        ctx.save();
-        ctx.translate(s.x, s.y);
-        ctx.rotate(s.rot);
-        if (s.isShard) {
-          ctx.beginPath();
-          ctx.moveTo(-s.size, 0);
-          ctx.lineTo(0, -s.size * 0.45);
-          ctx.lineTo(s.size * 1.15, 0);
-          ctx.lineTo(0, s.size * 0.45);
-          ctx.closePath();
-          ctx.fill();
-        } else {
-          ctx.beginPath();
-          ctx.arc(0, 0, s.size * 0.6, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
+        const alpha = Math.max(0, 1 - age / s.life);
+        const ang = Math.atan2(s.vy, s.vx);
+        const speedLen = Math.min(s.len, Math.hypot(s.vx, s.vy) * 0.045 + 6);
+        ctx.strokeStyle = s.hot
+          ? `rgba(255, 250, 214, ${alpha.toFixed(3)})`
+          : `rgba(255, 188, 92, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = s.width;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x - Math.cos(ang) * speedLen, s.y - Math.sin(ang) * speedLen);
+        ctx.stroke();
       }
       ctx.restore();
+
+      // 5. Kinetic Anime/Manga Comic Action SFX ("BANG!!", "DANG!!", "DOKAN!!")
+      for (const callout of mangaCallouts) {
+        if (t < callout.delay || t > 0.86) continue;
+        const ct = Math.min(1, (t - callout.delay) / (0.86 - callout.delay));
+        const popScale =
+          ct < 0.14 ? 0.4 + (ct / 0.14) * 0.92 : 1.32 - Math.min(0.28, (ct - 0.14) * 0.6);
+        const alpha = Math.min(1, ct * 9) * Math.max(0, 1 - Math.max(0, ct - 0.62) / 0.38);
+        const drift = ct * 34;
+        const cxM = Math.max(
+          135,
+          Math.min(width - 145, originX + Math.cos(callout.angle) * (callout.dist + drift))
+        );
+        const cyM = Math.max(
+          48,
+          Math.min(height - 36, originY + Math.sin(callout.angle) * (callout.dist + drift))
+        );
+
+        ctx.save();
+        ctx.translate(cxM, cyM);
+        ctx.rotate(callout.rot);
+        ctx.scale(popScale, popScale);
+        ctx.globalAlpha = alpha;
+        ctx.font = `900 italic ${callout.size}px "Syne", "Chakra Petch", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+
+        // Crisp offset manga ink drop shadow
+        ctx.fillStyle = callout.shadow;
+        ctx.fillText(callout.word, 4, 4);
+        ctx.fillStyle = '#14231B';
+        ctx.fillText(callout.word, 6, 6);
+
+        // Thick ink stroke + luminous foreground face
+        ctx.lineWidth = Math.max(4, Math.round(callout.size * 0.16));
+        ctx.strokeStyle = '#14231B';
+        ctx.strokeText(callout.word, 0, 0);
+        ctx.fillStyle = callout.fill;
+        ctx.fillText(callout.word, 0, 0);
+        ctx.restore();
+      }
 
       if (t < 1) {
         rafId = window.requestAnimationFrame(renderFrame);
@@ -282,18 +400,6 @@ export function FullPageDetonationBlast({
       className="pointer-events-none fixed inset-0 z-[260] overflow-hidden select-none"
     >
       <canvas ref={canvasRef} className="block h-full w-full" />
-      <div className="fixed inset-x-0 top-[22%] flex justify-center px-4">
-        <span
-          className="font-manga-outline animate-bounce text-4xl font-black tracking-[0.12em] text-[#FAF6EC] uppercase italic sm:text-6xl"
-          style={{
-            WebkitTextStroke: '2px #14231B',
-            paintOrder: 'stroke fill',
-            textShadow: '4px 4px 0 #A94C36, 7px 7px 0 #14231B, 0 0 28px rgba(255, 168, 76, 0.9)',
-          }}
-        >
-          DETONATED!!
-        </span>
-      </div>
     </div>,
     document.body
   );

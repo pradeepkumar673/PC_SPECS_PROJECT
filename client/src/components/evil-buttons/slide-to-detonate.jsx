@@ -2,6 +2,7 @@
 import * as React from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { cn } from '@/lib/utils';
+import { syncSakugaTheme } from '../ui/sakugaFXBridge.js';
 
 const VARIANTS = {
   dark: {
@@ -126,12 +127,85 @@ export const SlideToDetonate = React.forwardRef(
     const reduceMotion = useReducedMotion();
 
     const trackRef = React.useRef(null);
+    const handleNodeRef = React.useRef(null);
+    const lastTrailFxRef = React.useRef(0);
     const resetTimeoutRef = React.useRef(null);
     const controlsRef = React.useRef(null);
     // Pointer x at which the handle would sit at the start of the track.
     const originRef = React.useRef(0);
     const armedRef = React.useRef(false);
     const draggingRef = React.useRef(false);
+
+    const assignHandleRef = React.useCallback(
+      (node) => {
+        handleNodeRef.current = node;
+        if (typeof ref === 'function') ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref]
+    );
+
+    const emitSlideSakuga = React.useCallback(
+      (kind) => {
+        if (reduceMotion || typeof window === 'undefined') return;
+        syncSakugaTheme();
+        const fx = window.SakugaFX;
+        const node = handleNodeRef.current;
+        if (!fx || fx.calm || !node || typeof node.getBoundingClientRect !== 'function') return;
+
+        const now = performance.now();
+        if (kind === 'drag' && now - lastTrailFxRef.current < 75) return;
+        lastTrailFxRef.current = now;
+
+        const rect = node.getBoundingClientRect();
+        if (!rect || rect.width <= 0) return;
+        const cx = rect.left + (window.scrollX || 0) + rect.width / 2;
+        const cy = rect.top + (window.scrollY || 0) + rect.height / 2;
+
+        try {
+          if (kind === 'drag') {
+            fx.puff?.(cx - 10, cy + 2, {
+              size: 6,
+              n: 2,
+              vx: -45,
+              vy: -16,
+              life: 0.38,
+            });
+            fx.lines?.(cx - 12, cy, {
+              n: 2,
+              dir: Math.PI,
+              len: 20,
+              spread: 5,
+              life: 0.22,
+            });
+          } else if (kind === 'armed') {
+            fx.ticks?.(cx, cy - rect.height * 0.52, {
+              dir: -Math.PI / 2,
+              n: 4,
+              r: 4,
+              len: 14,
+              fan: 0.58,
+              life: 0.28,
+            });
+            fx.kira?.(cx, cy - rect.height * 0.62, { r: 12, life: 0.45 });
+          } else if (kind === 'detonate') {
+            fx.burst?.(cx, cy, { r: 68, spikes: 16, life: 0.36 });
+            fx.shards?.(cx, cy, {
+              n: 12,
+              speed: 250,
+              size: 7.5,
+              life: 0.65,
+              arc: 6.28,
+              grav: 240,
+            });
+            fx.kira?.(cx, cy, { r: 16, life: 0.55 });
+          }
+        } catch {
+          // Graceful no-op in non-DOM test environments
+        }
+      },
+      [reduceMotion]
+    );
 
     const [state, setState] = React.useState('idle');
     const [armed, setArmed] = React.useState(false);
@@ -200,13 +274,17 @@ export const SlideToDetonate = React.forwardRef(
       if (armedRef.current === next) return;
       armedRef.current = next;
       setArmed(next);
-      // A tiny tick on phones when the fuse arms.
-      if (next) navigator.vibrate?.(8);
+      // A tiny tick on phones + Sakuga arming spark when the fuse arms.
+      if (next) {
+        navigator.vibrate?.(8);
+        emitSlideSakuga('armed');
+      }
     };
 
     const fire = () => {
       setArmedState(false);
       setState('success');
+      emitSlideSakuga('detonate');
       moveTo(range, SNAP_END);
       onConfirm?.();
       if (resetAfter > 0) {
@@ -253,6 +331,7 @@ export const SlideToDetonate = React.forwardRef(
       }
 
       moveTo(next, smoothness > 0 ? followSpring(smoothness) : null);
+      if (next > 6) emitSlideSakuga('drag');
       setArmedState(next / range >= safeThreshold);
     };
 
@@ -281,6 +360,7 @@ export const SlideToDetonate = React.forwardRef(
         return;
       }
       setState(next > 0 ? 'sliding' : 'idle');
+      if (next > 0) emitSlideSakuga('drag');
       moveTo(next * range, followSpring(smoothness));
     };
 
@@ -341,7 +421,7 @@ export const SlideToDetonate = React.forwardRef(
 
         {/* Draggable handle. */}
         <motion.button
-          ref={ref}
+          ref={assignHandleRef}
           type="button"
           role="slider"
           aria-label={typeof labelText === 'string' ? labelText : 'Slide to confirm'}

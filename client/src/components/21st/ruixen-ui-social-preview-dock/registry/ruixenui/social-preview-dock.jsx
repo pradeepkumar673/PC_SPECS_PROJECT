@@ -29,6 +29,7 @@ const EMPTY_YEAR = 364;
 
 const DEFAULT_BANNER_COLORS = {
   linkedin: ["bg-chart-2", "bg-chart-3", "bg-primary"],
+  instagram: ["bg-chart-5", "bg-chart-1", "bg-chart-4"],
   x: ["bg-chart-5", "bg-chart-1", "bg-chart-4"],
 };
 
@@ -84,9 +85,11 @@ const LinkedinMark = () => (
   </svg>
 );
 
-const XMark = () => (
-  <svg viewBox="0 0 251 256" fill="currentColor" aria-hidden="true">
-    <path d="M149.079 108.399L242.33 0h-22.098l-80.97 94.12L74.59 0H0l97.796 142.328L0 256h22.1l85.507-99.395L175.905 256h74.59L149.073 108.399zM118.81 143.58l-9.909-14.172l-78.84-112.773h33.943l63.625 91.011l9.909 14.173l82.705 118.3H186.3l-67.49-96.533z" />
+const InstagramMark = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
   </svg>
 );
 
@@ -499,11 +502,13 @@ function LinkedinCard({
   );
 }
 
-function XCard({
+function InstagramCard({
   profile,
   live,
   colors
 }) {
+  const igUrl = profile.links?.instagram ?? profile.links?.x;
+  const igHandle = profile.instagramHandle ?? profile.xHandle;
   return (
     <div className={cn(CARD, "w-[300px]")}>
       {profile.cover ? (
@@ -522,9 +527,9 @@ function XCard({
             alt=""
             className={OVERLAP_AVATAR}
           />
-          {profile.links?.x && (
+          {igUrl && (
             <a
-              href={profile.links.x}
+              href={igUrl}
               target="_blank"
               rel="noopener noreferrer"
               tabIndex={-1}
@@ -534,8 +539,8 @@ function XCard({
             </a>
           )}
         </div>
-        {profile.xHandle && (
-          <p className="mt-1.5 text-sm font-medium">@{profile.xHandle}</p>
+        {igHandle && (
+          <p className="mt-1.5 text-sm font-medium">@{igHandle}</p>
         )}
         <p className="text-xs text-muted-foreground">{profile.bio}</p>
       </div>
@@ -545,6 +550,8 @@ function XCard({
 
 function defaultItems(profile, live, bannerColors) {
   const links = profile.links ?? {};
+  const instagramUrl = links.instagram ?? links.x;
+  const igColors = bannerColors.instagram ?? bannerColors.x ?? DEFAULT_BANNER_COLORS.instagram;
   return [
     links.github && {
       id: "github",
@@ -566,12 +573,12 @@ function defaultItems(profile, live, bannerColors) {
         />
       ),
     },
-    links.x && {
-      id: "x",
-      label: "X",
-      href: links.x,
-      icon: <XMark />,
-      card: <XCard profile={profile} live={live} colors={bannerColors.x} />,
+    instagramUrl && {
+      id: "instagram",
+      label: "Instagram",
+      href: instagramUrl,
+      icon: <InstagramMark />,
+      card: <InstagramCard profile={profile} live={live} colors={igColors} />,
     },
   ].filter(Boolean);
 }

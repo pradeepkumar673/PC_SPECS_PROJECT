@@ -63,10 +63,16 @@ describe('Prompt 8 Final Footer (Botanical Branches, SlideToDetonate & SocialPre
     expect(screen.getByRole('button', { name: /Copy my email/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'href',
-      'https://github.com/pradeepkumar673/PC_SPECS_PROJECT'
+      'https://github.com/pradeepkumar673'
     );
-    expect(screen.getByRole('link', { name: 'LinkedIn' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'X' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/in/pradeepkumar673'
+    );
+    expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
+      'href',
+      'https://www.instagram.com/pradeep_the_terrible/'
+    );
   });
 
   it('triggers safe full-page detonation blast via SlideToDetonate without destructive behavior', async () => {
@@ -113,7 +119,16 @@ describe('Prompt 8 Final Footer (Botanical Branches, SlideToDetonate & SocialPre
     await waitFor(() => {
       const linkedinCard = document.querySelector('[data-card="linkedin"]');
       expect(linkedinCard).toBeInTheDocument();
-      expect(linkedinCard).toHaveTextContent('Gaming Intelligence Platform');
+      expect(linkedinCard).toHaveTextContent('PradeepKumar');
+    });
+
+    const instagramLink = screen.getByRole('link', { name: 'Instagram' });
+    fireEvent.mouseEnter(instagramLink);
+
+    await waitFor(() => {
+      const instagramCard = document.querySelector('[data-card="instagram"]');
+      expect(instagramCard).toBeInTheDocument();
+      expect(instagramCard).toHaveTextContent('@pradeep_the_terrible');
     });
 
     fireEvent.click(screen.getByRole('button', { name: /Copy my email/i }));

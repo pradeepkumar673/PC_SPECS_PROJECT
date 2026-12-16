@@ -5,12 +5,14 @@ import heroForestSanctuaryUrl from '../../assets/botanical/hero-forest-sanctuary
 import { BotanicalFooterBranches } from '../botanical/BotanicalFooterBranches.jsx';
 import { InteractiveFooterGrass } from '../botanical/InteractiveFooterGrass.jsx';
 import { FullPageDetonationBlast } from '../fx/FullPageDetonationBlast.jsx';
-import { fireSakugaEffect } from '../ui/sakugaFXBridge.js';
 import { useToast } from '../ui/toastContext.js';
 import { SlideToDetonate } from '../evil-buttons/slide-to-detonate.jsx';
 import { SocialPreviewDock } from '../21st/ruixen-ui-social-preview-dock/registry/ruixenui/social-preview-dock.jsx';
 
 const PLATFORM_GITHUB_URL = 'https://github.com/pradeepkumar673/PC_SPECS_PROJECT';
+const PLATFORM_PROFILE_GITHUB_URL = 'https://github.com/pradeepkumar673';
+const PLATFORM_PROFILE_LINKEDIN_URL = 'https://www.linkedin.com/in/pradeepkumar673';
+const PLATFORM_PROFILE_INSTAGRAM_URL = 'https://www.instagram.com/pradeep_the_terrible/';
 const PLATFORM_CONTACT_EMAIL = 'pradeepcastleofficial@gmail.com';
 
 /**
@@ -36,25 +38,23 @@ export function Footer() {
   );
 
   const handleSafeDetonation = () => {
-    const rect = fuseBoxRef.current?.getBoundingClientRect();
+    const trackNode = fuseBoxRef.current?.querySelector('[role="slider"]')?.parentElement;
+    const rect = (trackNode || fuseBoxRef.current)?.getBoundingClientRect();
     if (rect) {
       setBlastOrigin({
-        x: rect.left + rect.width / 2,
+        x: trackNode ? rect.right - 24 : rect.left + rect.width / 2,
         y: rect.top + rect.height / 2,
       });
     }
     setDetonationCount((count) => count + 1);
     setDetonationActive(true);
-    if (fuseBoxRef.current) {
-      fireSakugaEffect(fuseBoxRef.current, 'hero');
-    }
     if (blastTimerRef.current !== null) {
       window.clearTimeout(blastTimerRef.current);
     }
     blastTimerRef.current = window.setTimeout(() => {
       blastTimerRef.current = null;
       setDetonationActive(false);
-    }, 2400);
+    }, 1950);
     showToast(
       'Full-page detonation blast triggered — saved profiles & telemetry remain untouched.'
     );
@@ -288,21 +288,21 @@ export function Footer() {
               live={false}
               profile={{
                 username: 'pradeepkumar673',
-                xHandle: 'pc_specs_codex',
-                name: 'Gaming Intelligence Platform',
+                instagramHandle: 'pradeep_the_terrible',
+                name: 'PradeepKumar',
                 headline: 'PC & Laptop Compatibility Codex',
                 location: 'React • Express • PostgreSQL',
                 bio: 'Deterministic hardware matching & moderated FPS telemetry.',
                 avatar: heroForestSanctuaryUrl,
                 links: {
-                  github: PLATFORM_GITHUB_URL,
-                  linkedin: `${PLATFORM_GITHUB_URL}#readme`,
-                  x: `${PLATFORM_GITHUB_URL}/releases`,
+                  github: PLATFORM_PROFILE_GITHUB_URL,
+                  linkedin: PLATFORM_PROFILE_LINKEDIN_URL,
+                  instagram: PLATFORM_PROFILE_INSTAGRAM_URL,
                 },
               }}
               bannerColors={{
                 linkedin: ['#203B2B', '#294C36', '#718A5D', '#E9A6B7'],
-                x: ['#E9A6B7', '#F4C8D2', '#AA8950', '#14231B'],
+                instagram: ['#E9A6B7', '#A94C36', '#AA8950', '#14231B'],
               }}
             />
           </div>
